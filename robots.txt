@@ -1,0 +1,71 @@
+﻿# Public marketing pages and the assets needed to render them.
+# Authentication, authorization and server rules protect private data;
+# robots.txt only controls crawling. Private endpoints also send noindex.
+User-agent: *
+Allow: /$
+Allow: /?*
+# Clean addresses (2026-11-14) — the canonical form of every public page. The .php forms below stay allowed so
+# search engines can follow their permanent redirects to these.
+Allow: /apps$
+Allow: /apps?*
+Allow: /how-it-works$
+Allow: /help$
+Allow: /payments$
+Allow: /reviews$
+Allow: /reviews?*
+Allow: /about$
+Allow: /status$
+Allow: /privacy$
+Allow: /terms$
+Allow: /cookies$
+Allow: /accessibility$
+Allow: /index.php$
+Allow: /index.php?*
+Allow: /apps.php$
+Allow: /apps.php?*
+Allow: /how-it-works.php$
+Allow: /how-it-works.php?*
+Allow: /help.php$
+Allow: /help.php?*
+# Trust pages (2026-10-21): rules, payout figures, reviews, who runs the service.
+Allow: /payments.php$
+Allow: /reviews.php$
+Allow: /reviews.php?*
+Allow: /about.php$
+Allow: /status.php$
+Allow: /privacy.php$
+Allow: /terms.php$
+Allow: /cookies.php$
+Allow: /accessibility.php$
+Allow: /.well-known/security.txt
+# A plain summary for AI assistants and search (2026-10-23): what the service is and how payouts work.
+Allow: /llms.txt
+
+Allow: /promoters/$
+Allow: /promoters/?*
+Allow: /promoters/index.php$
+Allow: /promoters/showcase/$
+Allow: /promoters/rules/$
+Allow: /promoters/terms/$
+Allow: /promoters/privacy/$
+Allow: /promoters/assets/
+
+Allow: /assets/waiz/
+Allow: /app/assets/img/apps/
+Allow: /images/waiz-logo-64.png
+Allow: /images/waiz-logo-128.png
+Allow: /images/waiz-logo-256.png
+Allow: /favicon.ico
+Allow: /favicon_io/
+Allow: /apple-touch-icon.png
+Allow: /manifest.webmanifest
+Allow: /sitemap.xml
+
+# Exclude action/partial/demo responses even on public paths.
+Disallow: /*?*partial=
+Disallow: /*?*action=
+Disallow: /*?*demo=
+Disallow: /*?*demo_as=
+Disallow: /
+
+Sitemap: https://waizearn.com/sitemap.xml

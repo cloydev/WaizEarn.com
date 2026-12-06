@@ -1,0 +1,230 @@
+# Waiz Earn — speed: compress responses + long browser cache for static assets.
+# Dynamic PHP/AJAX responses are never cached (login, balances, codes always live).
+
+# ---------- Source and dump protection ----------
+# Apache only runs .php. Anything with another extension is served as PLAIN
+# TEXT, so an editor backup (users.php.bak) or a database dump hands over the
+# whole file — credentials, queries and all. Deny the patterns outright.
+<FilesMatch "\.(bak|bak-[A-Za-z0-9_-]+|old|orig|save|swp|sql|sqlite|db|log|ini|env|dist|inc|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+# Editor leftovers ending in ~, and dotfiles like .env or .git-config.
+<FilesMatch "(~$|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---------- protected/ ----------
+# This folder holds the local config files (bot tokens, SMTP credentials, the
+# mail-relay secret) and now protected/maintenance.json. The extension deny list
+# above only covers .php-adjacent patterns, so a .json in here was reachable
+# over HTTP. Deny the whole directory: nothing in it is ever fetched by a
+# browser — every file is read server-side by PHP.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^protected/ - [F,L]
+    RewriteRule ^learnify/protected/ - [F,L]
+    # database/backups/ holds a full production dump (~83 MB of real user rows,
+    # wallet numbers and payout history). The extension list above happens to
+    # cover the .sql it contains today, but that is one rename or one .zip away
+    # from being served. Deny the directory itself so the protection does not
+    # depend on what a file is called.
+    RewriteRule ^database/ - [F,L]
+    # Development-only folders travel with the whole-folder copy to live
+    # (2026-10-05). backups/ and archive/ hold ~300 old PHP copies that would
+    # otherwise RUN when requested (an old dashboard API answered 200); storage/
+    # and tests/ are probe screenshots and CLI regression runners. None of it is
+    # a web page. (tools/ has its own .htaccess: everything denied except the
+    # keyed session-cleanup.php maintenance page.)
+    RewriteRule ^(backups|archive|storage|tests)/ - [F,L]
+    # Design handoffs (briefs, references, master PNGs) are working material, not public pages (2026-11-04).
+    # The Crystal Odyssey handoff now lives only in protected/backup; the rule stays in case an older copy is still on the host.
+    # learnify-hearnify-redesign/ (2026-11-11): the Signal Lab / Resonance Hall brief and reference boards.
+    # waiz-link-studio-handoff/ (2026-11-15): the Link Studio prompt, seeds and reference boards.
+    RewriteRule ^(Waiz-Earn-Redesign-Handoff|waiz-orbit-command|learnify-hearnify-redesign|waiz-link-studio-handoff)/ - [F,L]
+</IfModule>
+
+# ---------- Routing ----------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ---------- App websites on their own subdomains (2026-11-14) ----------
+    # learnify., hearnify. and paldearn.waizearn.com show the apps' public websites (public_html/subdomain/<app>/).
+    # Best setup: point each subdomain at that folder (Hostinger › Subdomains › custom folder) and nothing here runs.
+    # If a subdomain points at THIS folder instead, every request for it goes to the site server — never to the
+    # main website. (A subdomain left on its app's own folder is handled the same way by that folder's .htaccess.)
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:learnify|hearnify|paldearn)\.waizearn\.com$ [NC]
+    RewriteRule ^ subdomain/serve.php [L]
+
+    # apps.waizearn.com — the Waiz Link Studio page (2026-11-15). Best setup: point the subdomain at public_html/apps
+    # and nothing here runs. If it points at THIS folder instead, everything for that host is served from apps/
+    # (never the main website); apps/.htaccess takes it from there.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?apps\.waizearn\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/apps/
+    RewriteRule ^(.*)$ apps/$1 [L]
+
+    # This folder's address on this server: "/" live, "/_public_html/" on a local copy. Redirects below use it so
+    # they land in the right place in both.
+    RewriteCond $0#%{REQUEST_URI} ^([^#]*)#(.*)\1$
+    RewriteRule ^.*$ - [E=WAIZ_BASE:%2]
+
+    # ---------- Files that are not pages (2026-11-14) ----------
+    # Styles, scripts and fonts load inside pages; PHP helpers are only ever included by other PHP. A browser that
+    # opens one directly — typed into the address bar, which browsers announce as Sec-Fetch-Dest: document — lands
+    # on the home page instead of seeing the file. Page loads, scripts and crawlers never send that value, so they
+    # are unaffected. The redirect is never cached (see waiz_doc_block below). What a page loads can never be fully
+    # secret — browsers without Sec-Fetch headers still receive it — so nothing private may live in these files.
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteRule \.(?:css|js|mjs|map|woff2?|ttf|otf|eot)$ %{ENV:WAIZ_BASE} [R=302,L,E=waiz_doc_block:1]
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteRule ^(?:(?:functions|lang|waiz-locale)\.php|(?:.*/)?(?:includes|shared|lib|services|config|cron|vendor|sql|bin|views|repositories|providers)/.*\.php)$ %{ENV:WAIZ_BASE} [R=302,L,E=waiz_doc_block:1]
+
+    # ---------- Clean addresses for the public pages (2026-11-14) ----------
+    # The address bar never shows .php: /about.php → /about and /index.php → / (permanent, query kept). THE_REQUEST
+    # is the browser's own request line, so the internal rewrites further down (about → about.php) can never loop
+    # back here. Only GET/HEAD move; form posts reach their file unchanged.
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/index\.php[\s?]
+    RewriteRule ^index\.php$ %{ENV:WAIZ_BASE} [R=301,L]
+    RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$
+    RewriteCond %{THE_REQUEST} \s[^\s?]*/(?:about|accessibility|account-tools|apps|cookies|help|how-it-works|payments|privacy|reviews|status|terms)\.php[\s?]
+    RewriteRule ^(about|accessibility|account-tools|apps|cookies|help|how-it-works|payments|privacy|reviews|status|terms)\.php$ %{ENV:WAIZ_BASE}$1 [R=301,L]
+    # A trailing slash is the same page.
+    RewriteRule ^(about|accessibility|account-tools|apps|cookies|help|how-it-works|payments|privacy|reviews|status|terms)/$ %{ENV:WAIZ_BASE}$1 [R=301,L]
+
+    # Mark PRIVATE requests explicitly. Positive rewrite flags are portable
+    # across Apache and LiteSpeed; a missing public SetEnvIf flag must never
+    # turn the homepage into noindex. Re-evaluated on internal redirects.
+    # 2026-11-14: the clean page addresses (about, help …) are public too.
+    RewriteCond %{REQUEST_URI} !^/(waiz/)?((index\.php|apps\.php|how-it-works\.php|help\.php|payments\.php|privacy\.php|terms\.php|cookies\.php|accessibility\.php|about\.php|status\.php|reviews\.php|about|accessibility|apps|cookies|help|how-it-works|payments|privacy|reviews|status|terms|\.well-known/security\.txt|sitemap\.xml|robots\.txt|llms\.txt|favicon\.ico|apple-touch-icon\.png|manifest\.webmanifest)?|promoters/((showcase|rules|terms|privacy)/)?(index\.php)?|assets/waiz/.*|app/assets/img/apps/.*|promoters/assets/.*|favicon_io/.*|images/waiz-logo-(64|128|256)\.png)$
+    RewriteRule ^ - [E=waiz_private_noindex:1]
+
+    # Serve /paldearn (no trailing slash) directly. Without this, Apache's
+    # mod_dir issues an external 301 to /paldearn/ which some proxy setups
+    # downgrade to http:// — the Telegram WebView refuses that and shows a
+    # black screen. An internal rewrite means no redirect at all.
+    RewriteRule ^paldearn$ paldearn/index.php [L]
+
+    # The earning mini app moved /app/ -> /learnify/. Old deep links (bookmarks,
+    # Telegram buttons, ad postbacks) must keep resolving, so everything under
+    # /app/ forwards to /learnify/ EXCEPT the Waiz Prism hub that now lives
+    # there and owns these paths. Anything not listed here still forwards, so a
+    # stale /app/quiz.php bookmark keeps working.
+    RewriteRule ^app/(?!index\.php$|monetag_postback\.php$|config\.php$|bootstrap\.php$|README\.md$|assets/|api/|lib/|sql/|cron/|tests/)(.+)$ learnify/$1 [L,QSA]
+
+    # Secret portal doors (keys defined in functions.php — keep in sync).
+    # dashboard.php / agent.php opened directly return 404 to everyone without
+    # an authenticated session; these hidden URLs are the only way in:
+    #   Admin: https://waizearn.com/admin52193847706314
+    #   Agent: https://waizearn.com/agent91480273655092
+    RewriteRule ^admin52193847706314/?$ dashboard.php?portal_key=admin52193847706314 [L,QSA]
+    RewriteRule ^agent91480273655092/?$ agent.php?portal_key=agent91480273655092 [L,QSA]
+
+    # Modular dashboard secret door: only /dashboard/102317 opens the shell.
+    # A bare /dashboard/ answers 404 (gate inside dashboard/index.php).
+    RewriteRule ^dashboard/102317/?$ dashboard/index.php?dash_key=102317 [L,QSA]
+    RewriteRule ^dashboard/102317/((?:assets|api|images|uploads)/.+)$ dashboard/$1 [L]
+
+    # Agent invite links: waizearn.com/free50pesos=agent<ID> → landing page with
+    # the agent ref; the chosen app's Telegram deep link then carries agref<ID>
+    # so the signup is attributed (+₱1) to that agent.
+    RewriteRule ^free50pesos=agent([0-9]+)/?$ index.php?aref=$1 [L,QSA]
+
+    # Clean page addresses → their files (2026-11-14). Before the Linktree slugs below, so /help is always the page.
+    RewriteRule ^(about|accessibility|account-tools|apps|cookies|help|how-it-works|payments|privacy|reviews|status|terms)$ $1.php [L]
+
+    # Public Linktree landing pages.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^linktree/([A-Za-z0-9_-]+)/?$ linktree.php?slug=$1 [L,QSA]
+
+    # Public Linktre slugs at the site root, e.g. /claimfree50pesos.
+    # Existing files/folders and protected portal URLs above always win first.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    # promoters/ is the Waiz Earn Promoters programme (its own .htaccess routes
+    # api/, media/ and the no-slash legal pages); never treat it as a slug.
+    RewriteCond %{REQUEST_URI} !^/(waiz/)?(app|uploads|images|audio|favicon_io|paldearn|promoters)(/|$) [NC]
+    RewriteRule ^([A-Za-z0-9_-]+)/?$ linktree.php?slug=$1 [L,QSA]
+</IfModule>
+
+# ---------- Compression (the homepage HTML is ~600KB; gzip cuts it ~80%) ----------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json application/manifest+json
+    AddOutputFilterByType DEFLATE image/svg+xml font/ttf application/font-ttf
+</IfModule>
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript
+    AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+    AddOutputFilterByType BROTLI_COMPRESS application/manifest+json image/svg+xml
+</IfModule>
+
+# ---------- Browser cache for static assets ----------
+<IfModule mod_mime.c>
+    AddType font/woff2 .woff2
+</IfModule>
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType font/ttf "access plus 365 days"
+    ExpiresByType font/woff2 "access plus 365 days"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType application/manifest+json "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Public PHP handlers own their headers, including partials and errors.
+    # Preserve private-route exclusions across Apache internal redirects.
+    # Avoid Header expr syntax: hosting may use LiteSpeed rather than Apache.
+    Header always set X-Robots-Tag "noindex, nofollow, nosnippet" env=waiz_private_noindex
+    Header always set X-Robots-Tag "noindex, nofollow, nosnippet" env=REDIRECT_waiz_private_noindex
+    # A file opened as a page is sent home (Routing above). That answer depends on Sec-Fetch-Dest, so no browser or
+    # CDN may keep it: a cached copy would answer the page's own <link>/<script> loads too.
+    Header always set Cache-Control "no-store, max-age=0" env=waiz_doc_block
+    Header always set Vary "Sec-Fetch-Dest" env=waiz_doc_block
+
+    # Public fonts carry their version in the file name (inter-latin.v1.woff2), so they can be immutable.
+    <FilesMatch "\.(woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|ttf)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+    # Legacy app policy. The public design's content versions and cache policy
+    # are defined in includes/waiz/assets.php and assets/waiz/.htaccess.
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+        # Opened as a page these answer with a redirect home (2026-11-14): keep the two answers apart in caches.
+        Header merge Vary "Sec-Fetch-Dest"
+    </FilesMatch>
+    # The service worker must always revalidate so updates roll out instantly.
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+    </FilesMatch>
+    # Anti-adblock detector + ad-runtime must NEVER be cached, so the gate logic
+    # is always fresh and users never have to clear browser data (requirement #5).
+    <FilesMatch "^(waiz-adguard|monetag-sw-loader)\.(js|php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>

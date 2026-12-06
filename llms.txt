@@ -1,0 +1,36 @@
+# Waiz Earn
+
+> Waiz Earn (waizearn.com) is a group of free reward apps that run inside Telegram: Learnify (quizzes), Hearnify (music listening) and Pald Earn (casual games). Rewards are funded by advertising: when a player chooses to watch a rewarded ad, the ad network pays for it, and that revenue is what pays out. Each app keeps its own balance, has its own withdrawal minimum, and every withdrawal is reviewed by hand.
+
+Waiz Earn is not employment, an investment, a bank, a lottery or a guaranteed source of income. Amounts are small and depend on activity and on advertising revenue.
+
+## How withdrawals work
+
+- A withdrawal is requested in the app, reviewed by the team, then sent. "Approved" means ready for transfer; "Paid" / "Sent" is recorded only together with the transfer's payment reference.
+- Inviting friends is optional. Every stage below has its own tasks that can be completed without inviting anyone; inviting is only a "boost" that can finish a stage early.
+- Hearnify: a Hearn Cash request reaches payout review after listed stages of in-app activity — claiming listening rewards on several days, finishing the weekly tasks, completing Get Codes and playing Pulse rounds. Every stage and number is listed for the chosen amount before the request is made, larger amounts multiply the numbers, and the numbers are fixed when the request is made. Nothing is debited until review, and a request can be cancelled at any stage free of charge. (The operator can instead run a first-come, first-served payout line funded by rewarded ads; the app always states which rule applies.)
+- Learnify: Waiz Cash converts to Points after a series of activity stages (or, when the team chooses that model, a count of rewarded ads). The number of stages and every count are listed before anything is held, scaled to the amount and fixed when the conversion starts. Cancelling returns the held Waiz Cash in full at any stage.
+- The exact current numbers for both are on the public payments page below.
+- Pald Earn: game rewards convert step by step into Blue, the withdrawable balance, with a quote confirmed before each conversion.
+- Weekly rankings pay real players only. Prize pools grow with the ads watched that week, and each place shows its prize with its share of that growth included.
+- Approved and paid withdrawals are posted with masked names in the public Telegram channel "CASHOUTS": https://t.me/+WrL7WGJPEqdhM2U1
+
+## Public pages
+
+- [Payments and withdrawal rules](https://waizearn.com/payments): where rewards come from, each app's minimum, fees, steps and measured payout times
+- [How it works](https://waizearn.com/how-it-works): the apps and what earns rewards
+- [About](https://waizearn.com/about): who runs the service and how to reach it
+- [Reviews](https://waizearn.com/reviews): reviews written by signed-in players with real activity
+- [Service status](https://waizearn.com/status)
+- [Help](https://waizearn.com/help)
+- [Terms](https://waizearn.com/terms), [Privacy](https://waizearn.com/privacy), [Cookies](https://waizearn.com/cookies)
+
+## App websites
+
+- [Learnify](https://learnify.waizearn.com/): the quiz and learning app
+- [Hearnify](https://hearnify.waizearn.com/): the music and rhythm game app
+- [PaldEarn](https://paldearn.waizearn.com/): the arcade games app
+
+## Not public
+
+Account pages, the apps' internals, payout destinations, the admin dashboard and all APIs are private to signed-in users or staff. They are excluded from crawling in robots.txt and answer with noindex.

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public canonical pages only, at their clean addresses (2026-11-14; the old .php addresses redirect here). Add an app guide here after its public launch.
+     lastmod follows actual content edits (2026-11-04: Crystal Odyssey redesign), never the date of a request. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://waizearn.com/</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/apps</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/apps?app=learnify</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/apps?app=hearnify</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/apps?app=paldearn</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/how-it-works</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/help</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/payments</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/reviews</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/about</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/status</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/privacy</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/terms</loc><lastmod>2026-10-21</lastmod></url>
+  <url><loc>https://waizearn.com/cookies</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/accessibility</loc><lastmod>2026-11-04</lastmod></url>
+  <url><loc>https://waizearn.com/promoters/</loc><lastmod>2026-11-04</lastmod></url>
+</urlset>
