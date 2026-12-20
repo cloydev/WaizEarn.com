@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0b1b">
+<meta name="robots" content="noindex">
+<title>Tracearn · Midnight District</title>
+<link rel="icon" href="assets/logo.webp">
+<link rel="apple-touch-icon" href="assets/logo.webp">
+<link rel="preload" href="assets/inspector.webp" as="image" fetchpriority="high">
+<link rel="preload" href="assets/dmserif-latin.v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/district.css">
+<link rel="stylesheet" href="assets/identity.css">
+<link rel="stylesheet" href="assets/lobby.css?v=3">
+<link rel="stylesheet" href="../shared/tutorials/tutor.css">
+<link rel="stylesheet" href="assets/progress.css?v=1">
+<link rel="stylesheet" href="assets/lessons.css?v=1">
+<link rel="stylesheet" href="assets/express.css?v=1">
+<script>
+ if (/tgWebApp(Data|Platform)=/.test(location.hash) && location.protocol==='https:') {
+  const sdk=document.createElement('script')
+  sdk.src='https://telegram.org/js/telegram-web-app.js?63'
+  sdk.onload=()=>document.dispatchEvent(new Event('district-telegram'))
+  document.head.append(sdk)
+ }
+</script>
+<script src="assets/arcade.js?v=5" defer></script>
+<script src="../shared/tutorials/tutor.js?v=tr1" defer></script>
+<script src="assets/lessons.js?v=4" defer></script>
+<script src="assets/express.js?v=3" defer></script>
+<link rel="stylesheet" href="assets/dispatch.css?v=2">
+<script src="assets/dispatch.js?v=2" defer></script>
+<script src="assets/district.js?v=9" defer></script>
+</head>
+<body>
+<div class="frame">
+<section id="launch" aria-label="Loading Tracearn">
+ <img id="portrait" src="assets/inspector.webp" fetchpriority="high" alt="">
+ <div class="motes" aria-hidden="true"></div>
+ <div class="titleplate">
+  <div class="ornament" aria-hidden="true"><span></span></div>
+  <h1>Tracearn</h1>
+  <p>Midnight District</p>
+ </div>
+ <div class="loadfoot" role="status">
+  <div class="track"><div id="progress"></div></div>
+  <div class="status"><span id="step">Lighting the streets…</span><b id="percent"></b></div>
+  <button type="button" id="retry" hidden>Try again</button>
+  <noscript>Enable JavaScript to open the district.</noscript>
+ </div>
+</section>
+<main id="district" inert aria-label="Midnight District">
+ <header class="head">
+  <button class="pilot" data-view="profile" aria-label="Player profile">
+   <span class="seal" id="avatar"></span>
+   <span class="signature"><b id="name"></b><small id="username"></small></span>
+  </button>
+  <button class="pocket" data-view="wallet" aria-label="Open wallet">
+   <i class="icon wallet" aria-hidden="true"></i><span><strong>Wallet</strong><small><img src="assets/points.webp" alt=""><b id="balance">0</b><img src="assets/cash.webp" alt=""><b id="cashCount">0</b></small></span>
+  </button>
+ </header>
+ <section id="lobby" aria-label="Play today">
+  <button class="level-line" data-view="league" aria-label="Level and rankings">
+   <b id="levelNo">Level 0</b><span class="level-track"><i id="levelFill"></i></span>
+   <span id="xpRead"></span><span class="unlock"><i class="icon cup" aria-hidden="true"></i><b id="rankAt"></b> ›</span>
+  </button>
+  <div class="lobby-title">
+   <h2>Daily cases</h2><span id="dayDone"></span>
+   <button data-view="tutorials"><i aria-hidden="true">▶</i> Tutorials</button>
+  </div>
+  <section id="spotlight" aria-label="Choose a case" aria-roledescription="carousel">
+   <div class="scene"><img id="cover" src="assets/depot.webp" alt="" draggable="false"><div class="motes" aria-hidden="true"></div></div>
+   <div class="scene-tag" id="cardTag"></div>
+   <button class="case-help" id="brief" aria-label="Case details">i</button>
+   <button class="turn back" data-shift="-1" aria-label="Previous case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+   <button class="turn ahead" data-shift="1" aria-label="Next case"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   <div class="story-caption">
+    <div aria-live="polite" aria-atomic="true"><h3 id="spotTitle"></h3><p id="oneLine"></p></div>
+    <div id="roundOffer"></div>
+    <button id="playNow"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2 4Q2 0 6 2L18 9Q21 11 18 13L6 20Q2 22 2 18Z"/></svg><span></span></button>
+   </div>
+  </section>
+  <div class="clue-track" id="strip" role="group" aria-label="Pick a daily case"></div>
+  <div class="goals">
+   <button class="goal daily-goal" data-view="daily"><i class="icon item" aria-hidden="true"></i><span><strong>Daily goals</strong><small id="dailyNote"></small><span class="goal-meter" id="dailyBars"></span></span></button>
+   <button class="goal week-pass" data-view="weekly"><i class="icon item ticket" aria-hidden="true"></i><span><strong id="weekTitle">Weekly task</strong><small id="weekDesc"></small><span class="goal-meter" id="weekBars"></span></span></button>
+  </div>
+  <nav class="dock" aria-label="Shortcuts">
+   <button data-screen="map"><i class="icon compass"></i>Map</button>
+   <button data-view="league"><i class="icon cup"></i>Rankings</button>
+   <button data-view="bonus"><i class="icon present"></i>Bonus</button>
+   <button data-view="more"><i class="more-bubbles" aria-hidden="true"><i></i></i>More</button>
+  </nav>
+ </section>
+ <section id="mapView" hidden aria-label="District map">
+ <div class="map" id="map">
+  <img src="assets/canal.webp" id="canal" alt="" draggable="false">
+  <div class="motes" aria-hidden="true"></div>
+  <svg class="route" viewBox="0 0 390 844" preserveAspectRatio="none" aria-hidden="true">
+   <defs>
+    <linearGradient id="line" x2="0" y2="1"><stop stop-color="#ffe9b0"/><stop offset=".5" stop-color="#f2caff"/><stop offset="1" stop-color="#deb6ff"/></linearGradient>
+    <path id="journey" d="M96 249 C84 308 216 283 218 338 S181 394 255 410 C320 498 94 470 108 588"/>
+   </defs>
+   <use href="#journey" stroke="#1b0a33" stroke-width="7" opacity=".64"/>
+   <use href="#journey" class="lit"/>
+  </svg>
+  <button class="pin depot" data-stop="0"><span class="landmark"></span><span class="place">Depot</span></button>
+  <button class="pin market" data-stop="1"><span class="landmark"></span><span class="place">Night Market</span></button>
+  <button class="pin pier" data-stop="2"><span class="landmark"></span><span class="place">Pier</span></button>
+ </div>
+ <button class="district-info" data-screen="home" aria-label="Back to home" id="guide">
+  <span class="home-back" aria-hidden="true">‹</span><span><b>Home</b><span id="count"></span></span>
+ </button>
+ <nav class="rail" aria-label="District tools">
+  <button data-view="journal"><i class="icon book"></i>Cases</button>
+  <button data-view="league"><i class="icon cup"></i>Ranks</button>
+  <button data-view="bonus"><i class="icon present"></i>Bonus</button>
+ </nav>
+ <button class="pass" id="next">
+  <span class="passbody"><small id="nextlabel"></small><strong id="nextname"></strong><span id="nextplace"></span></span>
+  <span class="forward" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 25 25 7M8 7H25V24"/></svg></span>
+ </button>
+ </section>
+</main>
+<div id="update" role="status" hidden></div>
+<dialog id="sheet" aria-labelledby="heading"><div id="page"></div></dialog>
+</div>
+<script>
+ // The recovery action stays available even if the main scripts never execute.
+ document.getElementById('retry').onclick=()=>location.reload()
+ setTimeout(()=>{
+  if(!document.getElementById('launch').hidden && !document.body.classList.contains('ready')){
+   document.getElementById('step').textContent='Still waiting for the district.'
+   document.getElementById('retry').hidden=false
+  }
+ },12000)
+</script>
+</body>
+</html>

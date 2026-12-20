@@ -1,0 +1,94 @@
+/* Waiz Chat (2026-11-27) — shared/chat-room.js: the Chat button (icon + the number of new messages) and the language sheet
+   that opens a WaizEarn Chat topic in Telegram. Every class starts with wzc- (no app's own CSS can match it); each app's
+   colours come from data-app on the sheet. The in-app conversation window is archived (waiz-data/archive/2026-11-27-chat-window). */
+
+/* ---- the chat button (each app places it; the script adds the icon and the number) ---- */
+.wzc-btn{position:relative}
+.wzc-btn .wzc-ic{display:block;width:21px;height:21px;flex:none}
+.wzc-badge{position:absolute;top:-5px;right:-6px;z-index:1;min-width:19px;height:19px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#FF5C7A,#E11D48);color:#fff;font:800 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;
+  box-shadow:0 0 0 2px rgba(10,14,30,.92),0 4px 10px -2px rgba(225,29,72,.55);pointer-events:none;animation:wzcPop .38s cubic-bezier(.2,1.4,.4,1) both}
+.wzc-badge[hidden]{display:none}
+@keyframes wzcPop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+/* Learnify: the header's .sl-tool look is kept. Hearnify: beside the streak pill. Pald Earn: the end of the status row. */
+.wzc-btn[data-waiz-chat="hearnify"]{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:1px solid var(--rh-edge,rgba(255,255,255,.16));
+  border-radius:999px;background:rgba(53,37,68,.82);color:#EADCFF;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wzc-btn[data-waiz-chat="paldearn"]{display:grid;place-items:center;width:40px;height:36px;padding:0;border:0;border-radius:12px;background:var(--glass,rgba(255,255,255,.06));
+  box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.1)),var(--sh-1,0 0 0 transparent);color:var(--ink,#EEF0FF);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wzc-btn[data-waiz-chat="paldearn"] .wzc-ic{width:20px;height:20px}
+.wzc-btn:active{transform:scale(.96)}
+
+/* ---- the language sheet ---- */
+html.wzc-open,html.wzc-open body{overflow:hidden!important}
+dialog.wzc{--wzc-acc:#5B8CFF;--wzc-acc2:#8AB0FF;--wzc-bg1:#14214A;--wzc-bg2:#0B1330;--wzc-ink:#EEF2FF;--wzc-mute:#A3B0D4;--wzc-soft:rgba(91,140,255,.14);--wzc-line:rgba(91,140,255,.45);
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--wzc-ink);overflow:hidden;
+  font:400 15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;z-index:2147483000}
+dialog.wzc[data-app="hearnify"]{--wzc-acc:#B48CFF;--wzc-acc2:#E6B8FF;--wzc-bg1:#2A1A46;--wzc-bg2:#150C24;--wzc-mute:#BEAED9;--wzc-soft:rgba(180,140,255,.14);--wzc-line:rgba(180,140,255,.45)}
+dialog.wzc[data-app="paldearn"]{--wzc-acc:#7C6CFF;--wzc-acc2:#B3A8FF;--wzc-bg1:#1D1840;--wzc-bg2:#0E0C22;--wzc-mute:#B0AAD6;--wzc-soft:rgba(124,108,255,.15);--wzc-line:rgba(124,108,255,.45)}
+dialog.wzc[open]{display:flex;align-items:flex-end;justify-content:center}
+dialog.wzc::backdrop{background:rgba(4,6,16,0);transition:background .2s}
+dialog.wzc.is-in::backdrop{background:rgba(4,6,16,.66)}
+.wzc *{box-sizing:border-box}
+.wzc [hidden]{display:none!important}
+.wzc button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.wzc-sheet{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;max-height:min(86vh,680px);overflow:hidden;
+  padding:4px 14px max(16px,calc(env(safe-area-inset-bottom,0px) + 12px),calc(var(--tg-safe-area-inset-bottom,0px) + 12px));
+  border-radius:24px 24px 0 0;background:radial-gradient(120% 70% at 50% -20%,var(--wzc-soft),transparent 62%),linear-gradient(180deg,var(--wzc-bg1),var(--wzc-bg2));
+  box-shadow:0 -1px 0 rgba(255,255,255,.08),0 -24px 60px -20px rgba(0,0,0,.7);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+dialog.wzc.is-in .wzc-sheet{transform:none}
+.wzc-grab{display:block;width:40px;height:5px;margin:7px auto 4px;border-radius:5px;background:rgba(255,255,255,.18);flex:none}
+.wzc-head{display:flex;align-items:center;gap:11px;padding:6px 2px 4px;flex:none}
+.wzc-mark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;color:#fff;
+  background:linear-gradient(135deg,var(--wzc-acc2),var(--wzc-acc));box-shadow:0 10px 22px -10px var(--wzc-acc)}
+.wzc-mark .wzc-ic{width:22px;height:22px}
+.wzc-headtx{display:grid;flex:1;min-width:0}
+.wzc-headtx b{font-size:18px;font-weight:820;letter-spacing:-.015em;line-height:1.2}
+.wzc-headtx small{font-size:13px;color:var(--wzc-mute);font-weight:600}
+.wzc-x{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08)}
+.wzc-x svg{width:18px;height:18px}
+.wzc-x:active{transform:scale(.94)}
+.wzc-lead{margin:2px 2px 10px;font-size:13px;line-height:1.45;color:var(--wzc-mute);flex:none}
+.wzc-list{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;padding:2px 0 2px;scrollbar-width:none;overscroll-behavior:contain}
+.wzc-list::-webkit-scrollbar{display:none}
+.wzc-room{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:18px;
+  background:rgba(255,255,255,.045);text-align:left;transition:transform .15s,background .15s,border-color .15s;animation:wzcIn .34s cubic-bezier(.2,.8,.2,1) both;
+  animation-delay:calc(var(--i,0) * 35ms)}
+.wzc-room:active{transform:scale(.985);background:rgba(255,255,255,.08)}
+.wzc-room.is-yours{border-color:var(--wzc-line);background:linear-gradient(135deg,var(--wzc-soft),rgba(255,255,255,.04))}
+@keyframes wzcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.wzc-flag{display:grid;place-items:center;flex:none;width:38px;height:27px;overflow:hidden;border-radius:7px;font-size:22px;line-height:1;box-shadow:0 0 0 1px rgba(255,255,255,.18)}
+.wzc-flag svg{display:block;width:100%;height:100%}
+.wzc-flag.is-icon{box-shadow:none;background:rgba(255,255,255,.07);color:var(--wzc-acc2)}
+.wzc-flag.is-icon svg{width:62%;height:86%}
+.wzc-rtx{display:grid;flex:1;min-width:0}
+.wzc-rtx b{font-size:15.5px;font-weight:760;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wzc-rtx small{font-size:12.5px;color:var(--wzc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wzc-rend{display:flex;align-items:center;gap:8px;flex:none}
+.wzc-tag{padding:4px 9px;border-radius:999px;background:var(--wzc-soft);color:var(--wzc-acc2);font-size:11.5px;font-weight:750;white-space:nowrap}
+.wzc-new{padding:4px 9px;border-radius:999px;background:linear-gradient(180deg,#FF5C7A,#E11D48);color:#fff;font-size:11.5px;font-weight:800;white-space:nowrap}
+.wzc-go{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(56,180,255,.16);color:#5FC6FF}
+.wzc-go svg{width:15px;height:15px;margin-left:-1px}
+.wzc-state{margin:14px 0;padding:14px;border:0;border-radius:16px;background:rgba(255,255,255,.05);color:var(--wzc-mute);font-size:13.5px;text-align:center;width:100%}
+/* 2026-11-29: the two cards — Waiz Earn Updates (the @waizearn channel) and the WaizEarn Chat (one group, topics off) */
+.wzc-room.is-hub{min-height:74px;padding:12px 13px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,.025))}
+.wzc-room.is-hub .wzc-rtx b{font-size:16.5px}
+.wzc-room.is-hub .wzc-rtx small{white-space:normal;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.wzc-hico{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:16px;color:#fff;box-shadow:0 10px 22px -12px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25)}
+.wzc-hico svg{width:24px;height:24px}
+.is-upd .wzc-hico{background:linear-gradient(135deg,#FFC861,#F08A24)}
+.is-chat .wzc-hico{background:linear-gradient(135deg,var(--wzc-acc2),var(--wzc-acc))}
+.wzc-room.is-upd{border-color:rgba(255,200,97,.28)}
+.wzc-room.is-chat{border-color:var(--wzc-line)}
+/* 2026-11-29: PAYOUTS — the proof-of-payouts channel, the third card */
+.is-pay .wzc-hico{background:linear-gradient(135deg,#34D399,#059669)}
+.wzc-room.is-pay{border-color:rgba(52,211,153,.28)}
+/* The number on the apps' own PAYOUTS links (data-waiz-payouts: Settings, the withdraw pages) */
+.wzc-pbadge{display:inline-grid;place-items:center;flex:none;min-width:20px;height:20px;padding:0 6px;margin-inline:6px 4px;border-radius:999px;
+  background:linear-gradient(180deg,#FF5C7A,#E11D48);color:#fff;font:800 11px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;
+  box-shadow:0 4px 10px -3px rgba(225,29,72,.55);vertical-align:middle;animation:wzcPop .38s cubic-bezier(.2,1.4,.4,1) both}
+.wzc-pbadge[hidden]{display:none}
+/* in a grid row (icon · text · arrow) it follows the title instead: "PAYOUTS ②" */
+.wzc-pbadge.is-inline{min-width:18px;height:18px;padding:0 5px;margin:-3px 0 -3px 7px;font-size:10.5px;position:relative;top:-1px}
+.wzc-sec{margin:10px 4px 0;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--wzc-mute)}
+@media (max-width:360px){.wzc-room{gap:10px;padding:9px 10px}.wzc-tag{display:none}}
+@media (prefers-reduced-motion:reduce){.wzc-badge,.wzc-room{animation:none}.wzc-sheet{transition:none}}

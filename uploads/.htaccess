@@ -1,0 +1,17 @@
+# Listing this directory handed anyone the full set of user-submitted payout
+# proofs, avatars and withdrawal screenshots to browse at leisure. The files
+# themselves still serve by direct URL, because the app links to them — only
+# the index is closed.
+Options -Indexes
+
+# Nothing user-uploaded is ever executed. A .php (or .phar, or .phtml) that
+# reaches an upload folder is an attack, not a feature.
+<FilesMatch "\.(?:php\d*|phar|phtml|pht|cgi|pl|py|sh|htaccess)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

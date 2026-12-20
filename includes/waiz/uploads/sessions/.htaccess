@@ -1,0 +1,14 @@
+# Session files are the session IDs themselves. Serving this directory over HTTP
+# meant anyone could list every live session and replay one as its owner —
+# including an administrator's. Nothing in here is ever fetched by a browser.
+#
+# Both syntaxes on purpose: Apache 2.4 uses Require, 2.2 uses Order/Deny, and a
+# host that silently ignores the one it does not know must not fail open.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+Options -Indexes

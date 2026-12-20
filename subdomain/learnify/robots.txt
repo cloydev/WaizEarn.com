@@ -1,0 +1,5 @@
+# Learnify — https://learnify.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://learnify.waizearn.com/sitemap.xml

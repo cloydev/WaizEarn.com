@@ -1,0 +1,1 @@
+<?php $hfApiAction='play-log';require __DIR__.'/_dispatch.php';

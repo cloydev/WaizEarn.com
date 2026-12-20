@@ -40,15 +40,12 @@ if (!defined('DB_USER'))         define('DB_USER', 'u450699559_newwaiz');
 if (!defined('DB_PASS'))         define('DB_PASS', 'Kzenjutsu.27');
 if (!defined('DB_CHARSET'))      define('DB_CHARSET', 'utf8mb4');
 if (!defined('ADMIN_PIN'))       define('ADMIN_PIN', '102317');
-// Hidden portal doors. dashboard.php / agent.php return a plain 404 unless the
-// visitor already holds a dashboard session OR arrives through these secret
-// paths (rewritten in .htaccess):
-//   Admin: https://waizearn.com/admin52193847706314
+// The admin route must match .htaccess. It starts a masked PIN session only.
 //   Agent: https://waizearn.com/agent91480273655092
 // Public origin for 3rd-party callbacks (Monetag postbacks, webhooks). Never
 // use HTTP_HOST for these - on localhost that produces an unreachable URL.
 if (!defined('WAIZ_PUBLIC_ORIGIN')) define('WAIZ_PUBLIC_ORIGIN', getenv('WAIZ_PUBLIC_ORIGIN') ?: 'https://waizearn.com');
-if (!defined('WAIZ_ADMIN_URL_KEY')) define('WAIZ_ADMIN_URL_KEY', 'admin52193847706314');
+if (!defined('WAIZ_ADMIN_URL_KEY')) define('WAIZ_ADMIN_URL_KEY', '082704');
 if (!defined('WAIZ_AGENT_URL_KEY')) define('WAIZ_AGENT_URL_KEY', 'agent91480273655092');
 if (!defined('WAIZ_RANKING_CYCLES_ENABLED')) define('WAIZ_RANKING_CYCLES_ENABLED', false);
 // MINI-APP database (waizapp). The admin DASHBOARD manages this DB; the public main
@@ -12412,6 +12409,7 @@ function verifyAdminPin(string $pin): bool {
 }
 
 function logoutAdmin(): void {
+    unset($_SESSION['waiz_admin_entry_v2'], $_SESSION['waiz_admin_sign_out'], $_SESSION['waiz_admin_entry'], $_SESSION['waiz_admin_page'], $_SESSION['dashboard_gate']);
     unset(
         $_SESSION['dashboard_auth'],
         $_SESSION['dashboard_role'],

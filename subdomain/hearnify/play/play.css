@@ -1,0 +1,29 @@
+/* Hearnify in the browser (2026-12-16): brand tokens, font and the Pulse Session on top of /play/core.css. */
+@font-face { font-family: "Manrope"; src: url("/assets/fonts/manrope-var.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root {
+  --bg: #090B16; --bg-2: #120F24; --raised: #13122A; --raised-2: #1C1A3A; --sunk: #0D0C1F;
+  --ink: #F3F0FF; --ink-2: #C3BDE0; --ink-3: #A39DC4;
+  --acc: #8AF2D7; --acc-2: #C4A1FF; --acc-rgb: 138 242 215; --on-acc: #08201A;
+  --line: rgb(220 210 255 / .1); --line-2: rgb(220 210 255 / .18);
+}
+body::before { background: radial-gradient(110% 55% at 50% -12%, rgb(196 161 255 / .2), transparent 60%), radial-gradient(70% 40% at 100% 100%, rgb(var(--acc-rgb) / .08), transparent 70%); }
+.wz-top { background: rgb(9 11 22 / .86); }
+@supports (backdrop-filter: blur(1px)) { .wz-top { background: rgb(9 11 22 / .72); } }
+
+/* Pulse Session */
+.pp { display: grid; gap: 12px; justify-items: center; text-align: center; }
+.pp-dots { display: flex; gap: 9px; list-style: none; margin: 0; padding: 0; }
+.pp-dots li { width: 12px; height: 12px; border-radius: 50%; background: var(--sunk); border: 1px solid var(--line-2); transition: background 200ms, transform 200ms; }
+.pp-dots li.hit { background: var(--acc); border-color: transparent; transform: scale(1.15); }
+.pp-dots li.miss { background: rgb(255 107 122 / .55); border-color: transparent; }
+.pp-wrap { position: relative; width: min(62vw, 250px); aspect-ratio: 1; margin: 18px 0 10px; }
+.pp-pad { position: absolute; inset: 0; z-index: 2; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, #2C2856, #15132D 70%);
+  border: 3px solid rgb(var(--acc-rgb) / .7); box-shadow: 0 0 0 10px rgb(var(--acc-rgb) / .06), 0 20px 50px -20px rgb(0 0 0 / .8); touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.pp-pad img { width: 46%; height: auto; pointer-events: none; }
+.pp-pad[disabled] { opacity: .6; cursor: default; }
+.pp-pad.hit { animation: pphit 260ms var(--ease); }
+@keyframes pphit { 40% { transform: scale(.95); box-shadow: 0 0 0 18px rgb(var(--acc-rgb) / .16), 0 20px 50px -20px rgb(0 0 0 / .8); } }
+.pp-ring, .pp-ring2 { position: absolute; inset: 0; z-index: 3; border-radius: 50%; border: 4px solid var(--acc); opacity: 0; pointer-events: none; will-change: transform, opacity; }
+.pp-ring2 { border: 2px solid rgb(var(--acc-rgb) / .45); }
+.pp-ring:not(.on), .pp-ring2:not(.on) { opacity: 0 !important; }
+.pp .row { gap: 14px; }

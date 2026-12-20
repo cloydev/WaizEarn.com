@@ -1,0 +1,1 @@
+<?php $hfApiAction='tricks';require __DIR__.'/_dispatch.php';

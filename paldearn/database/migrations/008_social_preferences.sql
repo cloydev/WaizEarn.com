@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS pe_message_hides (user_id INT NOT NULL, message_id BIGINT NOT NULL, created_at DATETIME NOT NULL, PRIMARY KEY(user_id,message_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_chat_preferences (user_id INT NOT NULL, peer_id INT NOT NULL, muted TINYINT NOT NULL DEFAULT 0, PRIMARY KEY(user_id,peer_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

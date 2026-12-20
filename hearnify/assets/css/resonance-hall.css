@@ -1,0 +1,721 @@
+/* ============================================================================
+   Hearnify · Resonance Hall (H3) — 2026-11-11
+   Loaded last. Scoped to body.hearnify-app; overrides of existing components use
+   the ":root .rh" prefix so they outrank the html[data-theme="dark"] layer they
+   sit on. Presentation only: no id, data hook or handler depends on this file.
+   ========================================================================== */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────────── */
+.hearnify-app{
+  --rh-bg:#100B1C; --rh-panel:#251A35; --rh-raised:#352544; --rh-text:#FBF5FF; --rh-text-2:#C9B8D8;
+  --rh-accent:#C49AFF; --rh-hi:#E8D4FF; --rh-warm:#FFB691; --rh-border:#6A4D7F;
+  --rh-edge:rgba(196,154,255,.22); --rh-edge-2:rgba(232,212,255,.34); --rh-ease:cubic-bezier(.2,.8,.2,1);
+  --rh-lilac:linear-gradient(180deg,#F3E8FF,#D4B8FF);
+  --rh-card:linear-gradient(180deg,rgba(53,37,68,.9),rgba(37,26,53,.92));
+  --rh-sheet:radial-gradient(120% 50% at 88% 0%,rgba(255,182,145,.10),transparent 58%),linear-gradient(180deg,#2E2142 0%,#22182F 42%,#1A1226 100%);
+  /* the app's own tokens, remapped (the dark layer and home.css read these) */
+  --ink:#FBF5FF; --text:#FBF5FF; --muted:#C9B8D8; --cream:#140E22; --paper:#251A35; --navy:#1A1228;
+  --surface:#251A35; --surface-2:#352544; --violet:#C49AFF; --cyan:#E8D4FF; --gold:#FFD08A; --peach:#FFB691;
+  --berry:#F59AC0; --sky:#B8C6FF; --mint:#A6E3CB; --sun:#FFD08A; --line:rgba(196,154,255,.16);
+  --outline:1px solid rgba(196,154,255,.24); --game-shadow:0 10px 24px -16px rgba(0,0,0,.85);
+  --radius:22px; --shadow:0 18px 44px rgba(0,0,0,.42);
+  --hx-line:rgba(196,154,255,.22); --hx-card:rgba(37,26,53,.9); --hx-text:#FBF5FF; --hx-shadow-sm:none; --edge:rgba(196,154,255,.24);
+}
+:root:has(body.hearnify-app),html[data-theme="dark"] body.hearnify-app{
+  background:#0C0816;
+  background-image:radial-gradient(70% 40% at 50% 0%,rgba(196,154,255,.10),transparent 70%);color:var(--rh-text)}
+body.hearnify-app{-webkit-tap-highlight-color:transparent}
+
+/* ── 2. Shell ──────────────────────────────────────────────────────────────── */
+:root .rh #app.app-shell{max-width:520px;margin:0 auto;border-color:transparent;
+  background:
+    radial-gradient(120% 40% at 50% -8%,rgba(196,154,255,.18),transparent 62%),
+    linear-gradient(180deg,rgba(16,11,28,.25),rgba(16,11,28,.7)),
+    url("../../images/hearnify-ui-background.webp") center top/cover no-repeat,#100B1C;
+  box-shadow:0 0 0 1px rgba(106,77,127,.35),0 30px 80px -30px rgba(0,0,0,.9)}
+:root .rh .tg-top-reserve{background:rgba(16,11,28,.92);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .rh #seasonChip{display:none!important}   /* the Weekly Task row carries it */
+/* No empty bar on top (owner, 2026-11-12). With the Weekly Task chip moved into the home, the reserve held nothing:
+   it is now exactly Telegram's real fullscreen inset (status bar + Telegram's own controls, as Learnify does) — 0 in
+   the normal Telegram view and in a browser — so the home starts right at the top edge. */
+:root .rh{--app-safe-top:max(env(safe-area-inset-top,0px),calc(var(--tg-safe-top,0px) + var(--tg-content-safe-top,0px)))}
+:root .rh .tg-top-reserve{min-height:0;height:var(--app-safe-top)}
+:root .rh .app-content{display:flex;flex-direction:column;gap:8px;
+  min-height:calc(100vh - var(--app-safe-top));min-height:calc(var(--tg-viewport-stable-height,100dvh) - var(--app-safe-top));
+  padding:0 14px calc(10px + var(--app-safe-bottom))}
+:root .rh .view[data-view="home"].active{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:0;animation:none}
+:root .rh .hf-richads-banner:empty{display:none}
+.rh-home{flex:1 1 auto;display:flex;flex-direction:column;gap:8px;min-height:0}
+/* The sheet no longer blurs and shrinks the whole app (an animated blur); the scrim dims it. */
+:root .rh.sheet-open .app-shell,:root .rh.sheet-open.sheet-deep .app-shell{filter:none;transform:none}
+:root .rh.sheet-open{background:#0C0816}
+
+/* Header */
+.rh-head{position:relative;display:flex;align-items:center;gap:8px;min-height:48px}
+/* The listener's card: avatar, name, then @username · ID. */
+.rh-who{position:relative;display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:2px 6px 2px 0;border:0;border-radius:18px;
+  background:none;color:inherit;text-align:left;cursor:pointer}
+.rh-who-tx{display:grid;min-width:0;gap:3px;line-height:1.15}
+.rh-who-tx b{font-size:16.5px;font-weight:800;color:#FBF5FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-who-tx small{display:flex;gap:6px;min-width:0;font-size:12.5px;font-weight:600;color:var(--rh-text-2);white-space:nowrap;overflow:hidden}
+.rh-who-tx small span{overflow:hidden;text-overflow:ellipsis}
+.rh-who-tx small span:empty{display:none}
+.rh-who-tx small span+span::before{content:"·";margin-right:6px;color:rgba(201,184,216,.6)}
+/* The streak chip. paintStreakTier() rewrites its class attribute, so it is
+   styled by id, over the old .hud-streak-mini !important rules. */
+:root .rh #streakRankBadge{position:relative;right:auto;bottom:auto;display:inline-flex!important;align-items:center;gap:4px;flex:none;
+  min-width:0!important;height:40px!important;padding:0 12px 0 7px!important;border:1px solid var(--rh-edge)!important;border-radius:999px!important;
+  background:rgba(53,37,68,.82)!important;box-shadow:none!important;color:#FFE2D2;cursor:pointer;animation:none}
+:root .rh #streakRankBadge img{width:24px;height:24px;object-fit:contain}
+:root .rh #streakRankBadge b{font-size:14px;line-height:1;font-weight:800;color:#FFE2D2;font-variant-numeric:tabular-nums}
+:root .rh #streakRankBadge .dot{top:-2px;right:-2px}
+/* Tiers (data-tier): a longer streak still looks worth more. */
+:root .rh #streakRankBadge[data-tier="bronze"]{border-color:#D99261!important}
+:root .rh #streakRankBadge[data-tier="mixtape"]{border-color:#AAB6FF!important}
+:root .rh #streakRankBadge[data-tier="silver"]{border-color:#C9D5E3!important}
+:root .rh #streakRankBadge[data-tier="gold"]{border-color:#F6BF48!important;background:rgba(246,191,72,.14)!important}
+:root .rh #streakRankBadge[data-tier="legend"]{border-color:#E8B6FF!important;background:linear-gradient(135deg,rgba(255,196,234,.22),rgba(185,147,255,.3))!important}
+:root .rh #streakRankBadge.ready{border-color:#FFB691!important;box-shadow:0 0 0 3px rgba(255,182,145,.22)!important}
+.rh-avatar{position:relative;display:block;flex:none;width:44px;height:44px;padding:2px;border:0;border-radius:50%;cursor:pointer;
+  background:conic-gradient(from 210deg,#E8D4FF,#C49AFF,#FFB691,#E8D4FF)}
+.rh-avatar .avatar{display:grid;place-items:center;width:100%;height:100%;margin:0;border-radius:50%;overflow:hidden;
+  background:#2A1D3B;border:2px solid #100B1C;box-shadow:none}
+.rh-avatar .avatar img{width:100%;height:100%;object-fit:cover}
+.rh-avatar .avatar em{font-style:normal;font-size:17px;font-weight:900;color:#E8D4FF}
+.rh-avatar .dot{top:0;right:0;z-index:2}
+
+/* Ledger */
+.rh-ledger{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);min-height:54px;border-radius:22px;
+  border:1px solid var(--rh-edge);background:var(--rh-card);box-shadow:inset 0 1px 0 rgba(232,212,255,.12),0 12px 26px -18px rgba(0,0,0,.9)}
+.rh-led{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;padding:6px 10px;
+  border:0;background:none;color:inherit;border-radius:22px;cursor:pointer;text-align:left}
+.rh-led img{flex:none;width:30px;height:30px;object-fit:contain}
+.rh-led span{display:grid;min-width:0;line-height:1.12}
+.rh-led b{font-size:16.5px;font-weight:800;color:#FBF5FF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rh-led small{font-size:11.5px;font-weight:600;color:var(--rh-text-2);white-space:nowrap}
+.rh-led .dot{top:8px;right:14px}
+.rh-sep{display:block;margin:12px 0;background:linear-gradient(180deg,transparent,rgba(232,212,255,.36),transparent)}
+
+/* Live withdrawals (the old .hx rules no longer reach it) */
+:root .rh .rh-home .cash-ticker.hx-ticker{position:relative!important;inset:auto!important;top:auto!important;left:auto!important;right:auto!important;
+  bottom:auto!important;transform:none!important;display:flex;align-items:center;gap:6px;flex:none;min-width:0;height:34px;margin:0;padding:0 10px;
+  overflow:hidden;pointer-events:auto;border:1px solid rgba(196,154,255,.18);border-radius:999px;background:rgba(26,18,38,.78);box-shadow:none;color:#FBF5FF}
+/* The slot is held even while hidden (before the feed arrives, or with no payouts),
+   so the strip never pops in and pushes the home down. */
+:root .rh .rh-home .cash-ticker.hx-ticker[hidden]{display:flex!important}
+:root .rh.subview .rh-home .cash-ticker{display:none!important}
+.rh-ticker-wait{font-size:12px;font-weight:600;color:var(--rh-text-2)}
+:root .rh .rh-home .hx-ticker-live{background:#C49AFF;color:#22152F}
+:root .rh .rh-home .hx-ticker-live i{background:#22152F}
+:root .rh .rh-home .hx-ticker .cash-ticker-item{position:static!important;transform:none!important;opacity:1!important;flex:1;min-width:0;max-width:none;
+  display:flex;align-items:center;gap:6px;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-size:12px;transition:none!important}
+:root .rh .rh-home .hx-ticker .cash-ticker-avatar{width:22px;height:22px;font-size:10px}
+
+/* ── 3. Daily mission strip ────────────────────────────────────────────────── */
+.rh-mission{position:relative;display:flex;align-items:center;gap:10px;flex:none;min-height:58px;padding:8px 8px 8px 10px;border-radius:20px;
+  border:1px solid var(--rh-edge);background:var(--rh-card);color:inherit;text-align:left;cursor:pointer}
+.rh-mission>img{flex:none;width:38px;height:38px;object-fit:contain}
+.rh-mission-tx{flex:1;min-width:0;display:grid;gap:7px}
+.rh-mission-tx b{font-size:15px;font-weight:700;color:#FBF5FF}
+.rh-meter{display:block;height:5px;border-radius:3px;background:rgba(232,212,255,.12);overflow:hidden}
+.rh-meter i{display:block;width:0;height:100%;border-radius:3px;background:linear-gradient(90deg,#C49AFF,#E8D4FF);transition:width .4s var(--rh-ease)}
+.rh-count{font-style:normal;font-size:13.5px;font-weight:800;color:#E8D4FF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rh-view{display:inline-flex;align-items:center;gap:2px;flex:none;min-height:40px;padding:0 10px 0 14px;border-radius:999px;
+  border:1px solid rgba(232,212,255,.26);background:linear-gradient(180deg,#5B3F7C,#45305F);color:#F4E9FF;font-size:13.5px;font-weight:800}
+.rh-view svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rh-mission .dot{top:4px;right:6px}
+
+/* ── 4. Listen / Pulse / Tasks ─────────────────────────────────────────────── */
+.rh-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));flex:none;padding:4px;border-radius:999px;
+  border:1px solid var(--rh-edge);background:rgba(26,18,38,.8)}
+.rh-seg button{position:relative;min-height:40px;padding:0 6px;border:0;border-radius:999px;background:none;color:var(--rh-text-2);
+  font-size:15px;font-weight:700;cursor:pointer;transition:background-color .17s var(--rh-ease),color .17s var(--rh-ease)}
+.rh-seg button+button::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:rgba(232,212,255,.14)}
+.rh-seg button.is-on{background:var(--rh-lilac);color:#2A1838;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 8px 18px -10px rgba(196,154,255,.95)}
+.rh-seg button.is-on::before,.rh-seg button.is-on+button::before{display:none}
+
+/* ── 5. Listening stage ────────────────────────────────────────────────────── */
+.rh-stage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;gap:3px;min-height:150px;padding:14px 16px 14px;
+  border:0;border-radius:28px;overflow:hidden;text-align:left;color:inherit;cursor:pointer;isolation:isolate;
+  background:radial-gradient(80% 60% at 82% 52%,rgba(196,154,255,.20),transparent 70%),linear-gradient(180deg,rgba(32,22,46,.55),rgba(18,12,30,.8));
+  box-shadow:inset 0 0 0 1px rgba(196,154,255,.12)}
+.rh-ribbon{position:absolute;z-index:-1;right:-24%;top:24%;width:122%;height:auto;max-height:68%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 18px 30px rgba(196,154,255,.25))}
+.rh-stage-top{position:relative;display:flex;align-items:center;gap:10px}
+.rh-cover{position:relative;flex:none;width:36px;height:36px;border-radius:11px;overflow:hidden;background:#2A1D3B;
+  box-shadow:0 0 0 1px rgba(232,212,255,.2),0 6px 14px -6px rgba(0,0,0,.8)}
+.rh-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rh-cover .rh-cover-logo{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.rh-kicker{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:11px;font-weight:800;letter-spacing:.12em;color:#E8D4FF;white-space:nowrap}
+.rh-eq{display:inline-flex;align-items:flex-end;gap:2px;height:12px}
+.rh-eq b{display:block;width:3px;height:40%;border-radius:2px;background:#FFB691}
+.rh-stage.is-playing .rh-eq b{animation:rhEq .9s ease-in-out infinite alternate}
+.rh-stage.is-playing .rh-eq b:nth-child(2){animation-delay:-.3s}
+.rh-stage.is-playing .rh-eq b:nth-child(3){animation-delay:-.6s}
+.rh-stage.is-playing .rh-eq b:nth-child(4){animation-delay:-.15s}
+@keyframes rhEq{from{height:25%}to{height:100%}}
+.rh-title{position:relative;margin-top:8px;max-width:84%;font-size:29px;line-height:1.08;font-weight:800;letter-spacing:-.015em;color:#FBF5FF;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 14px rgba(16,11,28,.85)}
+.rh-artist{position:relative;max-width:80%;font-style:normal;font-size:15.5px;font-weight:600;color:#D7C2EF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 2px 10px rgba(16,11,28,.85)}
+.rh-tour{position:relative;display:grid;gap:5px;margin-top:auto;padding-top:8px}
+.rh-tour-bar{display:block;height:5px;border-radius:3px;background:rgba(232,212,255,.16);overflow:hidden}
+.rh-tour-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#C49AFF,#FFB691)}
+.rh-tour small{font-size:12px;font-weight:600;color:#E3D3F2;text-align:right}
+.rh-tour[hidden]{display:none}
+.rh-tour[hidden]+.rh-meta{margin-top:auto}
+.rh-meta{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:6px}
+.rh-chip,.rh-claim{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 11px 0 8px;border-radius:999px;
+  border:1px solid rgba(232,212,255,.16);background:rgba(16,11,28,.62);font-size:13px;font-weight:800;color:#FBF5FF;font-variant-numeric:tabular-nums}
+.rh-chip img,.rh-claim img{width:18px;height:18px;object-fit:contain}
+.rh-chip small{font-size:12px;font-weight:600;color:var(--rh-text-2)}
+.rh-claim{background:linear-gradient(180deg,#FFD3BD,#FFB08A);color:#43200F;border-color:transparent}
+.rh-claim[hidden]{display:none}
+.rh-stage.is-playing .rh-ribbon{animation:rhDrift 7s ease-in-out infinite alternate}
+@keyframes rhDrift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-3px,2px,0)}}
+.rh.sheet-open .rh-ribbon,.rh.subview .rh-ribbon,.rh.on-player .rh-ribbon,.rh.sheet-open .rh-eq b,.rh.on-player .rh-eq b{animation-play-state:paused}
+
+/* ── 6. The sculpted shelf: Play / Pause | Pulse ───────────────────────────── */
+.rh-shelf{position:relative;display:grid;grid-template-columns:auto 1px minmax(0,1fr);align-items:center;gap:12px;flex:none;
+  min-height:66px;margin-top:4px;padding:8px 10px;border-radius:30px;isolation:isolate;
+  background:linear-gradient(180deg,#4B3466 0%,#3A2852 52%,#2D1F41 100%);
+  box-shadow:inset 0 1px 0 rgba(232,212,255,.42),inset 0 -12px 20px -14px rgba(0,0,0,.6),0 0 0 1px rgba(196,154,255,.30),0 18px 30px -18px rgba(196,154,255,.55)}
+.rh-shelf::before{content:"";position:absolute;z-index:-1;left:9%;right:9%;top:-7px;height:16px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(232,212,255,.55),rgba(196,154,255,.12) 55%,transparent 72%)}
+.rh-shelf::after{content:"";position:absolute;z-index:-1;left:16px;right:16px;bottom:-9px;height:18px;border-radius:0 0 50% 50%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(30,20,44,.9),rgba(30,20,44,0))}
+.rh-play{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px 0 15px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(180deg,#F5ECFF,#D3B6FF);color:#2A1838;font-size:17px;font-weight:800;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -4px 8px rgba(140,100,190,.35),0 12px 22px -12px rgba(196,154,255,.95);transition:transform .13s var(--rh-ease)}
+:root .rh .rh-play b{color:inherit;font-size:inherit;font-weight:inherit}
+.rh-play-ico{display:grid;place-items:center;width:22px;height:22px}
+.rh-play-ico svg{width:22px;height:22px;fill:currentColor}
+.rh-play .i-pause,.rh-play.is-playing .i-play{display:none}
+.rh-play.is-playing .i-pause{display:block}
+.rh-play.is-ready{background:linear-gradient(180deg,#FFE0CF,#FFB08A);color:#43200F}
+.rh-shelf-sep{display:block;align-self:stretch;margin:8px 0;background:linear-gradient(180deg,transparent,rgba(232,212,255,.42),transparent)}
+.rh-pulse{position:relative;display:flex;align-items:center;gap:10px;min-width:0;min-height:48px;padding:2px 6px 2px 2px;border:0;border-radius:22px;
+  background:none;color:inherit;text-align:left;cursor:pointer}
+.rh-pulse>img{flex:none;width:34px;height:34px;object-fit:contain}
+.rh-pulse-tx{display:grid;min-width:0;line-height:1.2}
+.rh-pulse-tx b{font-size:16px;font-weight:800;color:#FBF5FF}
+.rh-pulse-tx small{font-size:12px;color:var(--rh-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .rh .rh-pulse #pulseLeft{position:absolute;top:-14px;right:-4px;z-index:2;padding:3px 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:900;
+  background:linear-gradient(180deg,#FFD9C6,#FFB08A);color:#43200F;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 12px -6px rgba(0,0,0,.7)}
+:root .rh .rh-pulse #pulseLeft:not(.out)::after{content:" left"}
+:root .rh .rh-pulse #pulseLeft[hidden]{display:none}
+.rh-pulse .pulse-dot{top:0;right:0}
+
+/* ── 7. Weekly Task row ────────────────────────────────────────────────────── */
+.rh-row{position:relative;display:flex;align-items:center;gap:10px;flex:none;min-height:54px;padding:6px 14px 6px 10px;border-radius:20px;
+  border:1px solid var(--rh-edge);background:rgba(37,26,53,.86);color:inherit;text-align:left;cursor:pointer}
+.rh-row>img{flex:none;width:34px;height:34px;object-fit:contain}
+.rh-row-tx{flex:1;min-width:0}
+.rh-row-tx b{display:block;font-size:15px;font-weight:700;color:#FBF5FF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rh-row-tx .rh-count{font-size:14px}
+:root .rh .rh-row .weekly-task-float{position:static!important;transform:none!important;animation:none!important;display:inline-flex;align-items:center;gap:4px;
+  flex:none;padding:4px 9px;border-radius:999px;background:rgba(16,11,28,.6);border:1px solid rgba(255,182,145,.35);color:#FFD9C6;font-size:12px;font-weight:800;box-shadow:none}
+:root .rh .rh-row .weekly-task-float[hidden]{display:none}
+:root .rh .rh-row .weekly-task-float .ui-icon{width:16px;height:16px}
+.rh-chev{flex:none;width:18px;height:18px;fill:none;stroke:#C9B8D8;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.rh-row .dot{top:4px;right:6px}
+
+/* ── 8. The curved dock ────────────────────────────────────────────────────── */
+:root .rh .rh-dock{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;flex:none;min-height:72px;margin:10px 0 0;
+  padding:10px 6px 8px;border-radius:30px 30px 24px 24px;isolation:isolate;
+  background:linear-gradient(180deg,#3A2852,#291C3B);box-shadow:inset 0 1px 0 rgba(232,212,255,.32),0 0 0 1px rgba(196,154,255,.26),0 -14px 30px -24px rgba(196,154,255,.85)}
+:root .rh .rh-dock::before{content:"";position:absolute;z-index:-1;left:26%;right:26%;top:-11px;height:26px;border-radius:50% 50% 0 0/100% 100% 0 0;
+  background:#3A2852;box-shadow:inset 0 1px 0 rgba(232,212,255,.32),0 -1px 0 rgba(196,154,255,.26)}
+:root .rh .rh-dock>button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:56px;padding:2px;border:0;border-radius:18px;
+  background:none;color:#E9DDF7;font-size:12.5px;font-weight:700;cursor:pointer;box-shadow:none}
+:root .rh .rh-dock>button>img{width:32px;height:32px;object-fit:contain}
+.rh-more-ico{display:flex;align-items:center;justify-content:center;gap:4px;height:32px}
+.rh-more-ico i{width:6px;height:6px;border-radius:50%;background:#E8D4FF}
+.rh-more-dot{position:absolute;top:6px;right:calc(50% - 24px);width:10px;height:10px;border-radius:50%;background:#FF6B8B;border:2px solid #31223F}
+.rh-more-dot[hidden],.rh-dotset{display:none}
+:root .rh .rh-dock .dot{top:4px;right:calc(50% - 24px)}
+:root .rh .rh-dock .rank-float{position:absolute;top:-10px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);width:max-content;min-height:0;
+  gap:3px;padding:2px 7px 2px 4px;border:1px solid rgba(255,227,166,.55);border-radius:999px;font-size:10px;font-style:normal;font-weight:900;line-height:1.3;
+  background:linear-gradient(180deg,#FFE7B3,#F2C46A);color:#3A2508;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+:root .rh .rh-dock .rank-float .ui-icon{width:13px;height:13px}
+:root .rh .rh-dock .rank-float::after{display:none}
+
+/* ── 9. Loading: the vinyl scene, live brand, real status ──────────────────── */
+:root .rh .loading-screen.rh-boot{position:fixed;inset:0;z-index:300;height:auto;display:block;padding:0;overflow:hidden;color:#FBF5FF;
+  background:url("../../images/hearnify-loading-background.webp") center 54%/cover no-repeat,#100B1C}
+@media (min-aspect-ratio:3/4){:root .rh .loading-screen.rh-boot{background-size:auto 100%,auto}}
+:root .rh .loading-screen.rh-boot::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(16,11,28,.5) 0%,transparent 26%,transparent 72%,rgba(16,11,28,.62) 100%)}
+.rh-boot-brand{position:absolute;z-index:1;left:0;right:0;top:calc(max(var(--app-safe-top),12px) + 3vh);display:grid;justify-items:center;gap:2px;text-align:center}
+.rh-boot-brand img{width:88px;height:88px;object-fit:contain;margin-bottom:4px;filter:drop-shadow(0 10px 24px rgba(196,154,255,.45))}
+.rh-boot-brand b{font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.rh-boot-brand span{font-size:15px;font-weight:600;color:#E6D6F5}
+:root .rh .rh-boot .rh-boot-panel{position:absolute;z-index:1;left:50%;top:auto;bottom:calc(var(--app-safe-bottom) + 6vh);transform:translateX(-50%);
+  width:min(330px,calc(100% - 48px));display:grid;justify-items:center;gap:0;margin:0;padding:16px 18px 14px;text-align:center;
+  border-radius:24px;border:1px solid rgba(196,154,255,.30);background:rgba(30,20,44,.8);box-shadow:inset 0 1px 0 rgba(232,212,255,.14),0 18px 40px -20px rgba(0,0,0,.9)}
+:root .rh .rh-boot .rh-boot-panel p{margin:0 0 10px;font-size:16px;font-weight:800;color:#FBF5FF;opacity:1}
+.rh-boot-bar{position:relative;width:100%;height:6px;border-radius:3px;overflow:hidden;background:rgba(232,212,255,.14)}
+.rh-boot-bar i{position:absolute;top:0;bottom:0;left:0;width:36%;border-radius:3px;background:linear-gradient(90deg,#C49AFF,#FFB691);animation:rhSweep 1.3s var(--rh-ease) infinite}
+@keyframes rhSweep{from{transform:translateX(-110%)}to{transform:translateX(290%)}}
+.rh-boot-eq{display:flex;align-items:flex-end;justify-content:center;gap:4px;height:16px;margin-top:10px}
+.rh-boot-eq i{width:4px;height:40%;border-radius:2px;background:linear-gradient(#FFB691,#C49AFF);animation:rhEq .8s ease-in-out infinite alternate}
+.rh-boot-eq i:nth-child(2){animation-delay:-.2s}.rh-boot-eq i:nth-child(3){animation-delay:-.45s}.rh-boot-eq i:nth-child(4){animation-delay:-.1s}.rh-boot-eq i:nth-child(5){animation-delay:-.6s}
+:root .rh .rh-boot.boot-error .rh-boot-bar,:root .rh .rh-boot.boot-error .rh-boot-eq{display:none}
+:root .rh .rh-boot .hf-boot-retry{min-height:46px;margin-top:4px;padding:0 24px;border:0;border-radius:999px;background:var(--rh-lilac);color:#2A1838;font-size:15px;font-weight:800}
+:root .rh .rh-boot .hf-demo-link{margin-top:10px;color:#E8D4FF;font-size:13px}
+/* 2026-11-12 — a living boot: the logo is the label of a spinning record, sound waves ring out from it, notes float
+   up through the hall and the wordmark shimmers. CSS only; reduced motion turns it all off. */
+.rh-boot-disc{position:relative;width:156px;height:156px;display:grid;place-items:center;margin-bottom:2px}
+.rh-boot-disc .vinyl{position:absolute;inset:14px;border-radius:50%;
+  background:radial-gradient(circle,transparent 0 31%,#1a1027 31.5% 33%,transparent 33.5%),
+    repeating-radial-gradient(circle,#140b20 0 1.6px,#25172f 1.6px 3.4px);
+  box-shadow:0 16px 36px rgba(0,0,0,.6),0 0 0 2px rgba(232,212,255,.14),0 0 38px rgba(196,154,255,.28);
+  animation:rhBootSpin 2.6s linear infinite}
+.rh-boot-disc .vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 20deg,transparent 0 12%,rgba(255,255,255,.16) 18%,transparent 26% 60%,rgba(255,214,190,.12) 66%,transparent 74%)}
+:root .rh .rh-boot-disc img{position:relative;z-index:2;width:64px;height:64px;margin:0;border-radius:50%;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.45));animation:rhBootSpin 2.6s linear infinite}
+.rh-boot-disc .wave{position:absolute;inset:22px;border-radius:50%;border:2px solid rgba(196,154,255,.6);opacity:0;
+  animation:rhBootWave 2.7s cubic-bezier(.2,.7,.2,1) infinite}
+.rh-boot-disc .wave.w2{animation-delay:.9s;border-color:rgba(255,182,145,.6)}
+.rh-boot-disc .wave.w3{animation-delay:1.8s}
+:root .rh .rh-boot-brand>b{background:linear-gradient(100deg,#FBF5FF 0 36%,#FFD6BE 46%,#FFFFFF 50%,#E2C8FF 54%,#FBF5FF 64% 100%);
+  background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rhBootShine 3s ease-in-out infinite}
+.rh-boot-brand{animation:rhBootIn .8s var(--rh-ease) both}
+.rh-boot-notes{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.rh-boot-notes i{position:absolute;bottom:-44px;font-style:normal;line-height:1;color:rgba(255,214,190,.72);
+  text-shadow:0 0 14px rgba(196,154,255,.85);opacity:0;animation:rhBootNote 9s linear infinite}
+.rh-boot-notes i:nth-child(1){left:8%;font-size:22px;animation-delay:-1s}
+.rh-boot-notes i:nth-child(2){left:22%;font-size:17px;animation-delay:-5.5s;animation-duration:11s;color:rgba(226,200,255,.75)}
+.rh-boot-notes i:nth-child(3){left:35%;font-size:19px;animation-delay:-3s}
+.rh-boot-notes i:nth-child(4){left:49%;font-size:16px;animation-delay:-7.5s;animation-duration:12s;color:rgba(226,200,255,.75)}
+.rh-boot-notes i:nth-child(5){left:62%;font-size:21px;animation-delay:-2s;animation-duration:10s}
+.rh-boot-notes i:nth-child(6){left:74%;font-size:15px;animation-delay:-6.5s;color:rgba(226,200,255,.75)}
+.rh-boot-notes i:nth-child(7){left:86%;font-size:20px;animation-delay:-4s;animation-duration:11.5s}
+.rh-boot-notes i:nth-child(8){left:94%;font-size:14px;animation-delay:-8.5s;animation-duration:13s}
+@keyframes rhBootSpin{to{transform:rotate(360deg)}}
+@keyframes rhBootWave{0%{transform:scale(.78);opacity:.9}100%{transform:scale(1.62);opacity:0}}
+@keyframes rhBootShine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
+@keyframes rhBootIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes rhBootNote{0%{transform:translate(0,0) rotate(-12deg);opacity:0}14%{opacity:1}70%{opacity:.5}100%{transform:translate(28px,-112vh) rotate(16deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .rh-boot-disc .vinyl,:root .rh .rh-boot-disc img,.rh-boot-disc .wave,:root .rh .rh-boot-brand>b,.rh-boot-brand,.rh-boot-notes i{animation:none!important}
+  .rh-boot-notes,.rh-boot-disc .wave{display:none}
+  :root .rh .rh-boot-brand>b{color:#FBF5FF;background:none}
+}
+
+/* ── 10. Sheets: rounded plum bottom sheet with a soft handle ──────────────── */
+:root .rh .modal-scrim{background:rgba(9,5,16,.62);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .rh .modal-layer .sheet{width:min(500px,100%);max-height:calc(100dvh - var(--app-safe-top) - 6px);border:0;border-radius:28px 28px 0 0;
+  background:var(--rh-sheet);color:#FBF5FF;box-shadow:inset 0 1px 0 rgba(232,212,255,.28),0 -20px 60px rgba(0,0,0,.55);
+  transition:transform 240ms var(--rh-ease),opacity 200ms var(--rh-ease)}
+:root .rh .modal-layer:not(.open) .sheet{transform:translateY(20px)}
+:root .rh .sheet-handle{width:44px;height:5px;margin:2px auto 8px;background:rgba(232,212,255,.42)}
+:root .rh .sheet>header{background:transparent!important;border:0;box-shadow:none}
+:root .rh .sheet header h2{color:#FBF5FF;font-size:24px;font-weight:800;letter-spacing:-.01em}
+:root .rh .sheet .eyebrow,:root .rh #sheetEyebrow{color:#C9A9F2;letter-spacing:.14em}
+:root .rh .sheet .icon-button,:root .rh .sheet-back{width:44px;height:44px;border-radius:50%;border:1px solid var(--rh-edge);background:rgba(53,37,68,.85);box-shadow:none;color:#FBF5FF}
+:root .rh .sheet .icon-button img{filter:none}
+:root .rh .theme-setting{display:none}   /* one Resonance Hall theme */
+
+/* Light-theme surfaces the dark layer never covered (found by scanning every panel). */
+:root .rh .pl-pw{border:1px solid var(--rh-edge);color:#FBF5FF}
+:root .rh .pl-pw.boost{background:linear-gradient(180deg,rgba(255,182,145,.20),rgba(53,37,68,.92))}
+:root .rh .pl-pw.shield{background:linear-gradient(180deg,rgba(196,154,255,.22),rgba(53,37,68,.92))}
+:root .rh .pl-pw b{color:#FBF5FF!important}
+:root .rh .pl-pw small{color:#C9B8D8}
+:root .rh .gk-steps li{border:1px solid var(--rh-edge);background:rgba(37,26,53,.92);box-shadow:none;color:#FBF5FF}
+:root .rh .hcq-convert{border:1px solid rgba(255,208,138,.45);background:linear-gradient(180deg,#FFDCA8,#F2B866);color:#3A2508}
+:root .rh .hcq-convert.is-off{border-color:var(--rh-edge);background:rgba(53,37,68,.88);color:#C9B8D8;opacity:1}
+:root .rh .tk-art{background:rgba(196,154,255,.18)}
+:root .rh .rk-pool{border:1px solid rgba(255,208,138,.34);background:linear-gradient(115deg,rgba(255,208,138,.16),rgba(245,154,192,.12) 55%,rgba(53,37,68,.92));box-shadow:none;color:#FBF5FF}
+:root .rh .rk-pool small{color:#E3D3F2}
+
+/* Accent surfaces carry dark plum text: the remapped --ink is light, so text that
+   used it on peach / rose / lilac / cyan fills lost its contrast (contrast scan). */
+:root .rh .primary-button{background:var(--rh-lilac)!important;color:#2A1838!important;border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 20px -12px rgba(196,154,255,.9)}
+:root .rh .pl-start{background:var(--rh-lilac)!important;color:#2A1838!important;border:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 12px 24px -12px rgba(196,154,255,.95)!important}
+:root .rh .pl-start :is(b,small){color:#2A1838!important}
+:root .rh .pl-start em{background:linear-gradient(180deg,#FFD9C6,#FFB08A)!important;color:#43200F!important}
+:root .rh .pl-start em *{color:inherit!important}
+:root .rh .pl-start .pl-start-ico{background:#2A1838!important;color:#F3E8FF!important}
+:root .rh .pl-start[disabled]{background:rgba(53,37,68,.9)!important}
+:root .rh .pl-start[disabled] :is(b,small){color:#C9B8D8!important}
+:root .rh .rk-play{background:var(--rh-lilac)!important;color:#2A1838!important}
+:root .rh .rk-play b{color:inherit!important}
+:root .rh .filter-row button.active{background:var(--rh-lilac)!important;color:#2A1838!important;border-color:transparent!important}
+:root .rh :is(.hk-min,.hk-min b,.q-now,.se-plus){color:#43200F!important}
+:root .rh #boostUsesBadge{color:#3A1020!important}
+:root .rh .cash-ticker-avatar{color:#22152F}
+:root .rh .rh-dock .rank-float b{color:inherit!important}
+:root .rh .rk-pod.p1>i{color:#3A2508}
+:root .rh .wt-bonus{color:#FFD08A}
+:root .rh :is(.hc-rules li,.adv-hero em,.adv-note){color:#C9B8D8}
+:root .rh :is(.en-hero b em,.en-note,.en-foot){color:#C9B8D8}
+:root .rh .en-hero{background:var(--rh-card);border-color:var(--rh-edge)}
+
+/* Pulse run: the four pads in lilac, rose, violet and peach (the canvas lanes use
+   the same colours from pulse.js). Static depth only — the hit areas never move. */
+:root .rh .pls-pad{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -8px 14px -8px rgba(0,0,0,.55),0 10px 18px -12px rgba(0,0,0,.85)}
+:root .rh .pls-pad i{opacity:.2}
+:root .rh .pls-pad.l0 i{background:#A9AEFF}:root .rh .pls-pad.l1 i{background:#FF8FB1}
+:root .rh .pls-pad.l2 i{background:#C77DFF}:root .rh .pls-pad.l3 i{background:#FFBE8A}
+:root .rh .pls-pad.l0{border-color:#A9AEFF70;color:#A9AEFF}:root .rh .pls-pad.l1{border-color:#FF8FB170;color:#FF8FB1}
+:root .rh .pls-pad.l2{border-color:#C77DFF70;color:#C77DFF}:root .rh .pls-pad.l3{border-color:#FFBE8A70;color:#FFBE8A}
+
+/* Social & apps (shared/social-membership.js) in Resonance Hall: compact rows,
+   Hearnify's own points coin on the reward, pale-lilac actions with plum text. */
+:root .rh .wzs-modal{--wzs-accent:#E8D4FF;--wzs-ink:#FBF5FF;--wzs-muted:#C9B8D8;padding:18px 16px 16px;border:0;border-radius:28px;
+  background:var(--rh-sheet);box-shadow:inset 0 1px 0 rgba(232,212,255,.28),inset 0 0 0 1px rgba(196,154,255,.2),0 30px 80px rgba(0,0,0,.7)}
+:root .rh .wzs-modal::backdrop{background:rgba(9,5,16,.72);-webkit-backdrop-filter:none;backdrop-filter:none}
+:root .rh .wzs-modal h2{font-size:23px;letter-spacing:-.3px}
+:root .rh .wzs-eyebrow{font-size:10px;color:#C9A9F2}
+:root .rh .wzs-intro{margin:6px 0 2px!important;font-size:12.5px}
+:root .rh .wzs-close{width:42px;height:42px;border-color:var(--rh-edge);background:rgba(53,37,68,.85)}
+:root .rh .wzs-section{margin-top:14px}
+:root .rh .wzs-list{gap:7px}
+:root .rh .wzs-row{padding:8px 9px 8px 10px;gap:10px;border-radius:20px;border:1px solid var(--rh-edge);background:var(--rh-card)}
+:root .rh .wzs-row>img{width:40px;height:40px;flex-basis:40px;border-radius:14px;background:rgba(16,11,28,.55)}
+:root .rh .wzs-copy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;row-gap:3px}
+:root .rh .wzs-copy b{grid-column:1/-1;font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .rh .wzs-copy small{margin:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root .rh .wzs-reward{margin:0;padding:2px 7px 2px 4px;border-radius:999px;font-size:11px;color:#FFD9C6;background:rgba(255,182,145,.14);border-color:rgba(255,182,145,.36)}
+:root .rh .wzs-reward>span{display:none}
+:root .rh .wzs-reward::before{content:"";width:14px;height:14px;flex:none;background:url("../../images/icons/points.webp") center/contain no-repeat}
+:root .rh .wzs-row button,:root .rh .wzs-continue{background:var(--rh-lilac);color:#2A1838;border-radius:999px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 8px 18px -10px rgba(196,154,255,.9)}
+:root .rh .wzs-row button{min-width:66px;min-height:40px;font-size:12.5px}
+:root .rh .wzs-row.is-done{border-color:rgba(166,227,203,.32);background:rgba(28,52,46,.4)}
+:root .rh .wzs-row.is-done button:disabled{background:none;box-shadow:none;color:#A6E3CB}
+:root .rh .wzs-hero{background:linear-gradient(145deg,#F3E8FF,#C49AFF);color:#2A1838;box-shadow:0 8px 30px rgba(196,154,255,.4)}
+:root .rh .wzs-progress{color:#E8D4FF}
+
+/* More (app.js openModal('more')) */
+.rh-more h3{margin:6px 2px 10px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#C9A9F2}
+.rh-more h3:not(:first-child){margin-top:18px}
+.rh-more-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rh-more-item{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:20px;
+  border:1px solid var(--rh-edge);background:var(--rh-card);color:#FBF5FF;font-size:12px;font-weight:700;text-align:center;cursor:pointer;line-height:1.2}
+.rh-more-item .ui-icon{width:34px;height:34px;object-fit:contain}
+.rh-more-item .rh-more-glyph{fill:none;stroke:#E8D4FF;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rh-more-item .dot{top:6px;right:10px}
+
+/* ── 11. Focus, press, motion ──────────────────────────────────────────────── */
+.rh :is(button,a,[role="button"],input,select,textarea):focus-visible{outline:2px solid #E8D4FF;outline-offset:2px}
+.rh :is(.rh-led,.rh-mission,.rh-row,.rh-play,.rh-pulse,.rh-dock>button,.rh-more-item,.rh-streak,.rh-avatar):active{transform:scale(.98)}
+@media (hover:hover){.rh :is(.rh-mission,.rh-row,.rh-more-item):hover{border-color:rgba(232,212,255,.45)}}
+@media (prefers-reduced-motion:reduce){
+  .rh-ribbon,.rh-eq b,.rh-boot-bar i,.rh-boot-eq i{animation:none!important}
+  :root .rh .modal-layer .sheet{transition:opacity 120ms linear}
+  .rh :is(.rh-led,.rh-mission,.rh-row,.rh-play,.rh-pulse,.rh-dock>button,.rh-more-item,.rh-streak,.rh-avatar):active{transform:none}
+}
+
+/* ── 12. One screen that never clips (rewritten 2026-11-13) ─────────────────
+   The home is exactly one screen on a phone, whatever the phone does to it: a
+   short Telegram viewport, larger system text, a long song title, the payout
+   strip or an ad banner arriving late. resonance-hall.js measures the real
+   layout (after boot, on every resize / Telegram viewport change, and whenever
+   a part changes size) and steps through .rh-f1 … .rh-f4 until everything
+   fits. Nothing clips its own content: the Now-playing stage is never shorter
+   than what it holds. If even .rh-f4 cannot fit (landscape, huge text), the
+   lock is released and the home scrolls. Without the script the home scrolls. */
+:root .rh .app-content{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+:root .rh .app-content::-webkit-scrollbar{display:none}
+.rh-home>*,.rh-stage>*{flex-shrink:0}
+.rh-home>.rh-stage{flex:1 1 auto;min-height:min-content}
+:root .rh .loading-screen.rh-boot::before{display:none}
+:root .rh .loading-screen.rh-boot::after{top:0;left:0;width:auto;height:auto;border-radius:0;filter:none;opacity:1;z-index:0;transform:none;animation:none}
+
+/* The ribbon lives in the stage's free space only — between the artist and the
+   tour line — so it can never lie over the song, the tour bar or the chips. It
+   bleeds off the right edge like a wave leaving the hall; with too little room
+   (under ~72 px) the script folds it away (.rh-noribbon). */
+.rh-stage>.rh-ribbon{position:relative;inset:auto;z-index:-1;order:3;flex:1 1 0;min-height:0;max-height:none;align-self:flex-start;
+  width:calc(100% + 72px);max-width:none;margin:2px -56px 2px -16px;object-fit:contain;object-position:100% 55%}
+.rh-stage>.rh-tour{order:4}
+.rh-stage>.rh-meta{order:5}
+.rh-noribbon .rh-stage>.rh-ribbon{display:none}
+
+/* The lock: on while the script keeps the home fitted (.rh-locked). */
+html:has(body.rh-locked:not(.subview):not(.on-player)),body.rh-locked:not(.subview):not(.on-player){height:100%;overflow:hidden;overscroll-behavior:none}
+:root .rh.rh-locked:not(.subview):not(.on-player) .app-content{height:calc(var(--tg-viewport-stable-height,100dvh) - var(--app-safe-top));min-height:0;
+  overflow:hidden;overscroll-behavior:none}
+:root .rh.rh-locked .view[data-view="home"].active,:root .rh.rh-locked .rh-home{min-height:0;overflow:hidden}
+:root .rh.rh-locked .rh-home>.rh-stage{flex:1 1 0}
+/* Unlocked (no script, or the last-resort scroll): the home keeps its full height inside the scrolling content area. */
+:root .rh:not(.rh-locked) .view[data-view="home"].active,:root .rh:not(.rh-locked) .rh-home{flex-shrink:0}
+
+/* f1 — tighter rhythm */
+:root .rh.rh-f1 .app-content,:root .rh.rh-f1 .rh-home{gap:6px}
+:root .rh.rh-f1 .rh-head{min-height:44px}
+:root .rh.rh-f1 .rh-avatar{width:40px;height:40px}
+:root .rh.rh-f1 .rh-ledger{min-height:48px}
+:root .rh.rh-f1 .rh-led img{width:26px;height:26px}
+:root .rh.rh-f1 .rh-home .cash-ticker.hx-ticker{height:30px}
+:root .rh.rh-f1 .rh-mission{min-height:50px;padding:5px 7px 5px 9px}
+:root .rh.rh-f1 .rh-mission>img{width:32px;height:32px}
+:root .rh.rh-f1 .rh-mission-tx{gap:5px}
+:root .rh.rh-f1 .rh-view{min-height:36px}
+:root .rh.rh-f1 .rh-seg{padding:3px}
+:root .rh.rh-f1 .rh-seg button{min-height:36px;font-size:14.5px}
+:root .rh.rh-f1 .rh-stage{padding:11px 14px 11px}
+:root .rh.rh-f1 .rh-cover{width:30px;height:30px;border-radius:9px}
+:root .rh.rh-f1 .rh-title{margin-top:5px;font-size:24px}
+:root .rh.rh-f1 .rh-artist{font-size:14.5px}
+:root .rh.rh-f1 .rh-tour{gap:4px;padding-top:4px}
+:root .rh.rh-f1 .rh-meta{padding-top:4px}
+:root .rh.rh-f1 .rh-chip,:root .rh.rh-f1 .rh-claim{min-height:28px}
+:root .rh.rh-f1 .rh-shelf{min-height:58px;margin-top:2px;padding:6px 10px}
+:root .rh.rh-f1 .rh-play{min-height:44px;font-size:16px}
+:root .rh.rh-f1 .rh-pulse{min-height:44px}
+:root .rh.rh-f1 .rh-pulse>img{width:30px;height:30px}
+:root .rh.rh-f1 .rh-row{min-height:46px;padding-top:4px;padding-bottom:4px}
+:root .rh.rh-f1 .rh-row>img{width:30px;height:30px}
+:root .rh.rh-f1 .rh-dock{min-height:62px;margin-top:6px;padding:8px 4px 6px}
+:root .rh.rh-f1 .rh-dock>button{min-height:48px;gap:3px;font-size:12px}
+:root .rh.rh-f1 .rh-dock>button>img{width:28px;height:28px}
+:root .rh.rh-f1 .rh-more-ico{height:28px}
+
+/* f2 — compact: one-line title, smaller type and icons */
+:root .rh.rh-f2 .app-content,:root .rh.rh-f2 .rh-home{gap:5px}
+:root .rh.rh-f2 .rh-head{min-height:40px}
+:root .rh.rh-f2 .rh-avatar{width:36px;height:36px}
+:root .rh.rh-f2 .rh-who-tx b{font-size:15px}
+:root .rh.rh-f2 .rh-who-tx small{font-size:11.5px}
+:root .rh.rh-f2 #streakRankBadge{height:34px!important}
+:root .rh.rh-f2 .rh-ledger{min-height:42px}
+:root .rh.rh-f2 .rh-led{padding:4px 8px}
+:root .rh.rh-f2 .rh-led img{width:24px;height:24px}
+:root .rh.rh-f2 .rh-led b{font-size:15px}
+:root .rh.rh-f2 .rh-home .cash-ticker.hx-ticker{height:26px}
+:root .rh.rh-f2 .rh-mission{min-height:42px;padding:3px 6px 3px 8px}
+:root .rh.rh-f2 .rh-mission>img{width:26px;height:26px}
+:root .rh.rh-f2 .rh-mission-tx b{font-size:14px}
+:root .rh.rh-f2 .rh-view{min-height:32px;font-size:12.5px}
+:root .rh.rh-f2 .rh-seg button{min-height:30px;font-size:13.5px}
+:root .rh.rh-f2 .rh-stage{padding:8px 12px 9px;border-radius:24px}
+:root .rh.rh-f2 .rh-cover{width:26px;height:26px;border-radius:8px}
+:root .rh.rh-f2 .rh-title{margin-top:3px;font-size:20px;-webkit-line-clamp:1}
+:root .rh.rh-f2 .rh-artist{font-size:13px}
+:root .rh.rh-f2 .rh-tour small{font-size:11px}
+:root .rh.rh-f2 .rh-chip,:root .rh.rh-f2 .rh-claim{min-height:26px;font-size:12px}
+:root .rh.rh-f2 .rh-shelf{min-height:52px;padding:5px 8px}
+:root .rh.rh-f2 .rh-play{min-height:40px;font-size:15px;padding:0 16px 0 12px}
+:root .rh.rh-f2 .rh-pulse{min-height:40px}
+:root .rh.rh-f2 .rh-pulse>img{width:28px;height:28px}
+:root .rh.rh-f2 .rh-pulse-tx b{font-size:15px}
+:root .rh.rh-f2 .rh-row{min-height:40px}
+:root .rh.rh-f2 .rh-row>img{width:26px;height:26px}
+:root .rh.rh-f2 .rh-row-tx b{font-size:14px}
+:root .rh.rh-f2 .rh-dock{min-height:54px;margin-top:4px;padding:6px 4px 4px}
+:root .rh.rh-f2 .rh-dock>button{min-height:44px;gap:2px;font-size:11px}
+:root .rh.rh-f2 .rh-dock>button>img{width:24px;height:24px}
+:root .rh.rh-f2 .rh-more-ico{height:24px}
+
+/* f3 — the decorative tour line and the payout strip step aside */
+:root .rh.rh-f3 .rh-stage>.rh-tour{display:none}
+:root .rh.rh-f3 .rh-stage>.rh-meta{margin-top:auto}
+:root .rh.rh-f3 .rh-home .cash-ticker.hx-ticker,:root .rh.rh-f3 .rh-home .cash-ticker.hx-ticker[hidden]{display:none!important}
+
+/* f4 — Listen / Pulse / Tasks repeats the stage, the shelf and the mission strip: it goes last */
+:root .rh.rh-f4 .rh-seg{display:none}
+:root .rh.rh-f4 .rh-kicker{font-size:10px}
+:root .rh.rh-f4 .rh-pulse-tx small{display:none}
+
+@media (max-width:374px){
+  :root .rh .app-content{padding-left:10px;padding-right:10px}
+  .rh-led{gap:7px;padding:6px}
+  .rh-led img{width:26px;height:26px}
+  .rh-play{padding:0 16px 0 12px}
+  .rh-pulse-tx small{display:none}
+}
+
+/* Rankings · "Prizes grow with ads" (2026-11-13): the words were squeezed to ~124 px between the icon trail and
+   "How it works" and all three lines were cut. Now the trail and the button share the top line and the words get
+   the card's full width. */
+:root .rh .rk-pool{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"flow how" "tx tx" "boost boost";
+  align-items:center;gap:8px 10px;padding:10px 12px}
+:root .rh .rk-pool-flow{grid-area:flow}
+:root .rh .rk-pool-how{grid-area:how}
+:root .rh .rk-pool-tx{grid-area:tx;gap:3px}
+:root .rh .rk-pool-boost{grid-area:boost}
+:root .rh .rk-pool-tx b{font-size:14px;white-space:normal}
+:root .rh .rk-pool-tx small{font-size:11.5px;white-space:normal}
+
+/* Hearn Cash · "Final step: funding" (2026-11-13): every level is done, the full amount waits until the listener's own
+   ads have funded it; Withdraw now stays below it. */
+:root .rh .hst-gate{display:grid;gap:6px;margin-top:12px;padding:12px;border-radius:16px;border:1px solid rgba(255,182,145,.4);
+  background:linear-gradient(180deg,rgba(255,182,145,.14),rgba(53,37,68,.6))}
+:root .rh .hst-gate b{font-size:14px;font-weight:850;color:#FFE2D2}
+:root .rh .hst-gate small{font-size:12px;line-height:1.35;color:#E3D3F2}
+:root .rh .hst-gate-bar{display:block;height:7px;border-radius:4px;background:rgba(232,212,255,.14);overflow:hidden}
+:root .rh .hst-gate-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#C49AFF,#FFB691)}
+
+/* ── Hearn Cash progress card (owner, 2026-11-13) ───────────────────────────────
+   One progress at a time, never its number ("Finish this progress to withdraw full"); the boost is marked Optional;
+   Withdraw now shows the share it pays ("Withdraw now · 5%"). Plum panels, lilac for progress, peach for money. */
+:root .rh .hst,:root .rh .hst-plan{color:#FBF5FF}
+:root .rh .hst-top,:root .rh .hst-cur,:root .rh .hst-plan{border:1px solid var(--rh-edge);border-radius:18px;background:var(--rh-card);box-shadow:none}
+:root .rh .hst-top{gap:14px;padding:14px}
+:root .rh .hst-ring{width:66px;height:66px;background:conic-gradient(#C49AFF calc(var(--pct) * 3.6deg),rgba(232,212,255,.13) 0)}
+:root .rh .hst-ring::before{background:#22182F}
+:root .rh .hst-ring b{color:#F3E8FF;font-size:14px}
+:root .rh .hst-sum small{color:#C9A9F2;font-size:10px}
+:root .rh .hst-sum b{font-size:15.5px;line-height:1.25;font-weight:850;color:#FBF5FF}
+:root .rh .hst-cur{margin-top:10px;padding:6px 12px 12px}
+:root .rh .hst-task{border-top-color:rgba(196,154,255,.14);padding:10px 0}
+:root .rh .hst-ic{width:34px;height:34px;border-radius:11px;background:rgba(196,154,255,.16)}
+:root .rh .hst-task.is-done .hst-ic{background:rgba(166,227,203,.18)}
+:root .rh .hst-trow{font-size:12.5px;color:#FBF5FF}
+:root .rh .hst-trow b{color:#E8D4FF}
+:root .rh .hst-task.is-done .hst-trow span{color:#A6E3CB}
+:root .rh .hst-bar{height:7px;background:rgba(232,212,255,.12)}
+:root .rh .hst-bar i{background:linear-gradient(90deg,#C49AFF,#A6E3CB)}
+:root .rh .hst-go{min-width:66px;padding:8px 11px;border:1px solid var(--rh-edge-2);border-radius:12px;background:rgba(196,154,255,.16);color:#F3E8FF;font-size:11.5px}
+:root .rh .hst-note{color:#C9B8D8;font-size:11px}
+:root .rh .hst-bonus:empty{display:none}
+:root .rh .hst-bonus{margin-top:8px}
+:root .rh .hst-boost{margin-top:12px;padding:12px;border:1px dashed rgba(255,208,138,.55);border-radius:16px;background:linear-gradient(180deg,rgba(255,208,138,.12),rgba(53,37,68,.55))}
+:root .rh .hst-boost-h b{color:#FFE2B8;font-size:13px}
+:root .rh .hst-boost-h em{background:rgba(255,208,138,.2);color:#FFD08A;font-size:9.5px;padding:3px 8px}
+:root .rh .hst-boost p{color:#F1E6FF;font-size:12px}
+:root .rh .hst-boost-grid>span{background:rgba(16,11,28,.45)}
+:root .rh .hst-boost-grid small{color:#C9B8D8}
+:root .rh .hst-boost-grid b{color:#FFD08A}
+:root .rh .hst-invite{border:1px solid rgba(255,208,138,.55);background:rgba(255,208,138,.14);color:#FFE2B8;min-height:42px}
+:root .rh .hst-plan{padding:12px 12px 10px}
+:root .rh .hst-plan-h{align-items:center}
+:root .rh .hst-plan-h b{font-size:13px;color:#FBF5FF}
+:root .rh .hst-plan-h span{flex:none;padding:3px 9px;border-radius:999px;background:rgba(255,208,138,.18);color:#FFD08A;font-size:11px;font-weight:900}
+:root .rh .hst-req li{color:#F1E6FF;font-size:12px}
+:root .rh .hst-req li.is-boost{color:#FFE2B8}
+:root .rh .hst-req li.is-boost>span>b{display:inline-block;margin-right:4px;padding:1px 7px;border-radius:999px;background:rgba(255,208,138,.2);color:#FFD08A;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase}
+/* Withdraw now: the share it pays, big; the button carries it too. */
+:root .rh .hst-fund{margin-top:12px;padding:12px;border:1px solid rgba(255,182,145,.42);border-radius:18px;background:linear-gradient(180deg,rgba(255,182,145,.14),rgba(37,26,53,.85))}
+:root .rh .hst-fund .hst-boost-h b{color:#FFE2D2}
+:root .rh .hst-fund .hst-boost-h em{background:rgba(0,152,234,.22);color:#9ED8FF}
+.hst-now-meter{display:flex;align-items:center;gap:12px;margin-top:8px}
+.hst-now-meter strong{flex:none;min-width:64px;font-size:28px;line-height:1;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#FFB691}
+.hst-now-meter>span{flex:1;min-width:0}
+.hst-now-meter small{display:block;font-size:11px;font-weight:800;color:#C9B8D8}
+:root .rh .hst-fund .hst-bar i{background:linear-gradient(90deg,#FFB691,#FFD08A)}
+:root .rh .hst-now{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:12px;border:0;border-radius:15px;
+  background:linear-gradient(180deg,#FFD7BF,#FFB691);color:#3A1E10;font-size:14px;font-weight:900;box-shadow:0 10px 24px -12px rgba(255,182,145,.9)}
+:root .rh .hst-now .ui-icon{width:20px;height:20px}
+:root .rh .hst-now:disabled{background:rgba(53,37,68,.9);color:#C9B8D8;box-shadow:none;border:1px solid var(--rh-edge);opacity:1}
+:root .rh .hst-now-min{text-align:center}
+
+/* Withdraw now confirmation: amount first, a visible countdown, and "Not returned" in plain sight. */
+:root .rh .hnow-ask{background:rgba(9,5,16,.72)}
+:root .rh .hnow-card{gap:11px;padding:18px 16px 16px;border:1px solid var(--rh-edge-2);border-radius:24px;background:var(--rh-sheet);color:#FBF5FF;box-shadow:0 30px 80px -20px rgba(0,0,0,.85)}
+.hnow-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hnow-clock{--p:1;position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;
+  background:conic-gradient(#FFB691 calc(var(--p) * 360deg),rgba(232,212,255,.14) 0)}
+.hnow-clock::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#22182F}
+.hnow-clock b{position:relative;font-size:14px;font-weight:900;color:#FFE2D2;font-variant-numeric:tabular-nums}
+.hnow-clock.is-done{background:#A6E3CB}
+.hnow-clock.is-done b{color:#A6E3CB}
+.hnow-hero{display:grid;justify-items:center;gap:2px;padding:12px 10px;border-radius:18px;background:linear-gradient(180deg,rgba(255,182,145,.16),rgba(53,37,68,.5));text-align:center}
+.hnow-hero small{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#FFCDB4}
+.hnow-hero strong{font-size:30px;line-height:1.1;font-weight:900;color:#FFF4EC;font-variant-numeric:tabular-nums}
+.hnow-hero>span{font-size:12px;color:#E3D3F2}
+.hnow-hero>span b{color:#FFD08A}
+:root .rh .hnow-title{font-size:17px;font-weight:850;text-align:center;color:#FBF5FF}
+:root .rh .hnow-sum{background:rgba(16,11,28,.5);border:1px solid var(--rh-edge)}
+:root .rh .hnow-sum span{color:#C9B8D8}
+:root .rh .hnow-sum b{color:#FBF5FF}
+:root .rh .hnow-sum .is-net b{color:#A6E3CB}
+:root .rh .hnow-sum .is-lost b{color:#FF9DB0}
+.hnow-sum .is-lost b{color:#c8324f}
+:root .rh .hnow-warn{padding:9px 11px;border-radius:12px;background:rgba(255,157,176,.12);border:1px solid rgba(255,157,176,.35);color:#FFD3DC;font-size:12px;line-height:1.45;font-weight:700}
+:root .rh .hnow-to{color:#E3D3F2;text-align:center}
+:root .rh .hnow-field{color:#C9B8D8}
+:root .rh .hnow-field input{background:#140E22;border-color:var(--rh-border);color:#FBF5FF}
+:root .rh .hnow-row .hq-cancel{margin:0;padding:12px 10px;border:1px solid var(--rh-edge);border-radius:14px;background:rgba(53,37,68,.85);color:#F3E8FF;opacity:1;text-decoration:none;font-size:12.5px}
+:root .rh .hnow-row .hcq-submit{margin:0;min-height:46px;border:0;border-radius:14px;background:linear-gradient(180deg,#FFD7BF,#FFB691);color:#3A1E10;font-weight:900;box-shadow:none}
+:root .rh .hnow-row .hcq-submit:disabled{background:rgba(255,182,145,.22);color:#FFE2D2;opacity:1}
+/* Withdraw now in ₱20 steps, to TON / GCash / Maya / PayPal (2026-11-14). */
+.hnow-methods{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;padding:4px;border-radius:14px;background:rgba(16,11,28,.5);border:1px solid var(--rh-edge,rgba(255,255,255,.12))}
+.hnow-m{min-height:38px;border:0;border-radius:11px;background:transparent;color:#C9B8D8;font:inherit;font-size:12.5px;font-weight:850;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hnow-m.on{background:linear-gradient(180deg,#FFD7BF,#FFB691);color:#3A1E10}
+.hnow-m:focus-visible{outline:2px solid #FFD08A;outline-offset:2px}
+:root .rh .hnow-sum .is-keep b{color:#FFD08A}
+:root .rh .hnow-warn.is-ok{background:rgba(166,227,203,.12);border-color:rgba(166,227,203,.4);color:#D8F5E9}
+.hnow-other{margin-left:6px;padding:0;border:0;background:none;color:#FFD08A;font:inherit;font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer}
+:root .rh .hnow-manual{font-size:12px;color:#C9B8D8}
+
+/* ── Points wallet (redesigned 2026-11-13) ──────────────────────────────────── */
+.ptw-hero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 14px;padding:16px;border:1px solid rgba(232,212,255,.34);
+  border-radius:22px;background:radial-gradient(120% 90% at 100% 0%,rgba(255,208,138,.18),transparent 60%),linear-gradient(180deg,rgba(64,44,84,.95),rgba(37,26,53,.95));overflow:hidden}
+.ptw-coin{width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(232,212,255,.85));box-shadow:0 10px 24px -10px rgba(196,154,255,.9)}
+.ptw-coin .ui-icon{width:38px;height:38px}
+.ptw-bal{display:grid;gap:1px;min-width:0}
+.ptw-bal>small{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#C9A9F2}
+.ptw-bal>b{font-size:32px;line-height:1.05;font-weight:900;letter-spacing:-.02em;color:#FFF;font-variant-numeric:tabular-nums}
+.ptw-worth{font-size:12.5px;color:#E3D3F2}
+.ptw-worth b{color:#FFD08A;font-weight:900}
+.ptw-held-row{display:flex;align-items:center;gap:6px;margin-top:4px;color:#D8C9E7;font-size:11px}
+.ptw-held-row small{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#C9A9F2}
+.ptw-held-row b{font-size:13px;font-weight:900;color:#E8D4FF;font-variant-numeric:tabular-nums}
+.ptw-rate{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(16,11,28,.45);border:1px solid rgba(196,154,255,.22);font-size:11.5px;color:#E3D3F2}
+.ptw-rate b{color:#FBF5FF;font-weight:900}
+.ptw-rate i{font-style:normal;color:#C9A9F2;font-weight:900}
+.ptw-goal{display:grid;gap:8px;margin-top:10px;padding:14px;border:1px solid rgba(196,154,255,.22);border-radius:20px;background:linear-gradient(180deg,rgba(53,37,68,.9),rgba(37,26,53,.92))}
+.ptw-goal-h{display:flex;align-items:center;gap:8px}
+.ptw-goal-h .ui-icon{width:20px;height:20px}
+.ptw-goal-h b{font-size:14px;font-weight:850;color:#FBF5FF}
+.ptw-goal-h em{font-style:normal;font-size:13px;font-weight:900;color:#FFD08A}
+.ptw-goal-h strong{margin-left:auto;padding:3px 10px;border-radius:999px;background:rgba(196,154,255,.18);color:#E8D4FF;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+.ptw-bar{display:block;height:10px;border-radius:999px;background:rgba(232,212,255,.12);overflow:hidden}
+.ptw-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#C49AFF,#FFB691);transition:width .6s ease}
+.ptw-goal-f{font-size:12px;color:#C9B8D8}
+.ptw-goal-f b{color:#FBF5FF;font-weight:900}
+.ptw-goal.is-ready{border-color:rgba(166,227,203,.5);background:linear-gradient(180deg,rgba(166,227,203,.14),rgba(37,26,53,.92))}
+.ptw-goal.is-ready strong{background:rgba(166,227,203,.2);color:#A6E3CB}
+:root .rh .ptw-cta{margin-top:2px;min-height:50px;border:0;border-radius:16px;background:linear-gradient(180deg,#F3E8FF,#D4B8FF);color:#2A1840;font-weight:900;box-shadow:0 12px 26px -14px rgba(196,154,255,.95)}
+.ptw-h{margin:16px 2px 8px;font-size:11px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#C9A9F2}
+.ptw-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ptw-way{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:62px;padding:10px 11px;
+  border:1px solid rgba(196,154,255,.22);border-radius:16px;background:rgba(37,26,53,.85);color:#FBF5FF;font:inherit;text-align:left;cursor:pointer}
+.ptw-way:active{transform:scale(.98)}
+.ptw-way-ic{grid-row:1/3;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:rgba(196,154,255,.16)}
+.ptw-way-ic .ui-icon{width:24px;height:24px}
+.ptw-way b{font-size:13px;font-weight:850;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptw-way small{font-size:11px;color:#C9B8D8;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptw-links{display:grid;gap:6px;margin-top:12px}
+.ptw-hold-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin-top:8px;color:#FBF5FF}
+.ptw-hold-card{display:grid;align-content:start;gap:5px;min-width:0;padding:9px;border:1px solid rgba(196,154,255,.19);border-radius:12px;background:rgba(37,26,53,.62)}
+.ptw-hold-t{font-size:12.5px;font-weight:850}
+.ptw-hold-r{display:inline-flex;align-items:center;font-size:13px;font-weight:850;color:#A9F0DC;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptw-hold-r em{margin-left:4px;font-style:normal;font-size:11px;font-weight:700;color:#C9B8D8}
+.ptw-ico{flex:none;width:15px;height:15px;margin-left:3px;object-fit:contain}
+.ptw-hold-card>small{color:#C9B8D8;font-size:11px;line-height:1.3;font-variant-numeric:tabular-nums}
+.ptw-hold-card>button,.ptw-hold-ad{width:100%;min-height:36px;padding:6px 8px;border:1px solid rgba(196,154,255,.24);border-radius:10px;background:#47346d;color:#FBF5FF;font:inherit;font-size:12px;font-weight:850;white-space:nowrap;cursor:pointer}
+.ptw-hold-card>button:disabled,.ptw-hold-ad:disabled{opacity:.55;cursor:default}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;padding:0;border:0;border-radius:0;background:transparent}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task>.hf-adsgram-logo{width:18px;height:18px}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task>span{font-size:11px;font-weight:700;white-space:nowrap}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task button{flex-basis:100%;width:100%;min-height:36px;padding:6px 8px;border:1px solid rgba(196,154,255,.24);border-radius:10px;background:#47346d;font-size:12px}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task [data-hf-adsgram-slot],.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task [data-hf-adsgram-status]{flex-basis:100%}
+.ptw-hold-ads [data-hf-adsgram-task].ptw-hold-task [data-hf-adsgram-status]{font-size:11px;line-height:1.3}
+.ptw-link{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 12px;border:1px solid rgba(196,154,255,.22);border-radius:14px;background:rgba(37,26,53,.7);color:#FBF5FF;font:inherit;font-size:13px;font-weight:800;text-align:left;cursor:pointer}
+.ptw-link>span{flex:1}
+/* PAYOUTS (owner 2026-11-26): proof of payouts on Telegram — the third cash-out link. */
+.ptw-proof>img{width:22px;height:22px;border-radius:7px;object-fit:cover;flex:none}
+.ptw-proof>span b{display:block;letter-spacing:.03em}
+.ptw-proof>span small{display:block;margin-top:1px;font-size:11px;font-weight:600;opacity:.72}
+.ptw-link .ui-icon{width:20px;height:20px}
+.ptw-link .ui-icon:last-child{width:14px;height:14px;opacity:.7}
+@media (max-width:340px){.ptw-ways{grid-template-columns:minmax(0,1fr)}.ptw-bal>b{font-size:27px}}
+/* A TON transaction reference (Withdraw now sent by the system wallet, 2026-11-13): opens Tonviewer. */
+.ton-tx{color:#C49AFF;font-weight:800;text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+/* A cash-out's status sentence reads in full and as written: the list's one-line, capitalised small text cut it off
+   ("Approved Automatically — USDT Is On Its …") and capitalised the transaction hash. */
+.hist-copy small.hist-note{white-space:normal;text-transform:none;line-height:1.35}
+.ton-ref,.ton-tx{text-transform:none}
+/* The live #1 prize counts up when it grew (owner, 2026-11-26). */
+.rank-float.is-up{animation:hfFloatUp 1.3s cubic-bezier(.2,.8,.2,1)}
+@keyframes hfFloatUp{0%{transform:scale(1);filter:none}25%{transform:scale(1.18);filter:drop-shadow(0 0 8px rgba(196,181,253,.9))}100%{transform:scale(1);filter:none}}
+@media (prefers-reduced-motion:reduce){.rank-float.is-up{animation:none}}

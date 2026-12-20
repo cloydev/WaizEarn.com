@@ -1,0 +1,45 @@
+/* Pald Earn in the browser (2026-12-16): brand tokens, fonts, Memory Match and the wallet on top of /play/core.css.
+   The earlier stand-alone styles are archived in waiz-data/maintenance-20261216/archive/subdomain/paldearn/play/. */
+@font-face { font-family: "Manrope"; src: url("/assets/fonts/manrope-var.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("/assets/fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+:root {
+  --bg: #060B1F; --bg-2: #0C1438; --raised: #0F1838; --raised-2: #16214A; --sunk: #0A1129;
+  --ink: #EEF2FF; --ink-2: #BAC4EC; --ink-3: #95A1D0;
+  --acc: #6B8BFF; --acc-2: #A07BFF; --acc-rgb: 107 139 255; --on-acc: #FFFFFF;
+  --gold: #FFC94D; --ok: #46D39A;
+  --font-d: "Space Grotesk", "Manrope", ui-sans-serif, system-ui, sans-serif;
+}
+body::before { background: radial-gradient(120% 60% at 50% -10%, rgb(27 42 120 / .9), transparent 55%), radial-gradient(70% 40% at 100% 100%, rgb(var(--acc-rgb) / .08), transparent 70%); }
+.btn { background: linear-gradient(100deg, #3D63FF 0%, #6157FF 55%, #8257F5 100%); }
+.btn.ghost { background: var(--raised-2); }
+.btn.gold { color: var(--on-gold); }
+.wz-avatar { color: #fff; }
+.wz-top { background: rgb(6 11 31 / .86); }
+@supports (backdrop-filter: blur(1px)) { .wz-top { background: rgb(6 11 31 / .72); } }
+
+/* Memory Match */
+.mm { display: grid; gap: 12px; }
+.mm-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 520px; margin: 0 auto; perspective: 900px; }
+.mm-card { position: relative; aspect-ratio: 3 / 4; border-radius: 14px; touch-action: manipulation; }
+.mm-in { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 360ms var(--ease); }
+.mm-card.up .mm-in, .mm-card.found .mm-in { transform: rotateY(180deg); }
+.mm-back, .mm-face { position: absolute; inset: 0; border-radius: 14px; display: grid; place-items: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line-2); }
+.mm-back { background: radial-gradient(90% 70% at 50% 20%, #2A3D8F, #121A42 75%); box-shadow: var(--hi), 0 8px 18px -10px rgb(0 0 0 / .8); }
+.mm-back img { width: 42%; height: auto; opacity: .92; }
+.mm-card:not(.up):not(.found):hover .mm-back { border-color: rgb(var(--acc-rgb) / .6); }
+.mm-face { transform: rotateY(180deg); background: var(--raised-2); }
+.mm-sym { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.s-gem { color: #7FD8FF; } .s-coin { color: #FFD166; } .s-crown { color: #FFB547; } .s-star { color: #FFE066; } .s-bolt { color: #9EF0FF; }
+.s-heart { color: #FF7A90; } .s-rocket { color: #B9A3FF; } .s-clover { color: #6EE7A8; } .s-key { color: #F5C26B; } .s-moon { color: #C8D2FF; }
+.mm-card.found .mm-face { border-color: rgb(70 211 154 / .65); box-shadow: inset 0 0 0 2px rgb(70 211 154 / .25); }
+.mm-card:focus-visible { outline-offset: 3px; }
+@media (min-width: 900px) { .mm-grid { gap: 14px; } }
+
+/* wallet */
+.cv-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.card > .cv-row + .cv-row { margin-top: 0; }
+.cv-row:first-of-type { border-top: 0; }
+.cv-row img { width: 34px; height: 34px; flex: none; }
+.cv-row .grow { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.allow { display: grid; gap: 6px; }
+.allow > * { margin: 0; }

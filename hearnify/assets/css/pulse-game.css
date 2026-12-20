@@ -1,0 +1,53 @@
+/* Four-lane Pulse stage: the track owns the available height, never the pads. */
+.pls-layer{background:#080c19}
+.pls-stage{width:min(100%,600px);left:50%;transform:translateX(-50%);grid-template-rows:auto auto minmax(0,1fr) auto;padding:calc(var(--app-safe-top,env(safe-area-inset-top,0px)) + 12px) 12px calc(var(--app-safe-bottom,env(safe-area-inset-bottom,0px)) + 16px);background:#0b1020;gap:10px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+.pls-bg{background:radial-gradient(90% 45% at 50% 0%,rgba(104,91,173,.19),transparent 70%),linear-gradient(#10172b,#090f1e)}
+.pls-top{padding:0 4px 4px;grid-template-columns:34px 1fr 48px 1fr;gap:12px}
+.pls-quit{width:32px;height:32px;border-radius:11px;font-size:22px;background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.12)}
+.pls-stat b{font-size:clamp(21px,6vw,28px);letter-spacing:-.04em}
+.pls-stat small{font-size:9px;letter-spacing:.14em;color:#a5adc5;opacity:1;margin-bottom:4px}
+.pls-ring{width:46px;height:46px}.pls-ring .val{stroke:#9aafff;stroke-width:2}.pls-ring .trk{stroke-width:2}.pls-ring b{font-size:14px}
+.pls-powers{position:relative!important;inset:auto!important;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:3px 4px 8px;min-height:38px}
+.pls-session{margin-right:auto;min-width:0}.pls-session small{display:block;font-size:8px;letter-spacing:.22em;font-weight:800;color:#8995b6;margin-bottom:4px}.pls-session b{font-size:13px;font-weight:650;letter-spacing:.02em;color:#dce3f4}
+.pls-power{display:inline-flex;align-items:center;color:#dce3f4;cursor:pointer;height:34px!important;border-radius:11px!important;padding:0 9px!important;background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:none!important;gap:5px!important}
+.pls-power .pv-ico{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pls-power .ad-mark{display:inline-flex;align-items:center;gap:2px;opacity:.6}.pls-power .ad-mark svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1}
+.pls-power:disabled{cursor:default;opacity:.55}.pls-power.on{opacity:1}.pls-power.spent{opacity:.35}
+.pls-pause{position:absolute;inset:0;z-index:5;background:rgba(9,15,30,.94);display:grid;place-items:center;text-align:center;backdrop-filter:blur(5px)}
+.pls-pause[hidden]{display:none}.pls-pause>div{display:grid;justify-items:center;gap:16px;padding:28px}.pls-pause b{font-size:clamp(24px,7vw,40px);font-weight:750;letter-spacing:-.04em;color:#e4e9fa}.pls-pause small{color:#919dbb;font-size:13px}
+.pls-spin{width:30px;height:30px;border:2px solid #ffffff15;border-top-color:#a997ff;border-radius:50%;animation:pls-spin 1s linear infinite}
+/* "Get ready": a big ticking number in a ring — the spinner is only for an ad that is loading. */
+.pls-pause.counting .pls-spin{display:none}
+.pls-pause.counting [data-pls-pause-text]{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;border:2px solid rgba(169,151,255,.5);box-shadow:0 0 0 9px rgba(169,151,255,.08),0 0 40px rgba(169,151,255,.18);font-size:46px;font-variant-numeric:tabular-nums;animation:pls-tick 1s ease-out infinite}
+@keyframes pls-tick{0%{transform:scale(1.09)}35%,100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pls-pause.counting [data-pls-pause-text]{animation:none}}
+.pls-power .pv-ico{width:15px;height:15px}.pls-power b{font-size:11px}.pls-power .ad-mark{font-size:7px}.pls-power.on{border-color:rgba(99,223,177,.5)!important;background:rgba(99,223,177,.12)!important}
+.pls-track{position:relative;min-height:0;overflow:hidden;border-radius:20px 20px 12px 12px;border:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.015),rgba(255,255,255,.035))}
+.pls-canvas{position:absolute;inset:0;width:100%;height:100%}
+.pls-pads{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:0 0 0;align-self:end}
+.pls-pad{height:clamp(66px,12dvh,92px);border:1px solid rgba(255,255,255,.17);border-radius:17px;background:rgba(255,255,255,.045);cursor:pointer;display:grid;place-items:center;contain:layout paint}
+.pls-pad i{inset:0;opacity:.12;border-radius:inherit}
+.pls-pad.l0 i{background:#38d7ee}.pls-pad.l1 i{background:#a997ff}.pls-pad.l2 i{background:#fb91bc}.pls-pad.l3 i{background:#63dfb1}
+.pls-pad.l0{border-color:#38d7ee60;color:#38d7ee}.pls-pad.l1{border-color:#a997ff60;color:#a997ff}.pls-pad.l2{border-color:#fb91bc60;color:#fb91bc}.pls-pad.l3{border-color:#63dfb160;color:#63dfb1}
+.pls-pad span{position:relative;width:27px;height:27px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-size:11px;font-weight:750;opacity:.85}
+.pls-pad:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pls-judge{bottom:calc(var(--app-safe-bottom,8px) + clamp(66px,12dvh,92px) + 58px);font-size:18px;letter-spacing:.14em;text-shadow:0 1px 15px #0b1020}
+.pls-judge.big{font-size:22px}.pls-count{font-size:62px}.pls-res-row{grid-template-columns:repeat(4,1fr)}
+.pls-results{overflow-y:auto;padding:calc(var(--app-safe-top,0px) + 16px) 16px calc(var(--app-safe-bottom,0px) + 16px);background:rgba(9,15,30,.94)}
+.pls-res-card{gap:14px;background:linear-gradient(155deg,#1b253d,#11192b);border-color:rgba(169,151,255,.2);border-radius:24px;box-shadow:0 20px 60px #0004;overflow:visible;box-sizing:border-box}
+.pls-btn.primary{background:#a997ff;color:#11192b;box-shadow:none}.pls-grade{box-shadow:none;border-radius:22px}.pls-res-note{font-size:11px}.pls-res-score b{font-weight:750;letter-spacing:-.04em}
+.pl-how p{font-size:12px;line-height:1.7;color:var(--muted,#7c7895);margin:12px 0 0}
+.pl-mini-lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px;height:54px}
+.pl-mini-lanes i{position:relative;display:block;background:linear-gradient(transparent,#38d7ee18);border:1px solid #38d7ee40;border-radius:9px;color:#38d7ee}.pl-mini-lanes i:nth-child(2){color:#a997ff;border-color:#a997ff40;background:linear-gradient(transparent,#a997ff18)}.pl-mini-lanes i:nth-child(3){color:#fb91bc;border-color:#fb91bc40;background:linear-gradient(transparent,#fb91bc18)}.pl-mini-lanes i:nth-child(4){color:#63dfb1;border-color:#63dfb140;background:linear-gradient(transparent,#63dfb118)}
+.pl-mini-lanes i:after{content:'';position:absolute;bottom:8px;left:25%;width:50%;height:5px;border-radius:3px;background:currentColor}
+@media(max-height:500px){.pls-stage{gap:5px;padding-top:6px;padding-bottom:6px}.pls-pad{height:48px}.pls-top{padding-bottom:0}.pls-ring{width:36px;height:36px}.pls-powers{padding-bottom:3px;min-height:30px}.pls-judge{bottom:98px}}
+
+/* Hearn Cash per collected run (2026-10-06): the earned amount beside the points. */
+.pls-res-cash{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;justify-self:start;margin-top:4px;color:#7dffb3;font-size:15px;font-weight:950;line-height:1}
+.pls-res-cash .ui-icon{width:18px!important;height:18px!important}
+.pls-res-cash b{color:inherit!important;font-size:inherit!important}
+.pls-btn .pls-btn-cash{margin-left:4px;font-size:15px}
+.pls-done-cash{justify-self:center;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(125,255,179,.12);color:#7dffb3}
+.pls-done-cash .ui-icon{width:20px;height:20px}
+.pls-done-cash b{font-size:20px;font-weight:950}
+.pls-done-cash small{font-size:11px;font-weight:800;opacity:.85}

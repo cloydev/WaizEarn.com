@@ -1,0 +1,117 @@
+/* Redeem command center — only what the company queue adds on top of
+   company.css. Everything already shared (.rc-table, .rc-chip, .rc-status,
+   .rc-act, .rc-switch, .redeem-app-card) stays where it is; this file exists so
+   the queue can grow its own controls without editing a stylesheet four other
+   pages depend on. */
+
+/* Five queues on one row (Promoters joined 2026-10-07). The shared grid is
+   3-up and left the last app on its own row, which read as "one of these is
+   different". Cards hold two short figures, so a fifth still fits. */
+.redeem-app-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.redeem-app-card > div strong { font-size: 14.5px; overflow-wrap: anywhere; }
+@media (max-width: 1280px) { .redeem-app-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px)  { .redeem-app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .redeem-app-grid { grid-template-columns: 1fr; } }
+
+/* An app whose database did not answer must not read as "no payouts owed". */
+.rcx-offline-card { opacity: .55; filter: saturate(.4); }
+.rcx-offline-card footer::after { content: " · queue unavailable"; color: #fca5a5; }
+.rcx-offline { margin: 0 0 10px; }
+
+/* Live per-status counts, each one a filter. */
+.rcx-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 2px; }
+.rcx-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px;
+  border: 1px solid var(--line-soft); border-radius: 999px;
+  background: rgba(155,167,177,.1); color: #bdc8d1;
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  cursor: pointer; transition: .15s;
+}
+.rcx-pill b { font-size: 12px; color: #fff; }
+.rcx-pill:hover { transform: translateY(-1px); }
+.rcx-pill.on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rcx-pill.pending, .rcx-pill.reviewing { background: rgba(250, 204, 21, .14); color: #f5d97a; }
+.rcx-pill.approved { background: rgba(96, 165, 250, .16); color: #bfdbfe; }
+.rcx-pill.success, .rcx-pill.paid { background: rgba(52, 211, 153, .14); color: #6ee7b7; }
+.rcx-pill.declined, .rcx-pill.rejected, .rcx-pill.cancelled { background: rgba(248, 113, 113, .14); color: #fca5a5; }
+
+/* Second filter row: wallet, peso range, export. */
+.rcx-tools2 { display: grid; grid-template-columns: repeat(3, minmax(110px, .6fr)) auto; gap: 8px; align-items: end; margin: 0 0 8px; }
+.rcx-tools2 label { display: grid; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.rcx-tools2 input, .rcx-tools2 select { height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #10171c; color: #fff; font: 12px inherit; }
+@media (max-width: 760px) { .rcx-tools2 { grid-template-columns: 1fr 1fr; } .rcx-tools2 > .button { grid-column: 1 / -1; } }
+
+/* Count on each app chip, so the chips say how much work is behind them. */
+.rcx-chip-n:not(:empty) {
+  margin-left: 2px; padding: 1px 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, .12); font-size: 10px; font-weight: 900;
+}
+
+/* Selection bar. Sticky, because the selection is made while scrolling. */
+.rcx-bulk {
+  position: sticky; top: 6px; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 0 8px; padding: 8px 12px;
+  border: 1px solid rgba(96, 165, 250, .45); border-radius: 11px;
+  background: linear-gradient(145deg, rgba(96, 165, 250, .16), #182027);
+  font-size: 12px; font-weight: 800;
+}
+.rcx-bulk > div { display: flex; gap: 6px; }
+
+.rcx-check { width: 30px; text-align: center; }
+.rcx-check input { width: 15px; height: 15px; accent-color: #60a5fa; cursor: pointer; }
+.rcx-check input:disabled { opacity: .25; cursor: default; }
+
+/* Sortable headers. The arrow only appears on the column in force, so the
+   header row stays quiet until it is being used. */
+.rc-table thead th[data-rc-sort] { cursor: pointer; user-select: none; }
+.rc-table thead th[data-rc-sort]:hover { color: #e6eef4; }
+.rc-table thead th[data-rc-sort].on::after { content: " ▾"; font-size: 10px; }
+.rc-table thead th[data-rc-sort].on[aria-sort="ascending"]::after { content: " ▴"; }
+
+/* The peso equivalent of a foreign request, so the operator can compare rows
+   that are priced in different money without doing the sum themselves. */
+.rcx-php { display: block; color: #8896a1; font-size: 11px; }
+.rcx-more { min-width: 28px; padding: 4px 8px; line-height: 1; }
+
+/* Row detail. */
+.rcx-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin: 0 0 12px; }
+.rcx-fact { padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 10px; background: rgba(10,14,17,.35); }
+.rcx-fact small { display: block; color: #7c8a96; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.rcx-fact b { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13.5px; overflow-wrap: anywhere; }
+.rcx-fact b small { display: inline; color: #75838e; font-size: 11px; letter-spacing: 0; text-transform: none; }
+.rcx-h4 { margin: 14px 0 6px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rcx-hist { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.rcx-hist li { display: flex; align-items: center; gap: 9px; padding: 7px 10px; border: 1px solid var(--line-soft); border-radius: 9px; background: #151c22; font-size: 12.5px; }
+.rcx-hist li small { margin-left: auto; color: #75838e; font-size: 11.5px; }
+.rcx-app-pick { display: grid; gap: 4px; margin: 0 0 10px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.rcx-app-pick select { height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #10171c; color: #fff; font: 12px inherit; }
+
+/* A read-only destination is still a field the operator copies from. */
+#rcdAcct { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #10171c; color: #fff; font: 13px inherit; }
+
+/* Payout QR codes (2026-10-22): a request paid to a QR shows the image instead of account details. */
+.rc-account .rc-qr-thumb{float:left;display:grid;place-items:center;width:42px;height:42px;margin:0 10px 0 0;padding:3px;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 4px 10px rgba(0,0,0,.25)}
+.rc-account .rc-qr-thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.rcx-qr{display:grid;justify-items:center;gap:8px;margin:0 0 12px;padding:12px;border-radius:14px;background:rgba(127,127,160,.1)}
+.rcx-qr>span{justify-self:start;font-size:13px;font-weight:700}
+.rcx-qr img{display:block;width:min(260px,100%);height:auto;padding:8px;border-radius:12px;background:#fff}
+.rcx-keywarn{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(247,197,78,.45);background:rgba(247,197,78,.08)}
+.rcx-keywarn>div{flex:1;min-width:0}.rcx-keywarn b{display:block;margin-bottom:3px}.rcx-keywarn p{margin:0;font-size:13px;opacity:.85;line-height:1.45}
+@media (max-width:640px){.rcx-keywarn{flex-direction:column;align-items:stretch}}
+/* Receipt channel per app (2026-10-22). */
+.rcr-apps{display:grid;gap:10px;margin:0 0 12px}
+.rcr-app{margin:0;padding:10px 12px;border:1px solid rgba(127,127,160,.25);border-radius:12px}
+.rcr-app legend{display:inline-flex;align-items:center;gap:6px;padding:0 4px;font-weight:700;font-size:13px}
+.rcr-app legend img{width:18px;height:18px;border-radius:5px}
+.rcr-dest{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;cursor:pointer}
+.rcr-dest small{display:block;opacity:.65;font-size:11.5px}
+.wz-form .rcr-apps{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.wz-form .rcr-dest{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;margin:0;color:inherit;text-transform:none;letter-spacing:0}
+.wz-form .rcr-dest input{flex:none;width:18px;height:18px;min-height:0;margin:0;padding:0}
+.wz-form .rcr-dest span{display:block;font-size:13px;font-weight:650;line-height:1.3}
+/* Bot receipt › Receiving receipts now: each channel with a Send test button (2026-10-23). */
+.rcr-live-list{display:grid;gap:6px;margin:0 0 10px}
+.rcr-live-ch{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line,rgba(255,255,255,.08));border-radius:10px}
+.rcr-live-ch small{color:var(--muted,#9ba7b1)}
+.rcr-live-ch .rc-act{margin-left:auto}

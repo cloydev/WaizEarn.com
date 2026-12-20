@@ -1,0 +1,5 @@
+# PaldEarn — https://paldearn.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://paldearn.waizearn.com/sitemap.xml

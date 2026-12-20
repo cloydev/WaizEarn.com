@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS pe_ad_rosters_v2 (attempt_id CHAR(32) PRIMARY KEY,roster_json TEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_competition_exclusions_v2 (user_id INT PRIMARY KEY,reason VARCHAR(500) NOT NULL,actor VARCHAR(120) NOT NULL,created_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

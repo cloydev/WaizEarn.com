@@ -1,0 +1,5 @@
+# Fusearn — https://fusearn.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://fusearn.waizearn.com/sitemap.xml

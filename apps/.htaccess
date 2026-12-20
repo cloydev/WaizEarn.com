@@ -1,0 +1,62 @@
+# Waiz Link Studio — apps.waizearn.com (2026-11-15).
+#
+# Best setup: the subdomain apps.waizearn.com uses THIS folder (public_html/apps) as its document root.
+# (If it points at public_html instead, the root .htaccess sends every apps.waizearn.com request in here.)
+#
+# waizearn.com/apps lands in this folder too (same name), so it shows the same Link Studio page. The main site's
+# app detail pages (/apps?app=<slug>) still go to apps.php. Nothing here changes any other address of the main site.
+
+<IfModule mod_dir.c>
+    # No automatic /apps → /apps/ redirect (the main site's own rules send /apps/ back to /apps: that would loop).
+    DirectorySlash Off
+    DirectoryIndex index.php
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Let these rules see the bare /apps request (Apache otherwise skips a folder's rules for it).
+    RewriteOptions AllowNoSlash
+
+    # The PHP library is never served; neither are folder listings.
+    RewriteRule ^lib(/|$) - [F,L]
+    RewriteRule ^assets(/(img|fonts))?/?$ - [F,L]
+
+    # A stylesheet, script or font typed into the address bar opens the page instead (same rule as the main site).
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteCond %{REQUEST_URI} ^(.*/)assets/
+    RewriteRule \.(?:css|js|woff2?)$ %1 [R=302,L,E=waiz_doc_block:1]
+
+    # ---------- the main domain ----------
+    # waizearn.com/apps and /apps/ show the Link Studio page too (the same page as apps.waizearn.com) — the admin's
+    # own link page, not the main website. (If nothing is published there yet, index.php falls back to apps.php.)
+    # The main site's app detail pages keep their address: /apps?app=<slug> is still answered by apps.php.
+    RewriteCond %{HTTP_HOST} !^(?:www\.)?apps\.waizearn\.com$ [NC]
+    RewriteCond %{QUERY_STRING} (?:^|&)app=[^&]
+    RewriteCond %{REQUEST_URI} ^(.*/)apps/?(?:index\.php)?$
+    RewriteRule ^ %1apps.php [L]
+    # The bare folder address (no slash) opens the page directly — no redirect, so Telegram's browser is happy too.
+    RewriteCond %{REQUEST_URI} ^(.*/)apps$
+    RewriteRule ^ %1apps/index.php [L]
+
+    # ---------- apps.waizearn.com ----------
+    # A Waiz agent's link (Promoters, 2026-11-19): apps.waizearn.com/<link name> shows this same page with every app
+    # link carrying the agent's invite. index.php checks the name; an unknown one gets the friendly 404 below.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^([A-Za-z0-9][A-Za-z0-9_.]{2,23})/?$ index.php?wl_agent=$1 [L,QSA]
+    # Any other address without a file extension gets the page's friendly "not found" answer (404).
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^[^.]+$ index.php?wl_404=1 [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Fonts and images carry a version in their name or are replaced under a new one: long cache is safe.
+    <FilesMatch "\.(woff2|webp|jpg)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    # wl.css / wl.js are requested with ?v=<mtime>, so a changed file is a new address.
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>

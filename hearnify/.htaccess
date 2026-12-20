@@ -1,0 +1,27 @@
+# Hearnify — the Telegram Mini App folder (2026-11-14).
+# Until now this folder had no .htaccess and simply followed public_html/.htaccess. Its RewriteEngine below replaces
+# the parent's rewrite rules for this folder, so the two that applied here are repeated: the noindex flag and the
+# "files that are not pages" redirect. (The parent's other rewrite rules only ever matched paths outside hearnify/.)
+# Every other directive of public_html/.htaccess (headers, caching, compression, denied file types) still applies.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # If the hearnify.waizearn.com subdomain points at this folder (Hostinger's default for a new subdomain), the
+    # subdomain shows the Hearnify WEBSITE, never this app: every request for that host goes to public-site.php, which
+    # serves public_html/subdomain/hearnify/. waizearn.com/hearnify/ keeps opening the Mini App inside Telegram.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?hearnify\.waizearn\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !public-site\.php$
+    RewriteRule ^ public-site.php [L]
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?hearnify\.waizearn\.com$ [NC]
+    RewriteRule ^ - [L]
+
+    # On the main domain this folder is the Telegram app, never a search result (the website is the subdomain).
+    # public_html/.htaccess turns the flag into the noindex header.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?waizearn\.com$ [NC]
+    RewriteRule ^ - [E=waiz_private_noindex:1]
+
+    # Opened directly as a page (Sec-Fetch-Dest: document), a style, script or font — or PHP that is only ever
+    # included — goes to the home page instead. Page loads, API calls and crawlers never send that value.
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteCond $0#%{REQUEST_URI} ^([^#]*)#(.*)hearnify/\1$
+    RewriteRule ^(?:.*\.(?:css|js|mjs|map|woff2?|ttf|otf|eot)|(?:bootstrap|functions|lang)\.php|(?:services|config|cron|database|sql|i18n)/.*\.php)$ %2 [R=302,L,E=waiz_doc_block:1]
+</IfModule>

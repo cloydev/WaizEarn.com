@@ -1,0 +1,8 @@
+# subdomain/ holds the app sites; each folder is the root of its own subdomain (learnify., hearnify., paldearn.waizearn.com).
+# The folder itself is never a page.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^(www\.)?waizearn\.com$ [NC]
+    RewriteRule ^$ https://waizearn.com/ [R=301,L]
+</IfModule>

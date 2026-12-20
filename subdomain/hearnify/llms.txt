@@ -1,0 +1,14 @@
+# Hearnify
+
+> Hearnify is a free music Mini App on Telegram by Waiz Earn: verified listening of tracks streamed from the Audius network, Pulse (a 60-second rhythm game), the weekly Listening Tour, daily missions and weekly rankings.
+
+Hearnify is free and runs inside Telegram (no download). Rewards and their requirements are shown inside the app; there are no guaranteed earnings.
+
+## Links
+
+- [Hearnify website](https://hearnify.waizearn.com/)
+- [Open Hearnify in Telegram](https://t.me/hearnify_bot?startapp)
+- [Waiz Earn — all apps](https://waizearn.com/)
+- [Privacy policy](https://waizearn.com/privacy)
+- [Terms of use](https://waizearn.com/terms)
+- [Contact](mailto:contact@waizearn.com)

@@ -1,0 +1,1 @@
+<?php $hfApiAction='hearn-cash';require __DIR__.'/_dispatch.php';

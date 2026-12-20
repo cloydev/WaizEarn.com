@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS pe_bonus_deliveries (
+ proof_id INT NOT NULL PRIMARY KEY,
+ user_id BIGINT NOT NULL,
+ status VARCHAR(16) NOT NULL,
+ created_at DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

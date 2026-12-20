@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /e.php
+Disallow: /lib/
+
+Sitemap: https://apps.waizearn.com/sitemap.xml

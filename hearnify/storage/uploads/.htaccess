@@ -1,0 +1,21 @@
+# Uploaded audio and artwork IS served by URL (see OfficialUploadService), so
+# this folder re-grants what storage/.htaccess denied — but never the index,
+# and never anything executable.
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+Options -Indexes
+
+<FilesMatch "\.(?:php\d*|phar|phtml|pht|cgi|pl|py|sh|htaccess)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,131 @@
+/* Popup Studio: scoped to avoid dashboard navigation's global aside rules. */
+.popup-studio{--studio-line:#303a43;--studio-muted:#9fadb8;min-width:0}
+.popup-studio button,.popup-studio input,.popup-studio select,.popup-studio textarea{font-family:inherit;box-sizing:border-box}
+.popup-studio button{cursor:pointer;transition:background .15s,border-color .15s}
+.popup-studio button:disabled{opacity:.35;cursor:default}
+.popup-studio button:focus-visible,.popup-studio input:focus-visible,.popup-studio select:focus-visible,.popup-studio textarea:focus-visible{outline:2px solid #88ddc8;outline-offset:3px}
+.popup-studio .canvas-page-head{gap:16px;margin:20px 0 16px}
+.popup-studio .canvas-page-head h2{font-size:27px;letter-spacing:-.04em}
+.popup-studio .canvas-page-head p{max-width:640px;line-height:1.6}
+.popup-studio .canvas-save-state{flex-shrink:0;padding:8px 12px;border:1px solid var(--studio-line);border-radius:30px;background:#161d23}
+.popup-studio .canvas-commandbar{grid-template-columns:auto minmax(160px,1fr) auto;gap:12px;padding:14px;border-radius:16px;background:linear-gradient(120deg,#202931,#171f25)}
+.popup-studio .canvas-apps{grid-column:1;grid-row:1}
+.popup-studio .canvas-apps button{height:40px;padding:0 14px;font-size:13px}
+.popup-studio .canvas-apps button.active{background:#384651;box-shadow:0 2px 8px #0003}
+.popup-studio .canvas-apps img{width:23px;height:23px}
+.popup-studio .canvas-title{grid-column:2;grid-row:1;width:100%;min-width:0;height:44px}
+.popup-studio .canvas-primary-actions{grid-column:3;grid-row:1}
+.popup-studio .canvas-primary-actions button{min-height:42px}
+.popup-studio .canvas-enabled{grid-column:1/3;grid-row:2;color:#c6d1da}
+.popup-studio .canvas-enabled input:focus-visible+span{outline:2px solid #88ddc8;outline-offset:3px}
+.popup-studio .canvas-devices{grid-column:3;grid-row:2;justify-self:end}
+.popup-studio .canvas-devices button{height:34px;padding:0 13px}
+.popup-studio .canvas-toolbar{flex-wrap:wrap;margin:12px 0;padding:10px;background:#171e24;border-radius:12px}
+.popup-studio .canvas-toolbar>div,.popup-studio .canvas-toolbar nav{flex-wrap:wrap;min-width:0;gap:6px}
+.popup-studio .canvas-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;color:#c9d2da}
+.popup-studio .canvas-toolbar button:hover:not(:disabled){background:#2f3d48;border-color:#597083}
+.popup-studio .canvas-toolbar select{height:36px;max-width:145px;border:1px solid var(--studio-line);border-radius:8px;padding:0 9px;color:#c9d2da;background:#1b232a;font-size:12px}
+.popup-studio .canvas-workspace{grid-template-columns:minmax(0,1fr) 310px;align-items:start;gap:14px}
+.popup-studio .canvas-stage-wrap{border-color:var(--studio-line);border-radius:16px}
+.studio-stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--studio-line);background:#171e24}
+.studio-stage-head b,.studio-stage-head small{display:block}
+.studio-stage-head b{font-size:13px;color:#e9eef3}
+.studio-stage-head small{margin-top:4px;font-size:11px;line-height:1.5;color:var(--studio-muted)}
+.studio-snap{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;color:#c6d4df}
+.studio-snap input{accent-color:#88ddc8}
+.popup-studio .canvas-stage-grid{position:relative;min-height:0;height:clamp(380px,60vh,680px);padding:28px;overflow:hidden;background-color:#11171c;background-image:radial-gradient(#364450 1px,transparent 1px);background-size:18px 18px}
+.popup-studio .popup-design-canvas{flex:none;transition:none;isolation:isolate;touch-action:none;border:0;outline:1px solid #3e536e;box-shadow:0 18px 50px #0007;background:#0b1322}
+.popup-studio #popupDesignCanvas{overflow:visible}
+.popup-studio #popupDesignCanvas.mobile{width:min(330px,100%);height:auto;max-height:none;border-radius:18px}
+.popup-studio #popupDesignCanvas.desktop{width:100%;height:auto;max-height:none;border-radius:12px}
+.popup-studio .design-element{margin:0;border:0;user-select:none;-webkit-user-select:none}
+.popup-studio .design-element>img,.popup-studio .design-element>video{pointer-events:none;-webkit-user-drag:none}
+.popup-studio .design-element.selected:after{inset:0;border:2px solid #90dfcb;border-radius:2px;box-shadow:0 0 0 1px #121a21;z-index:2}
+.popup-studio .resize-handle{width:14px;height:14px;z-index:3;border-radius:4px;border:2px solid #131a20;touch-action:none}
+.canvas-selection-frame{position:absolute;z-index:1001;pointer-events:none;outline:2px solid #70dbff}
+.popup-studio .canvas-selection-frame .resize-handle{display:block;pointer-events:auto}
+.popup-studio .canvas-selection-frame [data-handle="n"]{top:-7px;left:calc(50% - 7px);right:auto;bottom:auto;cursor:ns-resize}
+.popup-studio .canvas-selection-frame [data-handle="s"]{bottom:-7px;left:calc(50% - 7px);right:auto;top:auto;cursor:ns-resize}
+.popup-studio .canvas-selection-frame [data-handle="w"]{left:-7px;top:calc(50% - 7px);right:auto;bottom:auto;cursor:ew-resize}
+.popup-studio .canvas-selection-frame [data-handle="e"]{right:-7px;top:calc(50% - 7px);left:auto;bottom:auto;cursor:ew-resize}
+.popup-studio .canvas-apps button.has-changes:after{content:"";width:5px;height:5px;border-radius:50%;background:#f0b837}
+.popup-studio .design-text{padding:2px 4px;line-height:normal;white-space:pre-wrap}
+.popup-studio .design-button{font-weight:800;text-decoration:none}
+.popup-studio .design-card{padding:4px 9px;gap:7px;border:1px solid #9ba7b159;text-align:left}
+.popup-studio .design-card>img,.popup-studio .design-card>video{width:44px;height:100%;max-height:44px;align-self:center;object-fit:cover;border-radius:8px;flex-shrink:0}
+.popup-studio .design-card>span{flex:1}
+.popup-studio .design-card b{font-size:max(10px,4.5cqw);line-height:1.2}
+.popup-studio .design-card small{font-size:max(7.8px,3.51cqw);line-height:1.2}
+.popup-studio .design-card em{font-style:normal;font-size:4.5cqw;opacity:.6;align-self:center}
+.studio-card-detail{position:absolute;inset:0;z-index:2000;padding:18px;background:#171f25;overflow:auto;color:#fff;text-align:left}
+.studio-card-detail h3{font-size:18px;line-height:1.4}
+.studio-card-detail img,.studio-card-detail video{width:100%;border-radius:10px}
+.studio-card-detail p{white-space:pre-wrap;line-height:1.6;font-size:13px}
+.studio-card-detail button{padding:8px 12px;border:1px solid #435666;border-radius:8px;background:#26313a;color:#fff}
+.popup-studio .preview .design-card{cursor:pointer}
+.popup-studio .canvas-stage-wrap>footer{flex-wrap:wrap;gap:7px 15px;line-height:1.5;color:#a8b6c2}
+.popup-studio .canvas-inspector{display:flex;flex-direction:column;position:sticky;top:85px;min-height:0;height:auto;max-height:calc(100dvh - 100px);border-color:var(--studio-line);box-shadow:none;padding:0;width:auto;background:#171e24}
+.popup-studio .canvas-inspector>header{padding:15px;flex:none}
+.popup-studio .canvas-inspector header h3{font-size:15px}
+.popup-studio .canvas-properties{min-height:0;overflow-y:auto;flex:1 1 auto;padding:14px;scrollbar-width:thin}
+.popup-studio .property-grid label,.popup-studio .position-grid label{color:#aebcc7;font-size:12px;min-width:0}
+.popup-studio .property-grid input,.popup-studio .property-grid select,.popup-studio .property-grid textarea,.popup-studio .position-grid input{font-size:13px;line-height:1.4;min-width:0;max-width:100%}
+.popup-studio .property-grid>label:has(textarea){grid-column:1/-1}
+.popup-studio .property-grid input[type=color]{height:36px}
+.popup-studio .position-grid{gap:9px;margin-top:16px;padding-top:14px}
+.studio-align{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:10px 14px;border-bottom:1px solid var(--studio-line);flex:none}
+.studio-align button{height:29px;background:#202a33;border:1px solid #384550;border-radius:6px;font-size:11px;color:#bfccd7}
+.popup-studio .canvas-layers{flex:0 0 auto;max-height:235px}
+.popup-studio .canvas-layers>div:last-child{max-height:175px}
+.popup-studio .canvas-layers button{min-height:38px}
+.popup-studio .canvas-layers button b{white-space:nowrap;min-width:0;font-size:12px}
+.popup-studio .canvas-empty-state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;pointer-events:none}
+.popup-studio .canvas-empty-state b{font-size:17px;color:#d0dce6}
+.popup-studio .canvas-empty-state span{max-width:220px;font-size:12px;line-height:1.6;color:#98aab8}
+.popup-studio .canvas-preview-shell{width:auto;max-width:100%;max-height:100%;overflow:auto}
+.popup-studio .canvas-preview-shell #canvasPreviewFrame.mobile{width:min(360px,85vw,calc((100dvh - 100px)*.5625));height:auto;max-height:none}
+.popup-studio .canvas-preview-shell #canvasPreviewFrame.desktop{width:min(900px,85vw,calc((100dvh - 100px)*1.7778));height:auto;max-height:none}
+.popup-studio .preview .design-element{cursor:default}
+.popup-studio .preview .design-element>video{pointer-events:auto}
+@media(max-width:1200px){.popup-studio .canvas-commandbar{grid-template-columns:auto minmax(0,1fr)}.popup-studio .canvas-title{grid-column:2;grid-row:1}.popup-studio .canvas-enabled{grid-column:1;grid-row:2}.popup-studio .canvas-primary-actions{grid-column:2;grid-row:2;justify-self:end}.popup-studio .canvas-devices{grid-column:1/-1;grid-row:3;justify-self:start}}
+@media(max-width:1050px){.popup-studio .canvas-workspace{grid-template-columns:minmax(0,1fr) 280px}.popup-studio .canvas-inspector{position:static;max-height:700px}.popup-studio .canvas-layers{border-left:0;border-top:1px solid var(--studio-line)}.popup-studio .canvas-stage-grid{padding:20px}}
+@media(max-width:760px){.popup-studio .canvas-page-head{align-items:flex-start}.popup-studio .canvas-page-head h2{font-size:23px}.popup-studio .canvas-workspace{grid-template-columns:1fr}.popup-studio .canvas-inspector{position:static;max-height:none}.popup-studio .canvas-properties{overflow:visible}.popup-studio .canvas-commandbar{grid-template-columns:minmax(0,1fr) auto;gap:10px}.popup-studio .canvas-apps{grid-column:1/-1;grid-row:1;display:flex;width:100%}.popup-studio .canvas-apps button{flex:1}.popup-studio .canvas-title{grid-column:1/-1;grid-row:2}.popup-studio .canvas-enabled{grid-column:1;grid-row:3}.popup-studio .canvas-devices{grid-column:2;grid-row:3;justify-self:end;width:auto}.popup-studio .canvas-primary-actions{grid-column:1/-1;grid-row:4;width:100%}.popup-studio .canvas-primary-actions button{flex:1;justify-content:center}.popup-studio .canvas-toolbar{display:flex}.popup-studio .canvas-toolbar nav{display:flex;width:100%;padding-top:10px;border-top:1px solid var(--studio-line)}.popup-studio .canvas-stage-grid{height:clamp(380px,62vh,590px)}.studio-stage-head{align-items:flex-start;padding:12px}.studio-stage-head small{max-width:180px}.popup-studio .canvas-stage-wrap>footer b{margin-left:0}.popup-studio .canvas-save-state{padding:7px 9px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.popup-studio *{transition:none!important}}
+
+/* ── 2026-11-26 · premium popups: inspector tabs, sections, style gallery, effect chips, sliders ───────────────── */
+.popup-studio .canvas-toolbar .ps-play,.popup-studio .canvas-toolbar .ps-popfx{color:#e9e3ff;border-color:#5b4bb5;background:linear-gradient(135deg,#2a2153,#1d2440)}
+.popup-studio .canvas-toolbar .ps-play:hover:not(:disabled),.popup-studio .canvas-toolbar .ps-popfx:hover:not(:disabled){background:linear-gradient(135deg,#3a2d73,#25305a);border-color:#8b7bff}
+.ps-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 10px 0}
+.ps-tabs button{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;border:1px solid #34414c;border-radius:9px 9px 0 0;border-bottom:0;background:#1b232a;color:#9fb0bd;font-size:12px;font-weight:800;letter-spacing:.02em}
+.ps-tabs button .cm-i{width:14px;height:14px}
+.ps-tabs button.on{background:#232e37;color:#fff;box-shadow:inset 0 2px 0 #8b7bff}
+.canvas-inspector.is-popup .studio-align,.canvas-inspector.is-popup #canvasLayerDown,.canvas-inspector.is-popup #canvasLayerUp{display:none}
+.ps-sec{display:grid;gap:9px;padding:12px 0 14px;border-bottom:1px solid var(--studio-line)}
+.ps-sec:first-child{padding-top:2px}
+.ps-sec:last-child{border-bottom:0}
+.ps-sec>h4{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#cfd9e2}
+.ps-sec>h4 small{font-size:10.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--studio-muted)}
+.ps-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ps-tile{height:52px;padding:8px;border:1px solid #34414c;border-radius:11px;background:radial-gradient(120% 120% at 30% 0%,#1d2a35,#141b21);cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.ps-tile:hover{border-color:#6f8193;transform:translateY(-1px)}
+.ps-tile.on{border-color:#8b7bff;box-shadow:0 0 0 2px rgba(139,123,255,.28)}
+.ps-mini{display:block;width:100%;height:30px;pointer-events:none}
+.ps-mini .wpf-fxw{height:100%}
+.ps-mini .wpf-btn{padding:0 4px;font-size:11px}
+.ps-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ps-chip{height:30px;padding:0 11px;border:1px solid #34414c;border-radius:999px;background:#1b232a;color:#c3cfd9;font-size:11.5px;font-weight:700;cursor:pointer}
+.ps-chip:hover{border-color:#6f8193;color:#fff}
+.ps-chip.on{border-color:#8b7bff;background:linear-gradient(135deg,#3a2d73,#25305a);color:#fff}
+.ps-range{display:grid;gap:6px;font-size:12px;color:#aebcc7}
+.ps-range b{color:#fff;font-weight:800}
+.ps-range input[type=range]{width:100%;accent-color:#8b7bff}
+.ps-mini-btn{justify-self:start;height:32px;padding:0 13px;border:1px solid #5b4bb5;border-radius:9px;background:linear-gradient(135deg,#2a2153,#1d2440);color:#e9e3ff;font-size:12px;font-weight:800;cursor:pointer}
+.ps-mini-btn:hover:not(:disabled){border-color:#8b7bff}
+.ps-mini-btn:disabled{opacity:.4;cursor:default}
+.ps-note{display:block;font-size:11px;line-height:1.5;color:var(--studio-muted)}
+.popup-studio .canvas-empty-inspector .ps-mini-btn{margin-top:10px}
+/* the canvas shows the apps' real buttons; animations pause while a layer is dragged */
+.popup-studio .design-element.is-button{overflow:visible}
+.popup-studio .design-element .wpf-btn{cursor:inherit}
+.popup-studio .popup-design-canvas.is-dragging *{animation-play-state:paused!important}
+.popup-studio .design-element[class*="wpf-a-"]{animation-duration:.55s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.85,.25,1.1)}

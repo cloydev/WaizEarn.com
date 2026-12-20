@@ -1,0 +1,5 @@
+# SlumberLoot — https://slumberloot.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://slumberloot.waizearn.com/sitemap.xml

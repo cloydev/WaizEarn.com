@@ -1,0 +1,32 @@
+{
+    "name": "Hearnify by Waiz Earn",
+    "short_name": "Hearnify",
+    "description": "Hearnify is a free music Mini App on Telegram by Waiz Earn: verified listening of tracks streamed from the Audius network, Pulse (a 60-second rhythm game), the weekly Listening Tour, daily missions and weekly rankings.",
+    "lang": "en",
+    "dir": "ltr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#090B16",
+    "theme_color": "#090B16",
+    "icons": [
+        {
+            "src": "assets/img/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/img/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/img/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

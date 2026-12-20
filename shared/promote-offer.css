@@ -1,0 +1,108 @@
+/* Promote your link (2026-11-29) — shared/promote-offer.js: the button in each app's invite screen and the explanation
+   sheet (English / Tagalog) that opens the request form in Waiz Promoters. Every class starts with wpo- (no app's own CSS
+   can match it); the sheet's colours follow data-app like the Chat sheet, and amber marks this feature in all three apps. */
+
+/* ---- the button in the invite screen (each app places it; the script fills it) ---- */
+.wpo-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;margin:0;padding:10px 12px;border:1px solid var(--line,rgba(255,255,255,.12));
+  border-radius:15px;background:rgba(255,255,255,.045);box-shadow:0 3px 0 rgba(0,0,0,.3);color:var(--text,#EEF2FF);text-align:left;cursor:pointer;
+  font:inherit;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.wpo-entry:active{transform:scale(.985)}
+.wpo-entry:focus-visible{outline:2px solid #F5B82E;outline-offset:2px}
+.wpo-eic{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:13px;color:#2A1600;
+  background:linear-gradient(135deg,#FCD34D,#F59E0B);box-shadow:0 8px 18px -10px rgba(245,158,11,.9),inset 0 1px 0 rgba(255,255,255,.45)}
+.wpo-eic svg{width:21px;height:21px}
+.wpo-etx{display:grid;gap:2px;flex:1;min-width:0}
+.wpo-etx b{font-size:14.5px;font-weight:800;line-height:1.2;letter-spacing:-.01em;color:inherit}
+.wpo-etx small{font-size:12px;font-weight:600;line-height:1.35;color:var(--subtle,rgba(238,242,255,.66))}
+.wpo-ego{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.07);color:var(--subtle,rgba(238,242,255,.7))}
+.wpo-ego svg{width:16px;height:16px}
+/* Hearnify (dark only): its invite cards' paper and edge. Pald Earn: its tray surface. */
+.wpo-entry[data-waiz-promote="hearnify"]{margin:0 0 8px;border:1.5px solid var(--edge,rgba(255,255,255,.16));border-radius:14px;background:var(--paper,#2A2340);
+  box-shadow:0 3px 0 #05060f;color:#fff}
+.wpo-entry[data-waiz-promote="hearnify"] .wpo-etx small{color:#c9c3e4}
+.wpo-entry[data-waiz-promote="paldearn"]{border:0;border-radius:20px;padding:12px 14px;background:var(--surface,rgba(255,255,255,.05));box-shadow:var(--sh-1,0 1px 0 rgba(255,255,255,.04));
+  color:var(--ink,#EEF0FF)}
+.wpo-entry[data-waiz-promote="paldearn"] .wpo-etx small{color:var(--muted,rgba(238,240,255,.66))}
+
+/* ---- the sheet ---- */
+html.wpo-open,html.wpo-open body{overflow:hidden!important}
+dialog.wpo{--wpo-acc:#5B8CFF;--wpo-bg1:#14214A;--wpo-bg2:#0B1330;--wpo-ink:#EEF2FF;--wpo-mute:#A9B5D8;--wpo-soft:rgba(91,140,255,.13);--wpo-card:rgba(255,255,255,.05);
+  --wpo-line:rgba(255,255,255,.1);--wpo-amb:#F5B82E;--wpo-amb2:#FCD34D;
+  position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--wpo-ink);overflow:hidden;
+  font:400 15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;z-index:2147483000}
+dialog.wpo[data-app="hearnify"]{--wpo-acc:#B48CFF;--wpo-bg1:#2A1A46;--wpo-bg2:#150C24;--wpo-mute:#C3B4DE;--wpo-soft:rgba(180,140,255,.13)}
+dialog.wpo[data-app="paldearn"]{--wpo-acc:#7C6CFF;--wpo-bg1:#1D1840;--wpo-bg2:#0E0C22;--wpo-mute:#B6B0DA;--wpo-soft:rgba(124,108,255,.14)}
+dialog.wpo[open]{display:flex;align-items:flex-end;justify-content:center}
+dialog.wpo::backdrop{background:rgba(4,6,16,0);transition:background .2s}
+dialog.wpo.is-in::backdrop{background:rgba(4,6,16,.68)}
+.wpo *{box-sizing:border-box}
+.wpo button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.wpo p{margin:0}
+.wpo-sheet{position:relative;display:flex;flex-direction:column;width:100%;max-width:520px;max-height:min(90vh,740px);overflow:hidden;
+  border-radius:24px 24px 0 0;background:radial-gradient(120% 60% at 50% -18%,var(--wpo-soft),transparent 62%),linear-gradient(180deg,var(--wpo-bg1),var(--wpo-bg2));
+  box-shadow:0 -1px 0 rgba(255,255,255,.08),0 -24px 60px -20px rgba(0,0,0,.7);transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.9,.25,1)}
+dialog.wpo.is-in .wpo-sheet{transform:none}
+.wpo-grab{display:block;width:40px;height:5px;margin:7px auto 2px;border-radius:5px;background:rgba(255,255,255,.18);flex:none}
+.wpo-head{display:flex;align-items:center;gap:10px;padding:8px 14px 10px;flex:none}
+.wpo-mark{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:14px;color:#2A1600;
+  background:linear-gradient(135deg,var(--wpo-amb2),#F59E0B);box-shadow:0 10px 22px -12px rgba(245,158,11,.95),inset 0 1px 0 rgba(255,255,255,.45)}
+.wpo-mark svg{width:22px;height:22px}
+.wpo-headtx{display:grid;flex:1;min-width:0}
+.wpo-headtx b{font-size:17.5px;font-weight:820;letter-spacing:-.015em;line-height:1.2}
+.wpo-headtx small{font-size:12.5px;color:var(--wpo-mute);font-weight:600;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpo-lang{display:flex;flex:none;padding:3px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--wpo-line)}
+.wpo-lb{display:flex;align-items:center;gap:5px;height:30px;padding:0 9px 0 7px;border:0;border-radius:999px;background:transparent;font-size:12px!important;font-weight:800;
+  letter-spacing:.02em;color:var(--wpo-mute)!important}
+.wpo-lb.on{background:rgba(255,255,255,.14);color:#fff!important;box-shadow:0 2px 8px -3px rgba(0,0,0,.5)}
+.wpo-flag{display:block;width:17px;height:12px;border-radius:2.5px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18);flex:none}
+.wpo-flag svg{display:block;width:100%;height:100%}
+.wpo-x{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08)}
+.wpo-x svg{width:17px;height:17px}
+.wpo-x:active,.wpo-lb:active{transform:scale(.94)}
+.wpo-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.wpo-body::-webkit-scrollbar{display:none}
+.wpo-price{display:grid;gap:8px;padding:12px 14px 13px;border-radius:16px;background:linear-gradient(135deg,rgba(245,184,46,.16),rgba(245,184,46,.05));
+  box-shadow:inset 0 0 0 1px rgba(245,184,46,.35)}
+.wpo-ptop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.wpo-pv{display:flex;align-items:baseline;gap:7px;min-width:0}
+dialog.wpo .wpo-pv b{font-size:26px;font-weight:850;letter-spacing:-.025em;line-height:1.1;color:var(--wpo-amb2);font-variant-numeric:tabular-nums}
+.wpo-pv span{font-size:14px;font-weight:700;color:var(--wpo-ink)}
+.wpo-lead{font-size:14px;line-height:1.5;color:var(--wpo-ink)}
+.wpo-psub{font-size:12.5px;line-height:1.45;color:var(--wpo-mute)}
+.wpo-sec{margin:4px 2px -2px!important;font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:var(--wpo-mute)}
+.wpo-steps{display:grid;gap:0;margin:0;padding:4px 12px;list-style:none;border-radius:16px;background:var(--wpo-card);box-shadow:inset 0 0 0 1px var(--wpo-line)}
+.wpo-steps li{position:relative;display:flex;align-items:flex-start;gap:11px;padding:9px 0}
+.wpo-steps li+li{border-top:1px solid var(--wpo-line)}
+.wpo-n{display:grid;place-items:center;flex:none;width:24px;height:24px;margin-top:1px;border-radius:50%;font-size:12px;font-weight:850;color:#2A1600;
+  background:linear-gradient(135deg,var(--wpo-amb2),#F59E0B)}
+.wpo-st{font-size:13.5px;line-height:1.5;color:var(--wpo-ink)}
+.wpo-ex{display:grid;gap:2px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(255,255,255,.2);font-size:13px;line-height:1.45;color:var(--wpo-ink)}
+dialog.wpo .wpo-ex b{font-size:11px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--wpo-amb)}
+.wpo-coms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.wpo-com{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:7px 9px;border:0;border-radius:13px;background:var(--wpo-card);
+  box-shadow:inset 0 0 0 1px var(--wpo-line);text-align:left}
+.wpo-com:last-child:nth-child(odd){grid-column:1/-1}
+.wpo-com:active{transform:scale(.98)}
+.wpo-cic{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:rgba(56,189,248,.16);color:#7DD3FC}
+.wpo-cic.is-group{background:rgba(52,211,153,.15);color:#6EE7B7}
+.wpo-cic svg{width:16px;height:16px}
+.wpo-ctx{display:grid;min-width:0}
+.wpo-ctx b{font-size:13px;font-weight:750;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpo-ctx small{font-size:11.5px;line-height:1.3;color:var(--wpo-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wpo-note{display:flex;align-items:flex-start;gap:8px;padding:2px 2px 0;font-size:12.5px;line-height:1.45;color:var(--wpo-mute)}
+.wpo-note svg{flex:none;width:16px;height:16px;margin-top:1px;color:#6EE7B7}
+.wpo-foot{flex:none;display:grid;gap:6px;justify-items:center;padding:10px 14px max(14px,calc(env(safe-area-inset-bottom,0px) + 10px),calc(var(--tg-safe-area-inset-bottom,0px) + 10px));
+  border-top:1px solid var(--wpo-line);background:rgba(0,0,0,.16)}
+.wpo-cta{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:50px;padding:0 18px;border:0;border-radius:15px;
+  background:linear-gradient(180deg,var(--wpo-amb2),#F59E0B);color:#2A1600!important;font-size:15.5px!important;font-weight:850;letter-spacing:-.005em;
+  box-shadow:0 12px 26px -14px rgba(245,158,11,.95),inset 0 1px 0 rgba(255,255,255,.5)}
+.wpo-cta:active{transform:scale(.985)}
+.wpo-cti{display:grid;place-items:center}.wpo-cti svg{width:19px;height:19px}
+.wpo-cta-s{font-size:11.5px;color:var(--wpo-mute);font-weight:600}
+@media (max-height:680px){
+  .wpo-head{padding:6px 12px 8px}.wpo-body{padding:0 12px 10px;gap:8px}.wpo-lead{font-size:13.5px}
+  .wpo-price{padding:10px 12px}dialog.wpo .wpo-pv b{font-size:23px}.wpo-steps li{padding:7px 0}.wpo-st{font-size:13px}
+  .wpo-foot{padding-top:8px}.wpo-cta{min-height:46px}
+}
+@media (max-width:350px){.wpo-lb>span:last-child{display:none}.wpo-lb{padding:0 7px}.wpo-coms{grid-template-columns:1fr}.wpo-com:last-child:nth-child(odd){grid-column:auto}}
+@media (prefers-reduced-motion:reduce){.wpo-sheet,.wpo-entry{transition:none}}

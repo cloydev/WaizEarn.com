@@ -1,0 +1,32 @@
+{
+    "name": "Tracearn by Waiz Earn",
+    "short_name": "Tracearn",
+    "description": "Tracearn is the next Waiz Earn game: trace the route from start to goal. Coming soon — get the launch news on Telegram and play our live apps meanwhile.",
+    "lang": "en",
+    "dir": "ltr",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#05090B",
+    "theme_color": "#05090B",
+    "icons": [
+        {
+            "src": "assets/img/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/img/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "assets/img/icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

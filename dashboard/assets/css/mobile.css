@@ -1,0 +1,207 @@
+/* ============================================================================
+   Waiz Company dashboard — phones (2026-11-06)
+
+   Loaded after graphite.css and wrapped in one media query, so nothing here
+   reaches a tablet or a desktop. What it fixes on a phone:
+
+   1. Nothing is wider than the screen. Tables that only made sense as wide
+      grids (the redeem queue, "Needs attention", every list page) become
+      stacked cards — no sideways scrolling to reach Amount, Status or Action.
+      dashboard-mobile.js labels each cell with its column name for the
+      generic card view (table.m-cards).
+   2. Every dialog is a bottom sheet the full width of the phone, with its
+      title and its action buttons pinned while the body scrolls.
+   3. Controls are thumb-sized (40px+), and rows of chips wrap instead of
+      running off the edge.
+   ========================================================================== */
+@media (max-width: 760px) {
+
+  /* ---- 1. Page frame -------------------------------------------------- */
+  body.waiz-admin { overflow-x: hidden; }
+  .waiz-admin main { padding-left: 12px; padding-right: 12px; }
+  .waiz-admin .module { min-width: 0; padding-top: 14px; }
+  .waiz-admin .module img, .waiz-admin .module video { max-width: 100%; }
+
+  /* ---- 2. Figures ------------------------------------------------------ */
+  .gp-kpis, .gm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-kpis .gm-kpi, .gm-kpis .gm-kpi { min-height: 0; height: auto; padding: 12px 13px; border-radius: 14px; }
+  .gm-kpi strong, .gp-kpis .gm-kpi strong, .gp-kpis .gm-kpi strong.gp-amt {
+    font-size: 22px; white-space: normal; overflow-wrap: anywhere; text-overflow: clip;
+  }
+  .gm-kpi small { white-space: normal; text-overflow: clip; line-height: 1.35; }
+  .gm-kpi .gm-kpi-label, .gm-kpi .gp-kl { font-size: 12.5px; }
+
+  /* The redeem summary: two small figures side by side, the money figure
+     full width underneath (it is the longest number on the page). */
+  .gp-rq-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gp-rq-sum > :last-child { grid-column: auto; }
+  .gp-rq-sum > :nth-child(2) { grid-column: 1 / -1; order: 3; }
+
+  /* ---- 3. "Needs attention" and other operation lists ------------------ */
+  .gp-tbl, .gp-tbl tbody { display: block; width: 100%; }
+  .gp-tbl thead { display: none; }
+  .gp-tbl tbody > tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center;
+    gap: 8px; padding: 10px 0; border-bottom: 1px solid rgba(164, 178, 190, .1);
+  }
+  .gp-tbl tbody > tr:last-child { border-bottom: 0; }
+  .gp-tbl tbody > tr > * { display: block; height: auto; padding: 0; border: 0; min-width: 0; }
+  .gp-tbl .gp-op { gap: 10px; min-width: 0; font-size: 14px; line-height: 1.25; white-space: normal; }
+  .gp-tbl .gp-op .gp-ic { width: 32px; height: 32px; }
+  .gp-tbl .gp-btn { height: 34px; padding: 0 11px; }
+  .gp-tbl .gp-btn .gm-ic { display: none; }
+  .gp-tbl .gp-chip { height: 26px; padding: 0 9px; }
+
+  .gp-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+  .gp-pair > div { flex-wrap: wrap; align-content: center; gap: 4px 10px; padding-right: 8px; }
+  .gp-pair > div + div { padding-left: 10px; }
+  .gp-pair .gp-ic { width: 32px; height: 32px; }
+  .gp-pair b { font-size: 17px; }
+  .gp-pair em { order: 3; flex-basis: 100%; margin: 0 0 0 42px; font-size: 11.5px; white-space: normal; }
+
+  /* Tile rows and strips: one column, nothing truncated mid-word. */
+  .gp-tiles { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gp-strip { padding: 12px; }
+  .gp-strip .gp-tiles > a { border-left: 0; border-top: 1px solid rgba(164, 178, 190, .12); border-radius: 0; }
+  .gp-strip .gp-tiles > a:first-child { border-top: 0; }
+  .gp-strip-title { flex-wrap: wrap; gap: 4px 12px; }
+  .gp-strip-title p { flex-basis: 100%; padding-left: 0; border-left: 0; white-space: normal; }
+
+  /* Segmented tabs: wrap rather than hide the last tab off-screen. */
+  .gp-tabs, .gp-tabs.is-fill { display: flex; flex-wrap: wrap; width: 100%; }
+  .gp-tabs button { flex: 1 1 auto; height: 34px; }
+
+  /* ---- 4. Redeem queue: each request is a card ------------------------ */
+  .waiz-admin .gp-rq .rc-filters, .rc-filters.gp-rq-apps { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  .rc-filters .rc-chip { flex: 0 0 auto; }
+  .rcx-pills { flex-wrap: wrap; gap: 6px; }
+  .gp-rq-bar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .gp-rq-bar .gp-rq-search, .gp-rq-bar .gp-rq-status { grid-column: 1 / -1; max-width: none; }
+  .waiz-admin .gp-rq-status select { width: 100%; max-width: none; }
+  .gp-rq-bar .gp-btn { width: 100%; height: 40px; margin: 0; }
+  .rcx-offline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+
+  .waiz-admin .gp-rq .rc-table-wrap { overflow: visible; border: 0; border-radius: 0; }
+  .waiz-admin .gp-rq .rc-table { display: block; min-width: 0; width: 100%; font-size: 14px; }
+  .waiz-admin .gp-rq .rc-table thead, .waiz-admin .gp-rq .rc-table thead tr { display: block; }
+  /* The header row stays as a sort bar: select-all plus one chip per sortable column. */
+  .waiz-admin .gp-rq .rc-table thead tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0 0 10px; }
+  .waiz-admin .gp-rq .rc-table thead th {
+    position: static; display: inline-flex; align-items: center; height: 32px; padding: 0 10px;
+    border: 1px solid var(--gm-border-ctl); border-radius: 999px; background: var(--gm-surface);
+  }
+  .waiz-admin .gp-rq .rc-table thead th.rcx-check { padding: 0 10px 0 8px; }
+  .waiz-admin .gp-rq .rc-table thead th.rcx-check::after { content: "All"; margin-left: 6px; color: var(--gm-text-2); font-size: 12.5px; }
+  .waiz-admin .gp-rq .rc-table thead th:not([data-rc-sort]):not(.rcx-check) { display: none; }
+  .waiz-admin .gp-rq .rc-table thead th[data-rc-sort].on { border-color: rgba(137, 215, 193, .45); color: var(--gm-text); }
+
+  .waiz-admin .gp-rq .rc-table tbody { display: grid; gap: 10px; }
+  .waiz-admin .gp-rq .rc-table tbody tr {
+    display: grid; grid-template-columns: 22px 30px minmax(0, 1fr) auto;
+    grid-template-areas: "chk app user amt" "chk app mth st" ".   .   when when" "act act act act";
+    align-items: center; gap: 6px 10px; padding: 12px;
+    border: 1px solid var(--gm-border); border-radius: 14px; background: var(--gm-surface);
+  }
+  .waiz-admin .gp-rq .rc-table tbody tr:hover { background: var(--gm-surface); }
+  .waiz-admin .gp-rq .rc-table tbody td { display: block; height: auto; min-width: 0; padding: 0; border: 0; }
+  .waiz-admin .gp-rq .rc-table td.rcx-check { grid-area: chk; align-self: start; padding-top: 3px; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-app { grid-area: app; width: auto; align-self: start; }
+  .waiz-admin .gp-rq .rc-table td.rc-user { grid-area: user; display: grid; }
+  .waiz-admin .gp-rq .rc-table td.rc-user b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-amt { grid-area: amt; display: grid; justify-items: end; text-align: right; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-amt b { font-size: 15px; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-mth { grid-area: mth; }
+  .waiz-admin .gp-rq .rc-table td:nth-child(6) { grid-area: st; justify-self: end; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-when { grid-area: when; font-size: 12.5px; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-act {
+    grid-area: act; width: auto; margin-top: 4px; padding-top: 10px;
+    border-top: 1px solid rgba(164, 178, 190, .1);
+  }
+  .waiz-admin .gp-rq .rc-table td.rc-c-act .rcx-acts { display: flex; width: 100%; gap: 8px; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-act .rcx-review { flex: 1 1 auto; justify-content: center; }
+  .waiz-admin .gp-rq .rc-table td.rc-c-act .rcx-menu { position: relative; flex: none; }
+  .waiz-admin .gp-rq .rc-table thead th.rcx-check { width: auto; }
+  .waiz-admin .gp-rq .rc-table td.empty-cell { grid-column: 1 / -1; grid-area: auto; padding: 18px 4px; text-align: center; }
+  .waiz-admin .gp-rq .rc-table tbody tr:has(> td.empty-cell) { display: block; }
+  .waiz-admin .gp-rq .rc-table .rcx-via small { max-width: none; }
+  .waiz-admin .gp-rq .rcx-review { min-height: 36px; padding: 0 12px; }
+  .waiz-admin .gp-rq .rcx-more { min-width: 36px; min-height: 36px; }
+  .waiz-admin .gp-rq .rcx-pop { right: 0; left: auto; }
+  .gp-rq-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+  .gp-rq-foot .rc-result-count { grid-column: 1 / -1; margin: 0; }
+  .gp-rq-foot .rc-pages { justify-content: flex-end; }
+
+  /* ---- 5. Every other data table: stacked, labelled cards ------------- */
+  .waiz-admin table.m-cards { display: block; width: 100%; min-width: 0 !important; border: 0; }
+  .waiz-admin table.m-cards thead { display: none; }
+  .waiz-admin table.m-cards tbody { display: grid; gap: 10px; }
+  .waiz-admin table.m-cards tfoot { display: block; }
+  .waiz-admin table.m-cards tbody tr {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 12px;
+    border: 1px solid var(--gm-border); border-radius: 14px; background: var(--gm-surface);
+  }
+  .waiz-admin table.m-cards tbody tr > td, .waiz-admin table.m-cards tbody tr > th {
+    display: grid; grid-template-columns: minmax(88px, 36%) minmax(0, 1fr); gap: 10px; align-items: start;
+    height: auto; min-width: 0; padding: 0; border: 0; background: none;
+    text-align: left; white-space: normal; overflow-wrap: anywhere; font-weight: inherit;
+  }
+  .waiz-admin table.m-cards tbody tr > [data-label]::before {
+    content: attr(data-label); color: var(--gm-muted); font-size: 11.5px; font-weight: 600;
+    letter-spacing: .03em; line-height: 1.6; text-transform: uppercase;
+  }
+  .waiz-admin table.m-cards tbody tr > :not([data-label]), .waiz-admin table.m-cards tbody tr > [data-m-full] { display: block; }
+  .waiz-admin table.m-cards tbody tr > [data-m-full]::before { content: none; }
+  /* A row's own title cell (a <th scope=row>) leads the card. */
+  .waiz-admin table.m-cards tbody tr > th[scope="row"] { display: block; font-size: 15px; font-weight: 650; }
+  .waiz-admin table.m-cards tbody tr > th[scope="row"]::before { content: none; }
+  /* Buttons in a card sit together and stay tappable. */
+  .waiz-admin table.m-cards td .button, .waiz-admin table.m-cards td button, .waiz-admin table.m-cards td .gp-btn { min-height: 36px; }
+  .waiz-admin table.m-cards td:has(> button, > .button, > a.gp-btn) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .waiz-admin table.m-cards td:has(> button, > .button, > a.gp-btn)::before { flex-basis: 100%; }
+  .waiz-admin .table-wrap:has(> table.m-cards),
+  .waiz-admin .gm-table-wrap:has(> table.m-cards),
+  .waiz-admin .rc-table-wrap:has(> table.m-cards) { overflow: visible; border: 0; border-radius: 0; }
+
+  /* ---- 6. Dialogs: full-width bottom sheets -------------------------- */
+  .waiz-admin .dash-modal { align-items: flex-end; padding: 0; }
+  .waiz-admin .dash-modal > .modal-dialog,
+  .waiz-admin .dash-modal .modal-dialog.wide,
+  .waiz-admin .dash-modal .modal-dialog.wide-dialog,
+  .waiz-admin .gm-dlg .modal-dialog,
+  .waiz-admin .gm-dlg.gm-dlg-sm .modal-dialog,
+  .waiz-admin .gp-dlg-md .modal-dialog,
+  .waiz-admin #rcDeclineModal .modal-dialog,
+  .waiz-admin .gp-rq-receipt .modal-dialog {
+    width: 100% !important; max-width: 100% !important; max-height: 92dvh; margin: 0;
+    border-width: 1px 0 0; border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .waiz-admin .dash-modal.gp-drawer { align-items: stretch; }
+  .waiz-admin .dash-modal.gp-drawer > .modal-dialog { max-height: none; border-radius: 0; }
+  .waiz-admin .modal-dialog > header { position: sticky; top: 0; z-index: 3; padding: 14px 14px 12px 16px; }
+  .waiz-admin .modal-dialog > header::before {
+    content: ""; position: absolute; top: 6px; left: 50%; width: 38px; height: 4px; margin-left: -19px;
+    border-radius: 99px; background: rgba(164, 178, 190, .28);
+  }
+  .waiz-admin .dash-modal.gp-drawer .modal-dialog > header::before { content: none; }
+  .waiz-admin .modal-dialog > form { padding: 14px 16px; }
+  .waiz-admin .modal-dialog > form > footer:last-child { bottom: -14px; margin: 4px -16px -14px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .waiz-admin .modal-dialog footer { flex-wrap: wrap; }
+  .waiz-admin .modal-dialog footer > .button, .waiz-admin .modal-dialog footer > button { min-height: 42px; flex: 1 1 auto; }
+  .waiz-admin .modal-dialog .form-grid, .waiz-admin .modal-dialog .grid-2, .waiz-admin .modal-dialog .two-col { grid-template-columns: minmax(0, 1fr); }
+  .waiz-admin .modal-dialog input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),
+  .waiz-admin .modal-dialog select, .waiz-admin .modal-dialog textarea { min-height: 42px; font-size: 16px; }
+  .gm-dlg-foot { flex-wrap: wrap; gap: 8px; }
+  .gm-dlg-foot .gm-dlg-note { flex-basis: 100%; }
+
+  /* ---- 7. Thumb-sized controls --------------------------------------- */
+  .waiz-admin .button, .waiz-admin .gp-btn, .waiz-admin .gm-btn { min-height: 38px; }
+  .waiz-admin input[type=search], .waiz-admin .module select { min-height: 40px; font-size: 16px; }
+}
+
+@media (max-width: 380px) {
+  .gp-kpis, .gm-kpis { gap: 8px; }
+  .gm-kpi strong, .gp-kpis .gm-kpi strong { font-size: 20px; }
+  .waiz-admin .gp-rq .rc-table tbody tr { grid-template-columns: 22px 26px minmax(0, 1fr) auto; gap: 6px 8px; padding: 11px; }
+  .waiz-admin table.m-cards tbody tr > td, .waiz-admin table.m-cards tbody tr > th { grid-template-columns: minmax(76px, 34%) minmax(0, 1fr); }
+}

@@ -1,0 +1,628 @@
+/* Obsidian Mining (2026-11-12) — page, sheets and the home card. Layout follows the owner's concept board
+   (01 READY · 02 BOOST ACTIVE · 03 PREPARE BOOST). The page is a stage: it stays dark in every theme.
+   Art: images/icons/obsedian(.webp) and obsedian-boosted(.webp) share one silhouette, so the boosted cyan veins grow
+   out of the core over the violet art. Tokens: deep #070B1B · page #0A0F21 · card #141A32 · card-2 #1C2142 ·
+   ink #F4F6FF · ink-2 #ADB4D3 · violet #8B8CF8 · cyan #55DDF8 · mint #5BE0BB.
+   Motion respects .reduce-motion, prefers-reduced-motion and .performance-lite. */
+@property --om-r{syntax:'<percentage>';inherits:false;initial-value:0%}
+@property --om-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* ---------- route: no logo or profile on this page; header = Back · title · History + Help ---------- */
+@media not all /* phone only (was (min-width:1024px)) */ {body.om-route .with-side{grid-template-columns:minmax(0,1fr);max-width:1180px}body.om-route .side{display:none}}
+.phead.om-head{grid-template-columns:88px minmax(0,1fr) 88px}
+.om-head-acts{display:flex;justify-content:flex-end;gap:6px}
+body.om-route{background:radial-gradient(90% 50% at 50% 30%,rgba(91,80,220,.14),transparent 70%),#0A0F21}
+:root[data-theme="light"] body.om-route{color:#F4F6FF}
+:root[data-theme="light"] body.om-route .phead{background:color-mix(in srgb,#0A0F21 86%,transparent);color:#F4F6FF}
+:root[data-theme="light"] body.om-route .phead .icon-btn{background:rgba(255,255,255,.08);color:#F4F6FF;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+
+.om{position:relative;display:grid;gap:10px;max-width:520px;margin:0 auto;padding-bottom:6px;color:#F4F6FF}
+.om-sk{display:grid;gap:12px}
+.om-sk-stage{height:clamp(250px,70vw,340px);border-radius:28px}
+
+/* ---------- balance strip ---------- */
+.om-bal{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:center;gap:14px;padding:11px 18px;border-radius:20px;background:linear-gradient(135deg,rgba(30,36,72,.94),rgba(19,25,50,.94));box-shadow:inset 0 0 0 1px rgba(150,165,255,.18),0 8px 24px rgba(2,6,23,.35)}
+.om-bal-div{align-self:stretch;width:1px;margin:4px 0;background:linear-gradient(180deg,transparent,rgba(150,165,255,.32),transparent)}
+.om-bal-tt{min-width:0}
+.om-bal-v{display:flex;align-items:baseline;gap:7px;font-family:var(--font-display);font-size:25px;font-weight:800;line-height:1.1;letter-spacing:.005em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-bal-v em{font-style:normal;font-size:.92em;font-weight:800}
+.om-bal-tt small{display:block;margin-top:3px;font-size:13.5px;font-weight:650;color:#ADB4D3;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-bal-tt.pop .om-bal-v{animation:om-pop .55s var(--ease-spring)}
+.om-gain{position:absolute;right:16px;top:12px;z-index:2;font-weight:900;font-size:14px;color:#7EF0D6;font-variant-numeric:tabular-nums;text-shadow:0 0 10px rgba(91,224,187,.65);pointer-events:none;animation:om-gain 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+
+/* ---------- status line: real "mining now" count · Mining active · ×5 countdown ---------- */
+.om-status{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;min-height:34px}
+.om-live{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:650;color:#DCE1F7;font-variant-numeric:tabular-nums}
+.om-live i{width:9px;height:9px;border-radius:50%;background:#5BE0BB;box-shadow:0 0 0 3px rgba(91,224,187,.16),0 0 10px #5BE0BB;animation:om-blink 1.8s ease-in-out infinite}
+.om-live.empty i{background:#8993AC;box-shadow:0 0 0 3px rgba(137,147,172,.12);animation:none}
+.om-live.run{padding:4px 10px;border-radius:999px;background:rgba(139,140,248,.12);box-shadow:inset 0 0 0 1px rgba(169,155,255,.2)}
+.om-badge{display:inline-flex;align-items:center;gap:9px;padding:5px 18px 5px 6px;border-radius:999px;background:linear-gradient(135deg,rgba(85,221,248,.16),rgba(139,140,248,.16));box-shadow:inset 0 0 0 1.5px rgba(125,235,255,.85),0 0 22px rgba(85,221,248,.35);color:#E9FDFF;font-weight:900;font-size:16px;letter-spacing:.03em;font-variant-numeric:tabular-nums;white-space:nowrap;animation:om-badge-in .5s cubic-bezier(.2,.9,.3,1.3)}
+.om-badge i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#9BF1FF,#55DDF8);color:#04202B;box-shadow:0 0 12px rgba(85,221,248,.8)}
+.om-badge i .glyph{width:15px;height:15px;stroke-width:2.4}
+
+/* ---------- earned while mining (actual, never a forecast) ---------- */
+.om-earned{display:grid;justify-items:center;gap:1px;margin-top:-2px}
+.om-earned[hidden]{display:none}
+.om-earned small{font-size:14.5px;font-weight:650;color:#C9CEF0}
+.om-earned b{display:flex;align-items:baseline;gap:9px;font-family:var(--font-display);font-size:clamp(32px,9.6vw,42px);font-weight:800;line-height:1.08;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:#F4F6FF;text-shadow:0 0 26px rgba(139,140,248,.38)}
+.om-earned em{font-style:normal}
+.is-boosted .om-earned b{color:#EFFDFF;text-shadow:0 0 26px rgba(85,221,248,.5)}
+
+/* ---------- gem art (sheets, rows, balance) ---------- */
+.om-gm{position:relative;display:inline-grid;place-items:center;flex:none;width:var(--s);height:var(--s)}
+.om-gm>i{position:absolute;inset:6%;border-radius:50%;background:radial-gradient(closest-side,rgba(139,140,248,.55),rgba(139,140,248,0));animation:om-breathe 3.6s ease-in-out infinite}
+.om-gm>img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 7px rgba(139,140,248,.6))}
+.om-gm.b>i{background:radial-gradient(closest-side,rgba(85,221,248,.62),rgba(85,221,248,0))}
+.om-gm.b>img{filter:drop-shadow(0 0 9px rgba(85,221,248,.75))}
+
+/* ---------- the stage: the shard floats on the page ---------- */
+.om-stage{position:relative;height:clamp(250px,70vw,340px);margin:-6px calc(-1 * var(--gutter)) 0;overflow:hidden;isolation:isolate;
+ -webkit-mask:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 9%,#000 91%,transparent 100%)}
+.om-neb{position:absolute;left:50%;top:48%;z-index:-2;width:min(130%,560px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(139,140,248,.26),rgba(91,80,220,.1) 55%,transparent 75%),conic-gradient(from 0deg,transparent 0deg,rgba(139,140,248,.16) 70deg,transparent 140deg,rgba(91,224,187,.05) 210deg,transparent 260deg,rgba(139,140,248,.12) 320deg,transparent 360deg);filter:blur(18px);animation:om-spin 46s linear infinite;transition:filter .8s}
+.om-stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1.2px 1.2px at 8% 18%,rgba(255,255,255,.8),transparent 60%),radial-gradient(1px 1px at 22% 72%,rgba(255,255,255,.55),transparent 60%),radial-gradient(1.4px 1.4px at 86% 24%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 74% 82%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 40% 12%,rgba(255,255,255,.6),transparent 60%),radial-gradient(1.2px 1.2px at 92% 60%,rgba(200,190,255,.7),transparent 60%),radial-gradient(1px 1px at 14% 46%,rgba(200,190,255,.6),transparent 60%),radial-gradient(1px 1px at 60% 92%,rgba(255,255,255,.45),transparent 60%),radial-gradient(1px 1px at 52% 6%,rgba(255,255,255,.5),transparent 60%);animation:om-stars 5s ease-in-out infinite alternate}
+/* the reflected pool under the shard, with ripples while mining */
+.om-pool{position:absolute;left:50%;bottom:7%;z-index:0;width:min(58%,260px);aspect-ratio:4.4;transform:translateX(-50%);pointer-events:none}
+.om-pool::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(168,150,255,.62),rgba(139,140,248,.16) 55%,transparent);filter:blur(3px);animation:om-pool 4.6s ease-in-out infinite;transition:background .6s}
+.om-pool i{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(169,155,255,.4);opacity:0}
+.om-core{position:absolute;left:50%;top:46%;z-index:2;width:min(60%,236px);aspect-ratio:1;transform:translate(-50%,-50%)}
+.om-fl{position:absolute;inset:0;animation:om-float 4.8s ease-in-out infinite;will-change:transform}
+.om-aura{position:absolute;inset:-18%;background:radial-gradient(closest-side,rgba(139,140,248,.5),transparent) center/contain no-repeat;opacity:.75;transition:opacity .6s;animation:om-breathe 4.8s ease-in-out infinite;pointer-events:none}
+.om-aura.b{opacity:0}
+.om-gem{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.om-gem.base{filter:drop-shadow(0 0 14px rgba(139,140,248,.45));transition:filter .6s}
+/* the boosted art grows out of the core (56% 57% = the brightest cyan junction of the art) */
+.om-gem.boost{opacity:0;--om-r:0%;filter:drop-shadow(0 0 16px rgba(85,221,248,.55));
+ -webkit-mask:radial-gradient(circle at 56% 57%,#000 var(--om-r),transparent calc(var(--om-r) + 16%));mask:radial-gradient(circle at 56% 57%,#000 var(--om-r),transparent calc(var(--om-r) + 16%));
+ transition:--om-r .62s cubic-bezier(.3,.7,.2,1),opacity .28s ease-out}
+/* energy rising through the veins toward the tip while boosted */
+.om-gem.veins{opacity:0;mix-blend-mode:screen;filter:brightness(1.7) saturate(1.6);
+ -webkit-mask:linear-gradient(0deg,transparent 0 40%,#000 50%,transparent 60% 100%) 0 0/100% 300% no-repeat;mask:linear-gradient(0deg,transparent 0 40%,#000 50%,transparent 60% 100%) 0 0/100% 300% no-repeat;transition:opacity .4s}
+/* a light sweep along the shard's axis, masked to its own pixels */
+.om-shine{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--om-mask) center/contain no-repeat;mask:var(--om-mask) center/contain no-repeat;
+ background:linear-gradient(23deg,transparent 0 40%,rgba(255,255,255,0) 43%,rgba(236,230,255,.62) 50%,rgba(255,255,255,0) 57%,transparent 60% 100%) 100% 0/300% 300% no-repeat;mix-blend-mode:screen;animation:om-shine 5.8s ease-in-out infinite}
+/* twinkles on the vein junctions */
+.om-tw{position:absolute;left:var(--x);top:var(--y);width:18px;height:18px;margin:-9px 0 0 -9px;opacity:0;pointer-events:none;mix-blend-mode:screen;
+ background:radial-gradient(circle,#fff 0 1.4px,rgba(214,196,255,.95) 2.4px,rgba(190,160,255,0) 8px),linear-gradient(90deg,transparent 47%,rgba(240,232,255,.9) 50%,transparent 53%),linear-gradient(0deg,transparent 47%,rgba(240,232,255,.9) 50%,transparent 53%);
+ -webkit-mask:radial-gradient(circle,#000 28%,transparent 70%);mask:radial-gradient(circle,#000 28%,transparent 70%);animation:om-tw 4.2s ease-in-out infinite;animation-delay:calc(var(--i) * -.6s - .3s)}
+/* orbit rings (back copy under the shard, front copy over it); one bright tracer per arc */
+.om-orb{position:absolute;left:50%;top:46%;width:min(112%,430px);aspect-ratio:1;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}
+.om-orb.back{z-index:1}.om-orb.front{z-index:3}
+.om-rl{fill:none;stroke:rgba(169,155,255,.42);stroke-width:1.2;vector-effect:non-scaling-stroke;transition:stroke .6s}
+.om-orb.back .om-rl{stroke:rgba(169,155,255,.2)}
+.om-rg.g2 .om-rl{stroke-dasharray:.6 1.6}
+/* a comet per arc: a glowing head leading a short fading tail (head at the tail's front end, same speed) */
+.om-tr{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;animation-duration:var(--dur);animation-timing-function:linear;animation-iteration-count:infinite;animation-play-state:paused;transition:stroke .6s}
+.om-tr.tail{stroke:rgba(214,202,255,.42);stroke-width:2;stroke-dasharray:7 93;stroke-dashoffset:12;animation-name:om-trace-t}
+.om-tr.head{stroke:#F3EFFF;stroke-width:5.5;stroke-dasharray:.01 99.99;stroke-dashoffset:5.01;animation-name:om-trace-h;filter:drop-shadow(0 0 3px #B9A8FF) drop-shadow(0 0 7px #8B8CF8)}
+.om-orb.back .om-tr{stroke-opacity:.4}
+.om-orb.back .om-tr.head{filter:none}
+.om-rg.g3{opacity:0;transition:opacity .5s}
+/* motes (running) and burst shards — the container sits on the shard's centre */
+.om-parts{position:absolute;left:50%;top:46%;z-index:4;width:0;height:0;pointer-events:none}
+.om-amb{position:absolute;left:var(--ax,0);top:0;width:4px;height:4px;border-radius:50%;background:#DCCFFF;box-shadow:0 0 6px #A99BFF;opacity:0;display:none;animation:om-mote 3.6s ease-in infinite}
+.om-amb:nth-child(1){--ax:-46px;--mx:-8px;animation-delay:0s}.om-amb:nth-child(2){--ax:38px;--mx:10px;animation-delay:-.9s}.om-amb:nth-child(3){--ax:-14px;--mx:4px;animation-delay:-1.8s}.om-amb:nth-child(4){--ax:20px;--mx:-6px;animation-delay:-2.7s}
+.om-p{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#B9A8FF 60%,transparent 72%);animation:om-burst var(--t) cubic-bezier(.12,.75,.3,1) forwards}
+.om-p.c{background:radial-gradient(circle,#fff 0 30%,#55DDF8 60%,transparent 72%)}
+.om-p.sh{width:6px;height:11px;border-radius:1px;clip-path:polygon(50% 0,100% 45%,50% 100%,0 45%);background:linear-gradient(160deg,#F1EAFF,#8B5CF6 70%)}
+.om-p.c.sh{background:linear-gradient(160deg,#E9FDFF,#2BB8E0 70%)}
+/* ignition layers */
+.om-flash{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;background:radial-gradient(30% 30% at 50% 46%,rgba(235,252,255,.95),rgba(85,221,248,.42) 46%,transparent 76%)}
+.om-ring{position:absolute;left:50%;top:46%;z-index:4;width:36%;aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.3);border:2px solid rgba(125,235,255,.95);box-shadow:0 0 22px rgba(85,221,248,.85),inset 0 0 16px rgba(85,221,248,.6)}
+.om-ring.r2{border-color:rgba(190,175,255,.9);box-shadow:0 0 22px rgba(139,140,248,.8),inset 0 0 14px rgba(139,140,248,.5)}
+
+/* states: running → tracers move, ripples, motes, brighter aura; boosted → cyan art, veins, third ring, faster tracers */
+.is-running .om-tr{animation-play-state:running}
+.is-running .om-amb{display:block}
+.is-running .om-pool i{animation:om-ripple 3.6s ease-out infinite}.om-pool i:nth-child(2){animation-delay:-1.2s}.om-pool i:nth-child(3){animation-delay:-2.4s}
+.is-running .om-gem.base{filter:drop-shadow(0 0 20px rgba(139,140,248,.62))}
+.is-running .om-tw{animation-duration:3s}
+.is-boosted .om-neb{filter:blur(18px) hue-rotate(-52deg) saturate(1.5)}
+.is-boosted .om-pool::before{background:radial-gradient(closest-side,rgba(85,221,248,.62),rgba(85,221,248,.16) 55%,transparent)}
+.is-boosted .om-pool i{border-color:rgba(85,221,248,.55);animation-duration:2.2s}
+.is-boosted .om-aura.a{opacity:0}
+.is-boosted .om-aura.b{opacity:1}
+.is-boosted .om-gem.boost{opacity:1;--om-r:130%}
+.is-boosted .om-gem.veins{opacity:.9;animation:om-veins 2.1s linear infinite}
+.is-boosted .om-rg.g3{opacity:1}
+.is-boosted .om-rl{stroke:rgba(85,221,248,.42)}
+.is-boosted .om-orb.back .om-rl{stroke:rgba(85,221,248,.2)}
+.is-boosted .om-tr{animation-duration:calc(var(--dur) * .45)}
+.is-boosted .om-tr.tail{stroke:rgba(125,235,255,.5)}
+.is-boosted .om-tr.head{stroke:#E9FDFF;filter:drop-shadow(0 0 3px #7DEBFF) drop-shadow(0 0 8px #55DDF8)}
+.is-boosted .om-tw{animation-duration:2.2s;background:radial-gradient(circle,#fff 0 1.4px,rgba(150,244,255,.95) 2.4px,rgba(85,221,248,0) 8px),linear-gradient(90deg,transparent 47%,rgba(220,252,255,.9) 50%,transparent 53%),linear-gradient(0deg,transparent 47%,rgba(220,252,255,.9) 50%,transparent 53%)}
+.is-boosted .om-amb{background:#C4F7FF;box-shadow:0 0 6px #55DDF8;animation-duration:2.4s}
+.is-locked .om-gem.base{filter:saturate(.55) brightness(.78) drop-shadow(0 0 10px rgba(139,140,248,.25))}
+.is-locked .om-orb{opacity:.45}
+/* mining starts: rings draw in, the shard lifts */
+.om-launch .om-rl{stroke-dasharray:100;animation:om-draw .9s ease-out both}
+.om-launch .om-fl{animation:om-lift .8s cubic-bezier(.2,.8,.2,1)}
+/* boost ignition (~650 ms): halo compresses, flash + two shock rings, cyan fractures spread, third orbit draws in */
+.om-ignite .om-flash{animation:om-flash .62s ease-out}
+.om-ignite .om-ring{animation:om-shock .66s cubic-bezier(.15,.75,.25,1)}
+.om-ignite .om-ring.r2{animation-delay:.12s}
+.om-ignite .om-fl{animation:om-charge .68s cubic-bezier(.3,.6,.2,1)}
+.om-ignite .om-aura{animation:om-halo .5s ease-in-out}
+.om-ignite .om-stage{animation:om-shake .42s .14s linear}
+.om-ignite .om-rg.g3 .om-rl{stroke-dasharray:100;animation:om-draw .7s .15s ease-out both}
+
+/* ---------- timer chip + earning pace ---------- */
+.om-panel{position:relative;z-index:3;display:grid;gap:12px;margin-top:-30px}
+.om-chipbox{display:grid;justify-items:center;gap:3px}
+.om-tchip{display:inline-flex;align-items:center;gap:9px;padding:7px 18px;border-radius:999px;background:rgba(10,15,33,.72);box-shadow:inset 0 0 0 1.5px rgba(169,155,255,.62),0 0 20px rgba(139,140,248,.2);color:#F4F6FF;font-variant-numeric:tabular-nums;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.om-tchip .glyph{width:21px;height:21px}
+.om-tchip b{font-family:var(--font-display);font-size:23px;font-weight:800;letter-spacing:.02em}
+.om-tchip span{font-size:16px;font-weight:750;color:#E4E8FA}
+.is-boosted .om-tchip{box-shadow:inset 0 0 0 1.5px rgba(125,235,255,.7),0 0 20px rgba(85,221,248,.24)}
+.om-chipbox small{margin-top:3px;font-size:14px;font-weight:650;color:#C9CEF0}
+.om-chipbox small.om-xp{margin-top:6px;font-size:14.5px;color:#E4E8FA}
+.om-score-run{width:min(100%,360px);display:flex;align-items:center;gap:8px;margin-top:2px;color:#D7DDF8;font-variant-numeric:tabular-nums}
+.om-score-run>small{margin:0;font-size:11px;font-weight:750;letter-spacing:.035em;color:#AEB8D7;white-space:nowrap}
+.om-score-run>b{font-size:13px;font-weight:850;white-space:nowrap}
+.om-score-run>b i{font-size:11px;font-style:normal;font-weight:650;color:#9CA8CB}
+.om-score-track{height:4px;min-width:32px;flex:1;overflow:hidden;border-radius:9px;background:rgba(154,166,208,.18)}
+.om-score-track i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9D9BFF,#58DDF2);transform:scaleX(0);transform-origin:left center;transition:transform .2s linear}
+.om-pace{margin:0;padding:12px 14px 8px;border-radius:20px;background:linear-gradient(180deg,rgba(30,36,72,.9),rgba(19,25,50,.9));box-shadow:inset 0 0 0 1px rgba(150,165,255,.16)}
+.om-pace figcaption{margin-bottom:4px;font-size:15px;font-weight:800;color:#F4F6FF}
+.om-graph-box{position:relative;height:64px}
+.om-graph{display:block;width:100%;height:64px;overflow:visible}
+.om-g-glow{fill:none;stroke-width:8;opacity:.32;filter:blur(3px);vector-effect:non-scaling-stroke}
+.om-g-wait{fill:none;stroke:rgba(150,165,255,.25);stroke-width:2;stroke-dasharray:4 6;vector-effect:non-scaling-stroke}
+.om-g-dot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#EDE7FF;box-shadow:0 0 0 3px rgba(169,155,255,.25),0 0 12px #A99BFF;animation:om-blink 1.4s ease-in-out infinite}
+.om-g-dot.b{background:#DFFBFF;box-shadow:0 0 0 3px rgba(85,221,248,.25),0 0 14px #55DDF8}
+
+/* ---------- actions ---------- */
+.om-acts{display:grid;gap:10px;margin-top:4px}
+.om-cta{min-height:56px;border-radius:999px;font-size:17px;font-weight:850;letter-spacing:.005em}
+.om-cta .glyph{width:22px;height:22px}
+.om-cta.btn-primary{background:linear-gradient(135deg,#8E7DFF 0%,#6A57F5 50%,#5140DE 100%);box-shadow:0 10px 28px rgba(106,87,245,.45),inset 0 1px 0 rgba(255,255,255,.32)}
+.om-cta.btn-primary .glyph{fill:currentColor}
+.om-cta.is-off{opacity:1;background:rgba(44,50,92,.92);color:#AEB6D8;box-shadow:inset 0 0 0 1px rgba(150,165,255,.22)}
+.om-cta.is-off span{font-variant-numeric:tabular-nums}
+.om-cta-n{margin-left:4px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.18);font-style:normal;font-size:13px;font-weight:900}
+.om-cap{margin:-3px 0 0;text-align:center;font-size:13.5px;font-weight:650;color:#ADB4D3;font-variant-numeric:tabular-nums}
+.om-saved{display:flex;align-items:center;justify-content:center;gap:8px;margin:-1px 0 0;font-size:14px;font-weight:700;color:#DCE1F7}
+.om-saved .glyph{width:18px;height:18px;padding:2px;border-radius:50%;color:#5BE0BB;box-shadow:inset 0 0 0 1.5px #5BE0BB}
+.om-note{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:1.4;color:var(--ink-2)}
+.om .om-note{color:#ADB4D3}
+.om-note .glyph{flex:none;width:16px;height:16px;margin-top:1px}
+.om-note.subtle{font-size:12.5px;color:var(--ink-3)}
+.om-note.center{justify-content:center;text-align:center}
+.om-note.warn{color:var(--gold-ink)}
+.om-note .btn{margin-left:auto;flex:none}
+.om-lock{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(135deg,rgba(139,140,248,.2),rgba(20,26,50,.94));box-shadow:inset 0 0 0 1px rgba(139,140,248,.34)}
+.om-lock b{display:block;font-size:15.5px;font-weight:850}
+.om-lock p{margin:3px 0 0;font-size:13px;line-height:1.4;color:#ADB4D3}
+.om-lock-ic{flex:none}
+/* the boost pill: locked → ready (spinning cyan edge) → armed (pulse) → on (countdown bar) */
+.om-boost{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 74px;border:0;border-radius:999px;background:rgba(22,28,54,.94);color:#E4E8FA;font:inherit;font-size:17px;font-weight:850;cursor:pointer;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(150,165,255,.22);transition:transform var(--t-press) var(--ease)}
+.om-boost:active{transform:scale(.985)}
+.om-boost>.glyph,.om-boost-c>.glyph{width:21px;height:21px;flex:none}
+.om-boost-n{position:absolute;right:12px;top:50%;transform:translateY(-50%);padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(150,165,255,.24);font-style:normal;font-size:13.5px;font-weight:850;color:#DCE1F7;font-variant-numeric:tabular-nums}
+.om-boost.locked,.om-boost.spent{color:#9AA2C8;background:rgba(17,22,44,.92);cursor:default}
+.om-boost.om-rdy{color:#E9FDFF;box-shadow:0 8px 24px rgba(85,221,248,.14)}
+.om-boost.om-rdy>.glyph{color:#55DDF8}
+.om-boost.om-rdy::before{content:"";position:absolute;inset:0;z-index:-1;padding:1.5px;border-radius:inherit;background:conic-gradient(from var(--om-a),#55DDF8,#8B8CF8 25%,rgba(85,221,248,.15) 50%,#8B8CF8 75%,#55DDF8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:om-edge 3.2s linear infinite}
+.om-boost.armed{background:linear-gradient(135deg,#123247,#14203F);animation:om-armed 1.6s ease-in-out infinite}
+.om-boost.on{background:linear-gradient(135deg,#0E3A4A,#0E2236);color:#E9FDFF;box-shadow:inset 0 0 0 1.5px rgba(85,221,248,.75),0 0 28px rgba(85,221,248,.26)}
+.om-boost-c{display:inline-flex;align-items:center;gap:10px}
+.om-boost-c>.glyph{color:#55DDF8}
+.om-bcd{font-variant-numeric:tabular-nums;color:#9BF1FF}
+.om-boost-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#55DDF8,#A99BFF);transform-origin:left center}
+.om-nudge{animation:om-nudge .42s ease-in-out}
+/* Convert | Wallet */
+.om-duo{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:54px;border-radius:999px;background:rgba(22,28,54,.94);box-shadow:inset 0 0 0 1px rgba(150,165,255,.18);overflow:hidden}
+.om-duo>button{display:flex;align-items:center;justify-content:center;gap:10px;height:100%;min-height:54px;border:0;background:none;color:#F4F6FF;font:inherit;font-size:15.5px;font-weight:750;cursor:pointer;transition:background .2s}
+.om-duo>button:active{background:rgba(255,255,255,.06)}
+.om-duo>button .glyph{width:21px;height:21px;color:#DCE1F7}
+.om-duo>i{width:1px;height:26px;background:rgba(150,165,255,.26)}
+
+/* ---------- sheets (theme tokens: they follow the app theme) ---------- */
+.om-sh{display:grid;gap:12px}
+.om-act-hero{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:18px;background:radial-gradient(90% 140% at 0% 50%,rgba(139,140,248,.28),transparent 62%),linear-gradient(135deg,#171E3E,#10162F);color:#F4F6FF}
+.om-act-tt{display:grid;gap:6px;justify-items:start}
+.om-act-tt small{font-size:13px;font-weight:700;color:#C9CEF0}
+.om-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;background:rgba(10,15,33,.5);box-shadow:inset 0 0 0 1.5px rgba(169,155,255,.55);color:#F4F6FF;font-size:15px;font-weight:850}
+.om-chip .glyph{width:17px;height:17px}
+.om-steps{display:grid;gap:8px}
+.om-step{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px;border-radius:16px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,box-shadow .3s}
+.om-step.done{background:linear-gradient(135deg,rgba(91,224,187,.13),var(--inset));box-shadow:inset 0 0 0 1px rgba(91,224,187,.42)}
+.om-step-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-hi)}
+.om-step-ic .glyph{width:20px;height:20px}
+.om-step.done .om-step-ic{color:#3DCFA6;box-shadow:inset 0 0 0 1.5px rgba(91,224,187,.55)}
+.om-step .tt{min-width:0}
+.om-step .tt b{display:block;font-size:15px;font-weight:850}
+.om-step .tt b em{margin-left:4px;font-style:normal;font-weight:850;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.om-step .tt small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-2)}
+.om-step-n{font-style:normal;font-size:15.5px;font-weight:850;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.om-step-act .btn{min-width:84px;border-radius:12px}
+.om-ok{display:inline-grid;place-items:center;min-width:32px;height:32px;gap:5px;font-style:normal;font-weight:850;font-size:13.5px;color:#3DCFA6;animation:om-pop .45s var(--ease-spring)}
+.om-ok:has(.glyph:only-child){border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(61,207,166,.6)}
+.om-step-act .om-ok{display:inline-flex;align-items:center}
+:root:not([data-theme="light"]) .om-ok{color:#5BE0BB}
+.om-task-host:empty{display:none}
+.om-task-brand{display:flex;align-items:center;gap:8px;margin:8px 0 5px;font-size:12px;font-weight:800;color:var(--ink-2)}
+.om-task-brand img{display:block;width:26px;height:26px;object-fit:contain;background:transparent}
+.om-task-status{align-items:center;margin-top:8px}
+.om-task-el{display:block;width:100%}
+.om-task-rw{display:inline-flex;align-items:center;gap:4px;font-weight:850}
+.om-task-btn{min-height:36px;padding:0 14px;border:0;border-radius:11px;background:linear-gradient(135deg,#8B7CFF,#5B5CF0);color:#fff;font:inherit;font-weight:850}
+.om-task-btn.claim{background:linear-gradient(135deg,#7DEBFF,#2A9FD6);color:#04202B}
+.om-task-done{font-weight:850;color:#5BE0BB}
+.om-task-demo{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:14px;border:1px dashed var(--line-hi);font-size:13px;color:var(--ink-2)}
+.om-task-demo>span{display:inline-flex;align-items:center;gap:6px}
+.om-go,.om-ign{min-height:54px;border-radius:999px;font-size:16.5px;font-weight:850}
+.om-go:disabled,.om-ign:disabled{opacity:1;background:var(--inset-2);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--line)}
+.om-go.om-rdy{animation:om-pop .5s var(--ease-spring)}
+.om-ign.om-rdy{background:linear-gradient(135deg,#A6F3FF 0%,#55DDF8 45%,#2A9FD6 100%);color:#04202B;box-shadow:0 10px 26px rgba(85,221,248,.42),inset 0 1px 0 rgba(255,255,255,.6);animation:om-armed 1.6s ease-in-out infinite}
+.om-ign.om-rdy .glyph{stroke-width:2.4}
+/* boost sheet */
+.om-bh{display:flex;align-items:center;gap:14px;padding:4px 2px}
+.om-bh-tt b{display:block;font-family:var(--font-display);font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.om-bh-tt small{display:block;margin-top:3px;font-size:14px;font-weight:650;color:var(--ink-2)}
+.om-segs{--p:0;position:relative;display:flex;align-items:center;justify-content:space-between;margin:6px 14%}
+.om-segs::before,.om-segs::after{content:"";position:absolute;left:18px;right:18px;top:50%;height:2px;margin-top:-1px;border-radius:2px;background:var(--line-2)}
+.om-segs::after{right:auto;width:calc((100% - 36px) * var(--p));background:linear-gradient(90deg,#55DDF8,#8B8CF8);box-shadow:0 0 10px rgba(85,221,248,.6);transition:width .5s var(--ease-out)}
+.om-segs i{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px var(--line-hi);transition:box-shadow .35s,background .35s}
+.om-segs i b{display:grid;place-items:center;opacity:0;transform:scale(.4);transition:opacity .3s,transform .4s var(--ease-spring);color:#1BB5DD}
+.om-segs i b .glyph{width:18px;height:18px;stroke-width:2.6}
+.om-segs i.on{background:radial-gradient(circle,rgba(85,221,248,.26),rgba(85,221,248,.06));box-shadow:inset 0 0 0 2px #55DDF8,0 0 14px rgba(85,221,248,.55)}
+.om-segs i.on b{opacity:1;transform:none}
+:root:not([data-theme="light"]) .om-segs i b{color:#7DEBFF}
+.om-segs-l{margin:-2px 0 2px;text-align:center;font-size:14.5px;font-weight:700;color:var(--ink-2);font-variant-numeric:tabular-nums}
+/* convert */
+.om-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:15px;background:var(--inset)}
+.om-seg button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border:0;border-radius:11px;background:none;color:var(--ink-2);font:inherit;font-weight:850;cursor:pointer}
+.om-seg button[aria-selected="true"]{background:var(--surface-3);color:var(--ink);box-shadow:var(--sh-1)}
+.om-seg .art{width:20px!important;height:20px!important}
+.om-field{display:grid;gap:6px}
+.om-field>span:first-child{font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.om-field>small{font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.om-in{display:flex;align-items:center;gap:10px;min-height:58px;padding:0 6px 0 12px;border-radius:16px;background:var(--inset);box-shadow:inset 0 0 0 1px var(--line-2);transition:box-shadow .2s}
+.om-in:focus-within{box-shadow:inset 0 0 0 2px var(--accent)}
+.om-in input{flex:1;min-width:0;padding:0;border:0;outline:0;background:none;color:var(--ink);font:inherit;font-size:22px;font-weight:850;font-variant-numeric:tabular-nums}
+.om-in input:disabled{opacity:.5}
+.om-in .art{flex:none}
+.om-max{flex:none;padding:9px 13px;border:0;border-radius:11px;background:var(--action-soft);color:var(--action-ink);font:inherit;font-size:12.5px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;cursor:pointer}
+.om-max:disabled{opacity:.45}
+.om-arrow{display:grid;place-items:center;width:38px;height:38px;margin:-6px auto;border-radius:50%;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line-2);color:var(--action-ink);transform:rotate(90deg)}
+.om-arrow .glyph{width:18px;height:18px}
+.om-out{display:grid;justify-items:center;gap:4px;padding:16px;border-radius:18px;background:radial-gradient(80% 120% at 50% 0%,rgba(139,140,248,.22),transparent 70%),var(--inset);box-shadow:inset 0 0 0 1px var(--line)}
+.om-out>small{font-size:12.5px;font-weight:750;color:var(--ink-2)}
+.om-out b{display:flex;align-items:center;gap:8px;font-family:var(--font-display);font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.om-out b em{font-style:normal;font-size:14px;font-weight:850;color:var(--ink-2)}
+.om-rate{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;font-size:12.5px;font-weight:750;color:var(--ink-3)}
+.om-rate .glyph{width:15px;height:15px}
+.om-err{margin:0;text-align:center;font-size:13px;font-weight:750;color:var(--coral-ink)}
+.om-err[hidden]{display:none}
+/* reviews (convert + withdraw) */
+.om-review{display:grid;gap:8px}
+.om-rv-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:14px;border-radius:18px;background:var(--inset)}
+.om-rv-pair>span{display:grid;justify-items:center;gap:6px;text-align:center;min-width:0}
+.om-rv-pair b{font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.om-rv-pair>i{color:var(--action-ink)}
+.om-rv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:12px;background:var(--inset);font-size:14px}
+.om-rv-row>span{color:var(--ink-2)}
+.om-rv-row>b{font-weight:850;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}
+.om-rv-row.big>b{font-size:18px;color:#2FB487}
+:root:not([data-theme="light"]) .om-rv-row.big>b{color:#5BE0BB}
+/* wallet */
+.om-trio{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
+.om-trio>div{display:grid;gap:2px;align-content:start;min-width:0;padding:11px 12px;border-radius:15px;background:var(--inset)}
+.om-trio>div.a{background:radial-gradient(90% 120% at 0% 0%,rgba(139,140,248,.24),transparent 70%),var(--inset);box-shadow:inset 0 0 0 1px rgba(139,140,248,.3)}
+.om-trio small{font-size:11.5px;font-weight:800;color:var(--ink-2)}
+.om-trio b{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-trio .a b{font-size:18px}
+.om-trio em{font-style:normal;font-size:11.5px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-method,.om-addr{display:flex;align-items:center;gap:11px;padding:12px;border-radius:16px;background:var(--inset)}
+.om-method>span:nth-child(2),.om-addr>.tt{display:grid;gap:1px;min-width:0}
+.om-method small,.om-addr small{font-size:11.5px;font-weight:800;color:var(--ink-2)}
+.om-method b,.om-addr b{font-weight:850}
+.om-addr{justify-content:space-between}
+.om-only{margin-left:auto;padding:4px 9px;border-radius:999px;background:rgba(38,161,123,.16);color:#2FB487;font-size:11px;font-weight:900;white-space:nowrap}
+:root:not([data-theme="light"]) .om-only{color:#5BE0BB}
+.om-usdt{flex:none;width:32px;height:32px}
+/* Payout method picker (2026-11-14): USDT on TON for everyone; GCash, Maya and PayPal on the PH server. */
+.om-mpick{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;padding:4px;border-radius:16px;background:var(--inset)}
+.om-mp{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:var(--ink-2);font:inherit;font-size:12.5px;font-weight:850;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.om-mp.on{background:var(--surface-2,#fff);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 6px 16px -10px rgba(0,0,0,.5)}
+.om-mp:focus-visible{outline:2px solid #8B8CF8;outline-offset:2px}
+.om-mp .om-usdt-ton.sm{width:24px;height:24px}
+.om-mp .om-usdt-ton.sm .om-usdt{width:22px;height:22px}
+.om-mp .om-usdt-ton.sm .om-ton{width:11px;height:11px;right:-2px;bottom:-2px;box-shadow:0 0 0 1.5px var(--surface-2,#1b1f3a)}
+.om-ewm{flex:none;width:20px;height:20px;border-radius:6px;object-fit:contain}
+.om-ew-big .om-ewm{width:34px;height:34px;border-radius:10px}
+.om-wl-ic .om-ewm{width:26px;height:26px;border-radius:8px}
+.om-ew-peso{min-height:18px;margin:-4px 0 0;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+#om-ew-pick{width:100%}
+.om-addr-f{display:grid;gap:10px}
+.om-addr-f .field{width:100%}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.01em}
+.om-h4{margin:4px 0 0;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.om-wl,.om-hl{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.om-wl li,.om-hl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--inset)}
+.om-wl .tt,.om-hl .tt{display:grid;gap:2px;min-width:0}
+.om-wl .tt b,.om-hl .tt b{font-weight:850;font-variant-numeric:tabular-nums}
+.om-wl .tt small,.om-hl .tt small{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-hl .v{display:grid;justify-items:end;gap:1px}
+.om-hl .v b{font-weight:900;font-variant-numeric:tabular-nums}
+.om-hl .v small{font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.om-hl-ic,.om-wl-ic{display:grid;place-items:center;width:36px;height:36px}
+.om-hl-ic .om-usdt,.om-wl-ic .om-usdt{width:28px;height:28px}
+.om-tag-b{margin-left:4px;padding:1px 6px;border-radius:7px;background:rgba(85,221,248,.18);color:#1D9EC4;font-style:normal;font-size:11px;font-weight:900}
+:root:not([data-theme="light"]) .om-tag-b{color:#7DEBFF}
+.om-st{padding:4px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);font-size:11.5px;font-weight:850;white-space:nowrap}
+.om-st.st-paid{background:rgba(91,224,187,.16);color:#2FB487}
+.om-st.st-queued,.om-st.st-signing,.om-st.st-submitted,.om-st.st-confirming{background:rgba(85,221,248,.15);color:#1D9EC4}
+.om-st.st-uncertain,.om-st.st-needs_funding,.om-st.st-held{background:var(--gold-soft);color:#B7860F}
+.om-st.st-refunded,.om-st.st-failed_confirmed,.om-st.st-rejected_before_send,.om-st.st-rejected{background:var(--coral-soft);color:var(--coral-ink)}
+:root:not([data-theme="light"]) .om-st.st-paid{color:#5BE0BB}
+:root:not([data-theme="light"]) .om-st.st-queued,:root:not([data-theme="light"]) .om-st.st-signing,:root:not([data-theme="light"]) .om-st.st-submitted,:root:not([data-theme="light"]) .om-st.st-confirming{color:#7DEBFF}
+:root:not([data-theme="light"]) .om-st.st-uncertain,:root:not([data-theme="light"]) .om-st.st-needs_funding,:root:not([data-theme="light"]) .om-st.st-held{color:var(--gold-ink)}
+.om-empty{display:grid;justify-items:center;gap:10px;padding:26px 10px;text-align:center;color:var(--ink-2)}
+.om-empty p{margin:0;max-width:280px}
+
+/* ---------- home: the Obsidian Mining card (second card of the carousel, after Room Ranking) ---------- */
+.hcard-mine{--g1:#8B8CF8}
+.hcard-mine::before{content:"";position:absolute;inset:0;z-index:3;padding:1.5px;border-radius:inherit;pointer-events:none;background:conic-gradient(from var(--om-a),rgba(169,155,255,.9),rgba(85,221,248,.2) 22%,rgba(169,155,255,.15) 50%,rgba(85,221,248,.85) 74%,rgba(169,155,255,.9));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:om-edge 7s linear infinite;opacity:.85}
+.hm-art{background:radial-gradient(70% 60% at 50% 42%,rgba(139,140,248,.42),transparent 70%),radial-gradient(60% 50% at 50% 104%,rgba(85,221,248,.18),transparent 70%),linear-gradient(165deg,#1A1C52,#070B1B 78%)}
+.hcard-mine.boosted .hm-art{background:radial-gradient(70% 60% at 50% 42%,rgba(85,221,248,.4),transparent 70%),radial-gradient(60% 50% at 50% 104%,rgba(139,140,248,.22),transparent 70%),linear-gradient(165deg,#0E2E48,#070B1B 78%)}
+.hm-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.hm-bg::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 20%,rgba(255,255,255,.7),transparent 60%),radial-gradient(1px 1px at 84% 30%,rgba(255,255,255,.6),transparent 60%),radial-gradient(1.2px 1.2px at 70% 76%,rgba(200,190,255,.7),transparent 60%),radial-gradient(1px 1px at 26% 84%,rgba(255,255,255,.5),transparent 60%),radial-gradient(1px 1px at 50% 10%,rgba(255,255,255,.5),transparent 60%);animation:om-stars 5s ease-in-out infinite alternate}
+.hm-bg::after{content:"";position:absolute;left:50%;bottom:9%;width:56%;aspect-ratio:4.4;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(168,150,255,.55),rgba(139,140,248,.12) 55%,transparent);filter:blur(2px)}
+.hcard-mine.boosted .hm-bg::after{background:radial-gradient(closest-side,rgba(85,221,248,.55),rgba(85,221,248,.12) 55%,transparent)}
+.hm-orbit{position:absolute;left:50%;top:45%;width:88%;aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(169,155,255,.45);transform:translate(-50%,-50%) rotate(-14deg) scaleY(.26)}
+.hm-orbit.b{width:72%;border-style:dashed;opacity:.55;transform:translate(-50%,-50%) rotate(-34deg) scaleY(.4)}
+.hm-orbit>b{position:absolute;inset:-1.5px;animation:om-spin 6s linear infinite}
+.hm-orbit.b>b{animation-duration:9s;animation-direction:reverse}
+.hm-orbit>b::after{content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#EDE7FF;box-shadow:0 0 10px #A99BFF;transform:scaleY(3.6)}
+.hcard-mine.boosted .hm-orbit{border-color:rgba(85,221,248,.55)}
+.hcard-mine.boosted .hm-orbit>b::after{background:#DFFBFF;box-shadow:0 0 10px #55DDF8}
+.hm-gem{position:relative;z-index:1;display:grid;place-items:center;height:min(68%,136px);aspect-ratio:1;margin-bottom:22px;animation:om-float 4.4s ease-in-out infinite}
+.hm-gem img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 16px rgba(139,140,248,.75))}
+.hm-gem img.b{opacity:0;filter:drop-shadow(0 0 18px rgba(85,221,248,.8));animation:hm-charge 6s ease-in-out infinite}
+.hcard-mine.boosted .hm-gem img.b{opacity:1;animation:none}
+.hm-gem i{position:absolute;inset:0;-webkit-mask:var(--hm-m) center/contain no-repeat;mask:var(--hm-m) center/contain no-repeat;background:linear-gradient(23deg,transparent 0 40%,rgba(236,230,255,.6) 50%,transparent 60% 100%) 100% 0/300% 300% no-repeat;mix-blend-mode:screen;animation:om-shine 5.2s ease-in-out infinite}
+.hcard-mine.level-locked .hm-gem img{filter:saturate(.65) brightness(.85) drop-shadow(0 0 12px rgba(139,140,248,.45))}
+.hcard-mine .hr-live.hm-live{background:rgba(139,140,248,.22);box-shadow:inset 0 0 0 1px rgba(185,140,255,.6);color:#E3D9FF}
+.hcard-mine .hr-live.hm-live i{background:#A99BFF;box-shadow:0 0 8px #A99BFF}
+.hcard-mine.running .hr-live.hm-live{background:rgba(91,224,187,.16);box-shadow:inset 0 0 0 1px rgba(91,224,187,.55);color:#B8F7E6}
+.hcard-mine.running .hr-live.hm-live i{background:#5BE0BB;box-shadow:0 0 8px #5BE0BB}
+.hcard-mine.boosted .hr-live.hm-live{background:rgba(85,221,248,.18);box-shadow:inset 0 0 0 1px rgba(85,221,248,.6);color:#D8FAFF}
+.hcard-mine.boosted .hr-live.hm-live i{background:#55DDF8;box-shadow:0 0 8px #55DDF8}
+.hc-m .hm-up{position:relative;display:flex;align-items:center;gap:5px;min-width:0;color:#B9A8FF;font-size:17px;font-weight:900;line-height:1.1;white-space:nowrap;text-shadow:0 0 12px rgba(139,140,248,.35)}
+.hc-m .hm-up .art{flex:none;width:24px!important;height:24px!important;filter:drop-shadow(0 0 6px rgba(139,140,248,.8))}
+.hm-up-v{display:inline-block;background:linear-gradient(105deg,#B9A8FF 0%,#F1ECFF 29%,#8B8CF8 48%,#DFFBFF 62%,#B9A8FF 100%);background-size:220% 100%;background-position:130% 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 5px rgba(139,140,248,.5));animation:hr-prize-sheen 3.8s ease-in-out infinite}
+.hc-m .hm-time{font-variant-numeric:tabular-nums}
+.hm-go{gap:8px;letter-spacing:.05em;font-weight:900;background:linear-gradient(135deg,#A193FF,#6B5BF2 55%,#4B3BD6);color:#fff;box-shadow:0 6px 16px rgba(107,91,242,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.hcard-mine.running .hm-go{background:linear-gradient(135deg,#7CF0D3,#2FB487);color:#04231B;box-shadow:0 6px 16px rgba(47,180,135,.38),inset 0 1px 0 rgba(255,255,255,.45)}
+.hcard-mine.level-locked .hm-go{background:linear-gradient(135deg,rgba(139,140,248,.3),rgba(91,92,240,.22));color:#EDE9FF;box-shadow:inset 0 0 0 1px rgba(169,155,255,.55)}
+.hm-go .art{width:20px!important;height:20px!important}
+.hc-dots .dot-mine[aria-selected="true"]{background:#A99BFF}
+.shell.is-home.fit-2 .hm-gem{margin-bottom:18px}
+.shell.is-home.fit-3 .hm-gem{margin-bottom:0}.shell.is-home.fit-3 .hcard-mine .hr-lv{display:none}
+
+/* ---------- desktop: stage left, timer and actions right ---------- */
+@media not all /* phone only (was (min-width:900px)) */ {
+ .om{max-width:1000px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"bal bal" "status status" "earned earned" "stage panel" "stage acts";grid-template-rows:auto auto auto auto 1fr;column-gap:26px;align-items:start}
+ .om-bal{grid-area:bal;max-width:520px;width:100%;justify-self:center}.om-status{grid-area:status}.om-earned{grid-area:earned}
+ .om-stage{grid-area:stage;height:470px;margin:0}.om-panel{grid-area:panel;margin-top:40px}.om-acts{grid-area:acts}
+ .om-sk{grid-column:1/-1}
+}
+
+/* ---------- keyframes ---------- */
+@keyframes om-float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-1.4deg)}}
+@keyframes om-breathe{0%,100%{transform:scale(.96)}50%{transform:scale(1.05)}}
+@keyframes om-pool{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(.84);opacity:.6}}
+@keyframes om-ripple{0%{opacity:.85;transform:scale(.3)}100%{opacity:0;transform:scale(1.3)}}
+@keyframes om-spin{to{transform:rotate(360deg)}}
+@keyframes om-edge{to{--om-a:360deg}}
+@keyframes om-stars{from{opacity:.45}to{opacity:.9}}
+@keyframes om-shine{0%,38%{background-position:100% 0%}72%,100%{background-position:0% 100%}}
+@keyframes om-veins{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:0 100%;mask-position:0 100%}}
+@keyframes om-tw{0%,100%{opacity:0;transform:scale(.2) rotate(0)}8%{opacity:1;transform:scale(1) rotate(45deg)}18%{opacity:0;transform:scale(.3) rotate(90deg)}}
+@keyframes om-trace-t{from{stroke-dashoffset:12}to{stroke-dashoffset:-88}}
+@keyframes om-trace-h{from{stroke-dashoffset:5.01}to{stroke-dashoffset:-94.99}}
+@keyframes om-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes om-mote{0%{opacity:0;transform:translate(0,40px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(var(--mx,6px),-118px) scale(1)}}
+@keyframes om-burst{0%{opacity:1;transform:translate(0,0) rotate(0) scale(var(--s))}75%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(.2)}}
+@keyframes om-flash{0%{opacity:0}28%{opacity:.95}100%{opacity:0}}
+@keyframes om-shock{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}
+@keyframes om-charge{0%{transform:scale(1)}24%{transform:scale(.9);filter:brightness(1.6) saturate(1.3)}58%{transform:scale(1.08);filter:brightness(1.25)}100%{transform:scale(1);filter:none}}
+@keyframes om-halo{0%{transform:scale(1)}45%{transform:scale(.7);filter:brightness(1.8)}100%{transform:scale(1.05)}}
+@keyframes om-shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-2px,1px)}40%{transform:translate(2px,-1px)}60%{transform:translate(-1px,-1px)}80%{transform:translate(1px,1px)}}
+@keyframes om-lift{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-14px) scale(1.06)}100%{transform:translateY(0) scale(1)}}
+@keyframes om-badge-in{from{opacity:0;transform:translateY(-8px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes om-blink{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes om-gain{0%{opacity:0;transform:translateY(8px) scale(.9)}18%{opacity:1;transform:translateY(0) scale(1.05)}100%{opacity:0;transform:translateY(-22px) scale(1)}}
+@keyframes om-pop{0%{transform:scale(.92)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes om-nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes om-armed{0%,100%{box-shadow:0 0 0 0 rgba(85,221,248,.45),0 10px 26px rgba(85,221,248,.3)}50%{box-shadow:0 0 0 6px rgba(85,221,248,0),0 10px 30px rgba(85,221,248,.5)}}
+@keyframes hm-charge{0%,62%,100%{opacity:0}74%,84%{opacity:.9}}
+
+/* ---------- motion & low-power ---------- */
+.reduce-motion .om *,.reduce-motion .om *::before,.reduce-motion .om *::after,.reduce-motion .hcard-mine,.reduce-motion .hcard-mine *,.reduce-motion .hcard-mine::before,.reduce-motion .om-sheet *{animation:none!important;transition:none!important}
+.reduce-motion .om-tw,.reduce-motion .om-amb,.reduce-motion .hm-orbit>b,.reduce-motion .hm-gem i{display:none}
+@media (prefers-reduced-motion:reduce){
+ .om *,.om *::before,.om *::after,.hcard-mine,.hcard-mine *,.hcard-mine::before,.om-sheet *{animation:none!important;transition:none!important}
+ .om-tw,.om-amb,.hm-orbit>b,.hm-gem i{display:none}
+}
+.performance-lite .om-neb,.performance-lite .om-gem.veins,.performance-lite .om-shine,.performance-lite .om-tw,.performance-lite .om-stars,.performance-lite .hm-gem i{display:none}
+.performance-lite .om-tr,.performance-lite .om-g-glow{filter:none}
+.performance-lite .om-tchip{-webkit-backdrop-filter:none;backdrop-filter:none}
+.om-task-demo{flex-wrap:wrap}.om-task-demo .btn{margin-left:auto;white-space:normal;text-align:center}
+.om-boost.on{padding:0 22px}.om-boost-c{white-space:nowrap}.om-boost.on .om-boost-c{gap:12px}
+.om-step .tt small{text-wrap:balance}
+.hcard-mine .hr-unlock{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1.2;white-space:nowrap}
+.hcard-mine .hr-unlock-crest{display:block;flex:none;width:18px;height:18px;object-fit:contain}
+.hcard-mine .hm-go .hr-unlock-crest{width:22px;height:22px}
+
+/* ---------- one screen, no scrolling (owner, 2026-11-12) ----------
+   views/obsidian.js fit() gives .om the exact height under the header (.om-fit); the stage takes what is left and the
+   crystal and its orbits scale with it (container units). Under 600 px (.om-short) the pace card steps aside. */
+body.om-route .shell{padding-bottom:calc(8px + var(--safe-b))}
+.om.om-fit{display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.om.om-fit>*{flex:none}
+.om.om-fit>.om-stage{flex:1 1 0;min-height:130px;height:auto;container-type:size}
+.om.om-fit .om-status{min-height:26px}
+.om.om-fit .om-earned b{font-size:clamp(28px,8.4vw,38px)}
+.om.om-fit .om-panel{margin-top:-34px;gap:8px}
+.om.om-fit .om-acts{gap:8px;margin-top:0}
+.om.om-fit .om-pace{padding:9px 12px 6px}
+.om.om-fit .om-graph-box,.om.om-fit .om-graph{height:52px}
+.om.om-short .om-pace{display:none}
+.om.om-short .om-bal{padding:8px 14px}
+.om.om-short .om-cta,.om.om-short .om-boost{min-height:50px}
+.om.om-short .om-duo,.om.om-short .om-duo>button{min-height:46px}
+@supports (width:1cqh){
+ .om-fit .om-core{width:min(60cqw,240px,84cqh)}
+ .om-fit .om-orb{width:min(112cqw,430px,156cqh)}
+ .om-fit .om-pool{width:min(58cqw,260px,82cqh)}
+ .om-fit .om-ring{width:min(36cqw,52cqh)}
+}
+@media not all /* phone only (was (min-width:900px)) */ {.om.om-fit{display:flex;max-width:560px}.om.om-fit>.om-stage{margin:-6px 0 0}.om.om-fit .om-panel{margin-top:-34px;padding-top:0}}
+/* the boost pill carries its own condition line */
+.om-boost{min-height:56px}
+.om-boost-c{display:inline-flex;align-items:center;gap:10px;min-width:0}
+.om-boost-t{display:grid;justify-items:start;min-width:0;line-height:1.15;text-align:left}
+.om-boost-t b{font-size:16.5px;font-weight:850}
+.om-boost-t small{max-width:100%;overflow:hidden;font-size:12.5px;font-weight:650;color:#9AA2C8;white-space:nowrap;text-overflow:ellipsis}
+.om-boost.om-rdy .om-boost-t small{color:#9BF1FF}
+/* activation sheet: what you get, two numbered steps, one button */
+.om-act-top{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 0 2px}
+.om-act-top .om-chip{background:var(--inset);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line-hi)}
+.om-act-top .om-chip.soft{background:var(--action-soft);color:var(--action-ink);box-shadow:none}
+.om-step-ic i{font-style:normal;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.om-step-ic .glyph{display:none}
+.om-step.done .om-step-ic i{display:none}
+.om-step.done .om-step-ic .glyph{display:block;width:20px;height:20px;stroke-width:2.6}
+.om-sheet-act .om-step{padding:10px 12px}
+
+/* ---------- "How it works" visuals (tutorial slides; the slide box is always dark) ---------- */
+.omv{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:300px;max-width:100%;height:170px;color:#F4F6FF}
+.omv-tile{display:grid;justify-items:center;gap:4px;padding:10px 12px;border-radius:16px;background:rgba(139,140,248,.16);box-shadow:inset 0 0 0 1px rgba(169,155,255,.42)}
+.omv-tile .glyph{width:24px;height:24px;color:#C9BEFF}
+.omv-tile small{font-size:11px;font-weight:800;color:#DCE1F7}
+.omv-op{font-size:22px;font-weight:900;color:#A99BFF}
+.omv-res{position:relative;display:grid;justify-items:center;gap:2px}
+.omv-res i{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:rgba(10,15,33,.78);box-shadow:inset 0 0 0 1.5px rgba(169,155,255,.6);font-style:normal;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.omv-res i .glyph{width:13px;height:13px}
+.omv-res.b i{box-shadow:inset 0 0 0 1.5px rgba(85,221,248,.85);color:#DFFBFF}
+.omv-gem{display:block;object-fit:contain;filter:drop-shadow(0 0 12px rgba(139,140,248,.7));animation:om-float 3.6s ease-in-out infinite}
+.omv-gem.b{filter:drop-shadow(0 0 14px rgba(85,221,248,.85))}
+.omv-2{flex-direction:column;gap:2px}
+.omv-orbit{position:absolute;left:50%;top:38%;width:170px;height:44px;margin-left:-85px;border-radius:50%;border:1.5px solid rgba(169,155,255,.45);transform:rotate(-14deg)}
+.omv-pace{width:150px;height:36px;fill:none;stroke:#A99BFF;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:200;stroke-dashoffset:200;animation:omv-draw 2.8s ease-out infinite;filter:drop-shadow(0 0 4px rgba(169,155,255,.8))}
+.omv-xp{position:absolute;right:34px;top:20px;padding:4px 10px;border-radius:999px;background:linear-gradient(135deg,#FFE08A,#F0A92E);color:#2B1A00;font-size:12px;font-weight:900;box-shadow:0 4px 12px rgba(240,169,46,.35);animation:om-pop 2.8s ease-in-out infinite}
+.omv-3{flex-direction:column;gap:7px;width:284px}
+.omv-bar{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;width:100%}
+.omv-bar i{height:24px;border-radius:5px;background:linear-gradient(180deg,#B9A8FF,#6A57F5);box-shadow:0 0 8px rgba(139,140,248,.45);transform-origin:bottom;animation:omv-fill 3.4s ease-out infinite;animation-delay:calc(var(--i) * .07s)}
+.omv-bar i.half{background:repeating-linear-gradient(135deg,rgba(169,155,255,.62) 0 3px,rgba(169,155,255,.18) 3px 6px);box-shadow:none}
+.omv-lab{display:flex;justify-content:space-between;width:100%;font-size:11px;font-weight:800;color:#ADB4D3;font-variant-numeric:tabular-nums}
+.omv-leg{display:flex;gap:14px;font-size:11.5px;font-weight:800;color:#DCE1F7}
+.omv-leg span{display:inline-flex;align-items:center;gap:5px}
+.omv-leg span::before{content:"";width:12px;height:12px;border-radius:3px;background:linear-gradient(180deg,#B9A8FF,#6A57F5)}
+.omv-leg .half::before{background:repeating-linear-gradient(135deg,rgba(169,155,255,.75) 0 3px,rgba(169,155,255,.2) 3px 6px)}
+.omv-ads{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:rgba(247,197,78,.16);color:#FFD776;font-size:11px;font-weight:800}
+.omv-ads .glyph{width:13px;height:13px}
+.omv-4{gap:8px}
+.omv-mins{display:flex;gap:6px}
+.omv-min{display:grid;justify-items:center;gap:3px}
+.omv-min i{display:grid;place-items:center;gap:3px;width:36px;height:54px;border-radius:12px;background:rgba(85,221,248,.12);box-shadow:inset 0 0 0 1.5px rgba(85,221,248,.55);animation:omv-charge 2.4s ease-in-out infinite}
+.omv-min:nth-child(2) i{animation-delay:.3s}.omv-min:nth-child(3) i{animation-delay:.6s}
+.omv-min .glyph{width:14px;height:14px;color:#9BF1FF}
+.omv-min small{font-size:10px;font-weight:800;color:#BFE9F4}
+.omv-5{flex-direction:column;gap:8px;align-items:stretch;width:256px}
+.omv-cv{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(169,155,255,.26)}
+.omv-cv .l,.omv-cv .r{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-variant-numeric:tabular-nums}
+.omv-cv .r{justify-content:flex-end}
+.omv-cv .omv-op{font-size:16px}
+.omv-cv .art,.omv-cv .om-usdt,.omv-cv .omv-gem{width:22px!important;height:22px!important;animation:none}
+.omv-cv small{font-size:10px;font-weight:800;color:#ADB4D3}
+@keyframes omv-draw{0%{stroke-dashoffset:200}60%,100%{stroke-dashoffset:0}}
+@keyframes omv-fill{0%{transform:scaleY(.15);opacity:.4}35%,100%{transform:scaleY(1);opacity:1}}
+@keyframes omv-charge{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(85,221,248,.55)}50%{box-shadow:inset 0 0 0 1.5px rgba(85,221,248,1),0 0 14px rgba(85,221,248,.55)}}
+.reduce-motion .omv,.reduce-motion .omv *{animation:none!important}
+.reduce-motion .omv-pace{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){.omv,.omv *{animation:none!important}.omv-pace{stroke-dashoffset:0}}
+/* money sheets: the Obsidian row under "Change Points to Gold" and "Change Gold to Blue" */
+.cv-obs .cv-pair .art:last-child{filter:drop-shadow(0 0 6px rgba(139,140,248,.7))}
+.cv-obs .tt small{display:block;color:var(--ink-2);font-size:12px}
+
+/* Change sheets · where the change goes (2026-11-13): Points → Gold | Obsidian, Gold → Blue | Obsidian. Two equal
+   cards with the destination and its rate; the chosen one is lit (violet, or deep purple for Obsidian). */
+.cv-dest{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.cv-dest button{position:relative;display:flex;align-items:center;gap:9px;min-width:0;min-height:60px;padding:8px 10px;border-radius:16px;
+  border:1px solid rgba(255,255,255,.09);background:var(--inset);color:var(--ink-2);font:inherit;text-align:left;cursor:pointer;
+  transition:border-color .18s ease,background-color .18s ease,transform .12s ease,box-shadow .18s ease}
+.cv-dest button:active{transform:scale(.98)}
+.cv-dest button[aria-selected="true"]{color:var(--ink);border-color:rgba(139,140,248,.75);
+  background:linear-gradient(180deg,rgba(139,140,248,.24),rgba(139,140,248,.07));box-shadow:inset 0 0 0 1px rgba(139,140,248,.3),0 12px 24px -16px rgba(139,140,248,.95)}
+.cv-dest button[data-cv-dest="obs"][aria-selected="true"]{border-color:rgba(196,140,255,.8);
+  background:linear-gradient(180deg,rgba(150,70,240,.3),rgba(88,28,135,.1));box-shadow:inset 0 0 0 1px rgba(196,140,255,.3),0 12px 24px -16px rgba(168,85,247,.95)}
+.cv-dest button[aria-selected="true"]::after{content:"";position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;
+  background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.cv-dest-art{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.06)}
+.cv-dest button[aria-selected="true"] .cv-dest-art{background:rgba(255,255,255,.1)}
+.cv-dest-tx{display:grid;min-width:0;line-height:1.15}
+.cv-dest-tx small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.62}
+.cv-dest-tx b{font-size:15px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-dest-tx em{font-style:normal;font-size:11px;font-weight:650;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The sheet fits a phone without scrolling: the facts sit two by two, label over value. */
+.cv-sheet .cv-facts{grid-template-columns:1fr 1fr;column-gap:12px;row-gap:2px}
+.cv-sheet .cv-facts div{flex-direction:column;justify-content:flex-start;gap:1px;padding:4px 2px}
+.cv-sheet .cv-facts div b{font-size:13px}
+.cv-sheet .cv-facts div:nth-child(even){text-align:right;align-items:flex-end}
+/* Obsidian in the main wallet (Redeem → the Obsidian wallet sheet). */
+.wl-obs .tt small{color:#d8b4fe}
+
+/* USDT on TON (2026-11-13): the USDT coin wears a small TON badge; the network is named under it. */
+.om-usdt-ton{position:relative;flex:none;display:grid;place-items:center;width:38px;height:38px}
+.om-usdt-ton .om-usdt{width:34px;height:34px}
+.om-usdt-ton .om-ton{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px var(--surface-2,#1b1f3a)}
+.om-usdt-ton.big{width:56px;height:56px}.om-usdt-ton.big .om-usdt{width:50px;height:50px}.om-usdt-ton.big .om-ton{width:24px;height:24px}
+.om-net{display:inline-flex;align-items:center;gap:5px;margin-top:2px;font-style:normal;font-size:11.5px;font-weight:800;color:#57c4ff}
+.om-net .om-ton{width:14px;height:14px}
+/* "How to redeem on TON" — the first thing a player sees before typing an address. */
+.om-guide-row{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:11px 12px;border:1px solid rgba(87,196,255,.35);border-radius:14px;
+  background:linear-gradient(180deg,rgba(0,152,234,.16),rgba(0,152,234,.05));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.om-guide-row>span{display:grid;gap:1px;flex:1;min-width:0}
+.om-guide-row b{font-size:13.5px;font-weight:850}
+.om-guide-row small{font-size:11.5px;color:var(--ink-2)}
+.om-guide-row>svg:first-child{color:#57c4ff}
+/* The guide sheet */
+.om-rg{display:grid;gap:12px}
+.om-rg-hero{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:linear-gradient(135deg,rgba(38,161,123,.18),rgba(0,152,234,.18));border:1px solid rgba(255,255,255,.08)}
+.om-rg-hero>span:last-child{display:grid;gap:2px}
+.om-rg-hero b{font-size:15px;font-weight:850}
+.om-rg-hero small{font-size:12px;color:var(--ink-2)}
+.om-rg-steps{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.om-rg-step{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:var(--inset)}
+.om-rg-step>i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#0098EA;color:#fff;font-style:normal;font-weight:900;font-size:13px}
+.om-rg-step>span{display:grid;gap:2px;min-width:0}
+.om-rg-step b{font-size:13.5px;font-weight:850}
+.om-rg-step small{font-size:12px;line-height:1.35;color:var(--ink-2)}
+.om-rg-apps{display:grid;gap:8px}
+.om-rg-app{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:var(--inset);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.om-rg-app.best{border-color:rgba(87,196,255,.55);background:linear-gradient(180deg,rgba(0,152,234,.18),rgba(0,152,234,.05))}
+.om-rg-app>span:nth-child(2){display:grid;gap:1px;flex:1;min-width:0}
+.om-rg-app b{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:850}
+.om-rg-app b em{padding:1px 7px;border-radius:999px;background:#0098EA;color:#fff;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.04em;text-transform:uppercase}
+.om-rg-app small{font-size:11.5px;color:var(--ink-2)}
+.om-rg-logo{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#0098EA;color:#fff;font-weight:900;font-size:15px}
+.om-rg-ex{display:grid;gap:3px;padding:11px 12px;border-radius:14px;border:1px dashed rgba(255,255,255,.16)}
+.om-rg-ex b{font-size:13.5px;font-weight:850}
+.om-rg-ex small{font-size:12px;color:var(--ink-2)}
+.om-rg-ex p{display:flex;align-items:flex-start;gap:7px;margin:4px 0 0;font-size:12px;line-height:1.35}
+.om-rg-ex p .om-ton{flex:none;width:16px;height:16px;margin-top:1px}
+.om-rg-safe{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.om-rg-safe li{display:flex;align-items:flex-start;gap:7px;font-size:12px;line-height:1.35;color:var(--ink-2)}
+.om-rg-safe li svg{flex:none;margin-top:1px}
+/* The Convert page's Obsidian tab (2026-11-14): the Points / Gold → OBS form inline, its Review button under it. */
+.cv-obs-tray{display:grid;gap:14px;padding:14px}
+.cv-obs-tray .om-inline-go{width:100%}
+.sx-seg button .art{flex:none}
+/* The break between boost steps (2026-11-14): during it the step's button is its countdown, readable (not greyed out). */
+.om-step-act .btn.om-wait{gap:5px;font-variant-numeric:tabular-nums;opacity:.9;filter:none;color:var(--ink)}
+.om-step-act .btn.om-wait .glyph{width:14px;height:14px}
+.om-note.om-gap{align-items:center;margin-top:-6px;font-size:12.5px;color:var(--ink-3)}
+.om-note.om-gap[hidden]{display:none}

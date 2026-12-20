@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<!--
+  Tracearn mark — spec §2: "a single continuous route line forming a stylized
+  letter T or a route pin."
+
+  It is ONE unbroken stroke: it enters at the start node, runs the crossbar,
+  turns down the stem and ends at the goal pin. That is the product in a glyph —
+  a path traced from ● to ★ — and it survives being shrunk to 32px because the
+  silhouette is a T long before any detail is readable.
+-->
+<rect width="128" height="128" rx="30" fill="#171821"/>
+
+<!-- the route, drawn once -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- soft glow under the line so it reads on a dark tab icon -->
+  <path d="M34 42 H94 M64 42 V92" stroke="#16C7C9" stroke-width="19" opacity=".18"/>
+  <path d="M34 42 H94 M64 42 V92" stroke="#24E2D7" stroke-width="10"/>
+</g>
+
+<!-- start node (left end of the crossbar) -->
+<circle cx="34" cy="42" r="9" fill="#F5F3EA"/>
+<circle cx="34" cy="42" r="4" fill="#171821"/>
+
+<!-- goal pin at the foot of the stem -->
+<path d="M64 104c7.5-9.6 11.2-15.6 11.2-20a11.2 11.2 0 0 0-22.4 0c0 4.4 3.7 10.4 11.2 20z" fill="#FFB33B"/>
+<circle cx="64" cy="84" r="4.2" fill="#171821"/>
+</svg>

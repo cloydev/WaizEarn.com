@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS pe_funding_sources_v2 (reference VARCHAR(160) PRIMARY KEY,source VARCHAR(20) NOT NULL,created_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_payment_references_v2 (reference VARCHAR(160) PRIMARY KEY,withdrawal_id BIGINT NOT NULL UNIQUE,created_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

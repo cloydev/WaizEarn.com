@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS pe_mission_offers_v2 (user_id INT NOT NULL,kind VARCHAR(12) NOT NULL,period VARCHAR(12) NOT NULL,offer_id CHAR(32) NOT NULL,PRIMARY KEY(user_id,kind,period)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

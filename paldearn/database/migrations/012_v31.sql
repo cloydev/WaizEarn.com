@@ -1,0 +1,13 @@
+-- Pald Earn V3.1: ranking score from watched ads, the weekly Pald Raffle and the Telegram bot outbox.
+-- Every statement is idempotent (IF NOT EXISTS) so Schema::ensure() can apply it on a copied live site.
+
+-- One row per confirmed ad: the game board it boosted (NULL = outside a game) and the global boost.
+CREATE TABLE IF NOT EXISTS pe_ad_scores (attempt_id CHAR(32) PRIMARY KEY, user_id INT NOT NULL, week DATE NOT NULL, game VARCHAR(20) NULL, placement VARCHAR(20) NOT NULL, board_score INT NOT NULL DEFAULT 0, global_score INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL, KEY(week,game,user_id), KEY(user_id,week)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One raffle per week (Monday). Times are UTC. seed stays private until status='done', seed_hash is public from the lock.
+CREATE TABLE IF NOT EXISTS pe_raffles (id INT AUTO_INCREMENT PRIMARY KEY, week DATE NOT NULL UNIQUE, lobby_at DATETIME NOT NULL, draw_at DATETIME NOT NULL, gap_seconds INT NOT NULL DEFAULT 60, prize_blue_micro BIGINT NOT NULL, winners TINYINT NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'open', entries INT NOT NULL DEFAULT 0, seed_hash CHAR(64) NULL, seed CHAR(64) NULL, pool MEDIUMTEXT NULL, drawn INT NOT NULL DEFAULT 0, note VARCHAR(255) NULL, events VARCHAR(255) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, locked_at DATETIME NULL, done_at DATETIME NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_raffle_entries (raffle_id INT NOT NULL, user_id INT NOT NULL, entry_no INT NOT NULL, created_at DATETIME NOT NULL, PRIMARY KEY(raffle_id,user_id), UNIQUE KEY(raffle_id,entry_no)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_raffle_winners (raffle_id INT NOT NULL, draw_no TINYINT NOT NULL, user_id INT NOT NULL, entry_no INT NOT NULL, reveal_at DATETIME NOT NULL, prize_blue_micro BIGINT NOT NULL, offer_id CHAR(32) NULL, paid_at DATETIME NULL, PRIMARY KEY(raffle_id,draw_no), UNIQUE KEY(raffle_id,user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Telegram deliveries are queued inside the business transaction and sent after it (dedupe = never twice).
+CREATE TABLE IF NOT EXISTS pe_bot_outbox (id BIGINT AUTO_INCREMENT PRIMARY KEY, dedupe VARCHAR(160) NOT NULL UNIQUE, event VARCHAR(40) NOT NULL, chat_id BIGINT NOT NULL, payload LONGTEXT NOT NULL, status VARCHAR(12) NOT NULL DEFAULT 'pending', attempts TINYINT NOT NULL DEFAULT 0, error VARCHAR(255) NULL, created_at DATETIME NOT NULL, sent_at DATETIME NULL, KEY(status,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

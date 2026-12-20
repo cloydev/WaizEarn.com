@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Waiz dashboard — Night Violet Glass (owner, 2026-12-08: "aggressively improve the design of our dashboard like lorcove
+   … very advance thinking professional new generation design").
+
+   The look of Lorcove's own admin (night violet glass) for every dashboard page. Presentation only, loaded LAST and scoped
+   to body.waiz-admin like graphite.css: it changes the theme's tokens and re-dresses the shell and the shared components;
+   no page's markup, IDs, handlers, routes or data are touched. Lorcove's pages (.lca) keep their own sheet.
+
+   Calm on purpose: the aurora behind everything is one static gradient (no animation, no blur over moving content), the
+   glass is painted (layered translucent fills and inset light), and motion is a short ease on hover and press only.
+   ========================================================================== */
+
+/* Google Sans Flex (OFL, ../fonts/OFL-GoogleSansFlex.txt) — the face of Lorcove's admin. */
+@font-face{font-family:"Waiz UI";font-style:normal;font-weight:400 800;font-display:swap;src:url("../fonts/google-sans-flex.woff2") format("woff2")}
+
+/* ---- 1. Tokens ---------------------------------------------------------- */
+html:has(body.waiz-admin){background:#0A0620}
+body.waiz-admin,body.waiz-admin[data-dashboard-group]{
+  --gm-page:#0A0620;--gm-side:rgba(15,8,40,.86);--gm-surface:rgba(255,255,255,.052);--gm-raised:#1B1142;--gm-hover:rgba(169,139,255,.11);
+  --gm-border:rgba(206,188,255,.13);--gm-border-ctl:rgba(206,188,255,.22);--gm-text:#F6F2FF;--gm-text-2:#C9BDE6;--gm-muted:#A296CB;
+  --gm-accent:#B097FF;--gm-accent-strong:#C9B8FF;--gm-on-accent:#FFFFFF;--gm-selected:rgba(138,82,251,.24);
+  --gm-learnify:#7EB6FF;--gm-pald:#9B8CF4;--gm-hearnify:#E3A6F5;--gm-ok:#6EE7B7;--gm-warn:#FBCB6A;--gm-danger:#FB8CA6;
+  --gm-r-card:22px;--gm-r-ctl:13px;--gm-r-seg:12px;--gm-r-dialog:26px;
+  --gm-ease:cubic-bezier(.22,1,.36,1);
+  --gm-edge:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(206,188,255,.10);
+  --gm-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 44px -18px rgba(5,0,30,.85);
+  --gm-lift:inset 0 1px 0 rgba(255,255,255,.08),0 36px 90px -20px rgba(3,0,22,.9),0 0 0 1px rgba(206,188,255,.12);
+  --gm-ring:0 0 0 2px #0A0620,0 0 0 4px rgba(176,151,255,.85);
+  --gm-head-h:60px;--gm-pad:24px;--gm-gap:18px;   /* the sidebar's widths stay shell-nav.css's own */
+  --gm-font:"Waiz UI","Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --gm-grad:linear-gradient(180deg,#8A52FB,#6427DD);
+  --gm-glass:linear-gradient(170deg,rgba(255,255,255,.085),rgba(255,255,255,.035));
+  /* The variables every existing page already reads. */
+  --bg:#0A0620;--sidebar:#0F0828;--surface:rgba(255,255,255,.052);--surface-2:#1B1142;--line:rgba(206,188,255,.13);--line-soft:rgba(206,188,255,.08);
+  --text:#F6F2FF;--muted:#C9BDE6;--accent:#B097FF;--accent-2:#8A52FB;--green:#6EE7B7;--gold:#FBCB6A;--red:#FB8CA6;
+  --radius:22px;--shadow:0 30px 80px -20px rgba(3,0,22,.9);--group-color:#B097FF;
+  --ux-ok:#6EE7B7;--ux-ok-soft:rgba(110,231,183,.13);--ux-bad:#FB8CA6;--ux-bad-soft:rgba(251,140,166,.13);
+  --ux-warn:#FBCB6A;--ux-warn-soft:rgba(251,203,106,.13);--ux-info:#7EB6FF;--ux-info-soft:rgba(126,182,255,.13);
+  --ux-glass:#1B1142;--ux-ring:rgba(206,188,255,.2);--ux-lift:var(--gm-lift)}
+
+/* ---- 2. The night behind everything: one fixed, static aurora ------------ */
+body.waiz-admin{background:
+  radial-gradient(52rem 34rem at 96% -10rem,rgba(124,64,244,.42),transparent 62%),
+  radial-gradient(44rem 30rem at -8% 108%,rgba(79,70,229,.30),transparent 60%),
+  radial-gradient(30rem 22rem at 40% 120%,rgba(236,72,153,.10),transparent 70%),
+  linear-gradient(180deg,#0E0828,#07041A) fixed;background-attachment:fixed;font-feature-settings:"ss01","cv11";letter-spacing:-.003em}
+.waiz-admin ::selection{background:rgba(169,139,255,.38);color:#fff}
+.waiz-admin :focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+.waiz-admin *{scrollbar-width:thin;scrollbar-color:rgba(206,188,255,.26) transparent}
+.waiz-admin ::-webkit-scrollbar{width:10px;height:10px}
+.waiz-admin ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:99px;background:rgba(206,188,255,.26) padding-box}
+
+/* ---- 3. Sidebar (colours, glass and corners only: every size and column is shell-nav.css's) ------------- */
+.waiz-admin #dashboardNav{border-right:0;background:linear-gradient(185deg,rgba(28,16,70,.92),rgba(12,7,32,.94));box-shadow:inset -1px 0 0 rgba(206,188,255,.10),18px 0 48px -30px rgba(0,0,0,.8)}
+.waiz-admin #dashboardNav .gm-brand img{border-radius:10px;box-shadow:0 6px 18px -6px rgba(138,82,251,.7)}
+.waiz-admin #dashboardNav .gm-brand b{font-weight:750;letter-spacing:-.02em;background:linear-gradient(90deg,#FFFFFF,#D9CCFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.waiz-admin #dashboardNav .gm-primary a{border-radius:14px;color:var(--gm-text-2);transition:background .2s var(--gm-ease),color .2s var(--gm-ease)}
+.waiz-admin #dashboardNav .gm-primary a:hover{background:rgba(169,139,255,.10);color:#fff}
+/* The sections of the app you are in (desktop column, phone strip and app bar). */
+.waiz-admin #dashboardNav>.gm-secs-wrap{border-left:0;background:linear-gradient(185deg,rgba(255,255,255,.045),rgba(255,255,255,.012));box-shadow:inset 1px 0 0 rgba(206,188,255,.10)}
+.waiz-admin .gm-secs-head{font-weight:750;letter-spacing:-.015em}
+.waiz-admin .gm-secs-head .gm-ic{color:var(--gm-accent)}
+.waiz-admin .gm-secs a{border-radius:13px}
+.waiz-admin .gm-secs a:hover{background:rgba(169,139,255,.10)}
+.waiz-admin .gm-secs a.active{background:linear-gradient(135deg,rgba(138,82,251,.34),rgba(100,39,221,.20));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(196,170,255,.26)}
+.waiz-admin .gm-secs a.active .nav-icon{color:#D9CCFF}
+.waiz-admin .gm-secs .nav-count,.waiz-admin .gm-strip .nav-count{background:rgba(251,203,106,.16);color:var(--gm-warn);box-shadow:inset 0 0 0 1px rgba(251,203,106,.3)}
+.waiz-admin .gm-strip{background:rgba(12,7,34,.86)}
+.waiz-admin .gm-strip a{border-color:rgba(206,188,255,.14);background:rgba(255,255,255,.05)}
+.waiz-admin .gm-strip a.active{border-color:rgba(196,170,255,.45);background:linear-gradient(135deg,rgba(138,82,251,.34),rgba(100,39,221,.2));color:#fff}
+.waiz-admin .gm-strip a.active .nav-icon{color:#D9CCFF}
+.waiz-admin[data-dashboard-group="company"] #dashboardNav .gm-primary a[data-group="company"],
+.waiz-admin[data-dashboard-group="waizearn"] #dashboardNav .gm-primary a[data-group="waizearn"],
+.waiz-admin[data-dashboard-group="paldearn"] #dashboardNav .gm-primary a[data-group="paldearn"],
+.waiz-admin[data-dashboard-group="hearnify"] #dashboardNav .gm-primary a[data-group="hearnify"],
+.waiz-admin[data-dashboard-group="promoters"] #dashboardNav .gm-primary a[data-group="promoters"],
+.waiz-admin[data-dashboard-group="lorcove"] #dashboardNav .gm-primary a[data-group="lorcove"]{background:linear-gradient(135deg,rgba(138,82,251,.42),rgba(100,39,221,.30));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(196,170,255,.30),0 10px 26px -12px rgba(124,64,244,.85)}
+.waiz-admin[data-dashboard-group="company"] #dashboardNav .gm-primary a[data-group="company"]>.gm-ic{color:#fff}
+.waiz-admin #dashboardNav .gm-dot{background:var(--gm-warn);box-shadow:0 0 0 3px rgba(251,203,106,.16)}
+.waiz-admin .gm-side-foot{border-top-color:rgba(206,188,255,.10)}
+.waiz-admin .gm-all,.waiz-admin .gm-account>summary{border-radius:14px}
+.waiz-admin[data-dashboard-group="tracearn"] .gm-all{background:var(--gm-selected)}
+.waiz-admin .gm-avatar{border-color:rgba(206,188,255,.3);background:var(--gm-grad);color:#fff}
+.waiz-admin .gm-menu{border:0;border-radius:18px;background:linear-gradient(185deg,#251757,#170D3C);box-shadow:var(--gm-lift)}
+.waiz-admin .gm-menu a,.waiz-admin .gm-menu button{border-radius:11px}
+
+/* ---- 4. Header ---------------------------------------------------------- */
+.waiz-admin .dash-top{border-bottom:0;background:linear-gradient(180deg,rgba(12,7,34,.86),rgba(12,7,34,.62));box-shadow:inset 0 -1px 0 rgba(206,188,255,.10)}
+.waiz-admin .gm-crumbs h1{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.waiz-admin .gm-crumbs a{color:var(--gm-muted);font-weight:560}
+.waiz-admin .gm-crumbs>span{color:rgba(206,188,255,.35)}
+.waiz-admin .gm-tools,.waiz-admin .gm-find,.waiz-admin .gm-btn{height:40px;border-color:rgba(206,188,255,.18);border-radius:14px;background:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.waiz-admin .gm-tools:hover,.waiz-admin .gm-find:hover,.waiz-admin .gm-btn:hover{border-color:rgba(206,188,255,.36);background:rgba(169,139,255,.12)}
+.waiz-admin .gm-find{min-width:260px;border-radius:99px;padding:0 10px 0 16px}
+.waiz-admin .gm-find kbd{border-color:rgba(206,188,255,.22);border-radius:8px;background:rgba(255,255,255,.06)}
+.waiz-admin .gm-icon,.waiz-admin .dash-top .notify-bell,.waiz-admin .gm-acct>summary{width:40px;height:40px;border-color:rgba(206,188,255,.18);border-radius:14px;background:rgba(255,255,255,.05)}
+.waiz-admin .gm-icon:hover,.waiz-admin .dash-top .notify-bell:hover,.waiz-admin .gm-acct>summary:hover,.waiz-admin .gm-acct[open]>summary{border-color:rgba(206,188,255,.36);background:rgba(169,139,255,.12)}
+.waiz-admin .gm-acct>summary{border-radius:50%;background:var(--gm-grad);color:#fff;border-color:transparent;box-shadow:0 8px 20px -8px rgba(124,64,244,.9)}
+.waiz-admin .dash-top .notify-bell.armed{border-color:rgba(176,151,255,.5);color:var(--gm-accent)}
+.waiz-admin .dash-top .notify-bell em{background:linear-gradient(180deg,#FF8FB1,#F0517E);color:#fff}
+
+/* ---- 5. Launcher -------------------------------------------------------- */
+.waiz-admin .gm-launcher{border:0;border-radius:28px;background:linear-gradient(190deg,#271859,#140A36 70%);box-shadow:var(--gm-lift)}
+.waiz-admin .gm-launcher::backdrop{background:rgba(6,2,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.waiz-admin .gm-l-search{height:46px;border-radius:15px;border-color:rgba(206,188,255,.24);background:rgba(8,3,28,.46)}
+
+/* ---- 6. Buttons and fields ----------------------------------------------- */
+.waiz-admin .button,.waiz-admin .action{min-height:40px;padding:0 16px;border-color:rgba(206,188,255,.20);border-radius:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);font-weight:620;transition:background .18s var(--gm-ease),border-color .18s var(--gm-ease),transform .18s var(--gm-ease),box-shadow .18s var(--gm-ease)}
+.waiz-admin .button:hover,.waiz-admin .action:hover{border-color:rgba(206,188,255,.36);background:rgba(169,139,255,.13)}
+.waiz-admin .button.primary,.waiz-admin .action,.waiz-admin .cm-btn.primary,.waiz-admin .ux-btn.go{border-color:transparent;background:var(--gm-grad);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 28px -12px rgba(124,64,244,.95)}
+.waiz-admin .button.primary:hover,.waiz-admin .action:hover,.waiz-admin .cm-btn.primary:hover,.waiz-admin .ux-btn.go:hover{background:linear-gradient(180deg,#9563FF,#6E33E8);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 16px 34px -12px rgba(124,64,244,1);transform:translateY(-1px)}
+.waiz-admin .button.secondary{border-color:rgba(206,188,255,.20);background:rgba(255,255,255,.07);color:var(--gm-text)}
+.waiz-admin .button.ghost{border-color:rgba(206,188,255,.18);background:transparent}
+.waiz-admin .button.danger{background:rgba(251,140,166,.10);border-color:rgba(251,140,166,.40)!important}
+.waiz-admin .icon-button{width:38px;height:38px;border-color:rgba(206,188,255,.18);border-radius:13px}
+.waiz-admin .module input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+.waiz-admin .module select,.waiz-admin .module textarea,
+.waiz-admin .dash-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),
+.waiz-admin .dash-modal select,.waiz-admin .dash-modal textarea,
+.waiz-admin .modal-dialog input,.waiz-admin .modal-dialog textarea,.waiz-admin .modal-dialog select,.waiz-admin .inline-form select{border:1.5px solid rgba(206,188,255,.22);border-radius:13px;background:rgba(8,3,28,.46);color:var(--gm-text)}
+.waiz-admin .module input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,
+.waiz-admin .module select:focus,.waiz-admin .module textarea:focus,
+.waiz-admin .dash-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,
+.waiz-admin .dash-modal select:focus,.waiz-admin .dash-modal textarea:focus{border-color:var(--gm-accent);box-shadow:0 0 0 4px rgba(176,151,255,.18)}
+.waiz-admin input[type=checkbox],.waiz-admin input[type=radio],.waiz-admin input[type=range]{accent-color:#8A52FB}
+.waiz-admin .modal-dialog input[type=checkbox],.waiz-admin .modal-dialog input[type=radio]{border:0;background:none}
+
+/* ---- 7. Pages: panels, metrics, tables, badges ---------------------------- */
+.waiz-admin .module{padding-top:24px}
+.waiz-admin .module-head h2{font-size:clamp(22px,1.2rem + .6vw,28px);font-weight:750;letter-spacing:-.025em;background:linear-gradient(90deg,#FFFFFF,#DCCFFF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.waiz-admin .module-head p{color:var(--gm-text-2);font-size:14px}
+.waiz-admin .panel,.waiz-admin .chart-panel,.waiz-admin .app-overview,.waiz-admin .metric,.waiz-admin .setting,.waiz-admin .notice{border:0;border-radius:var(--gm-r-card);background:var(--gm-glass);box-shadow:var(--gm-shadow),inset 0 0 0 1px rgba(206,188,255,.11)}
+.waiz-admin .overview-card,.waiz-admin .economy-card{border:0;border-radius:18px;background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:inset 0 0 0 1px rgba(206,188,255,.10)}
+.waiz-admin .metric strong{font-size:24px;font-weight:750;letter-spacing:-.02em}
+.waiz-admin .panel h3,.waiz-admin .section-title h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+.waiz-admin .notice.danger{background:linear-gradient(170deg,rgba(251,140,166,.13),rgba(251,140,166,.05));box-shadow:inset 0 0 0 1px rgba(251,140,166,.32);color:#FFC2CF}
+.waiz-admin .table-wrap{border-radius:18px}
+.waiz-admin thead th{color:var(--gm-muted);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.waiz-admin th,.waiz-admin td{border-bottom-color:rgba(206,188,255,.08)}
+.waiz-admin td{font-size:13.5px}
+.waiz-admin tbody tr{transition:background .16s var(--gm-ease)}
+.waiz-admin tbody tr:hover{background:rgba(169,139,255,.07)}
+.waiz-admin .badge,.waiz-admin .status{padding:3px 10px;border:0;border-radius:99px;background:rgba(169,139,255,.14);color:#E4DAFF;box-shadow:inset 0 0 0 1px rgba(206,188,255,.18)}
+.waiz-admin .hero-kicker,.waiz-admin .chart-kicker,.waiz-admin .modal-dialog>header>div>span{color:#BBA6FF;letter-spacing:.12em}
+.waiz-admin .chart-tooltip{border:0;border-radius:16px;background:rgba(27,17,66,.97);box-shadow:var(--gm-lift)}
+
+/* ---- 8. Dialogs and messages ---------------------------------------------- */
+.waiz-admin .modal-backdrop{background:rgba(6,2,22,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.waiz-admin .modal-dialog,.waiz-admin .ux-dialog{border:0;border-radius:var(--gm-r-dialog);background:linear-gradient(190deg,#271859,#150B38 72%);box-shadow:var(--gm-lift)}
+.waiz-admin .modal-dialog>header{border-bottom-color:rgba(206,188,255,.10);background:transparent}
+.waiz-admin .modal-dialog>form>footer:last-child{border-top-color:rgba(206,188,255,.10);background:linear-gradient(180deg,rgba(21,11,56,.6),#150B38)}
+.waiz-admin .modal-dialog h3{font-size:18px;font-weight:720;letter-spacing:-.015em}
+.waiz-admin .ux-btn{min-height:40px;border-radius:14px;font-weight:620}
+.waiz-admin .ux-toast{border:0;border-radius:18px;background:linear-gradient(180deg,#2A1A5E,#1B1142);box-shadow:var(--gm-lift)}
+.waiz-admin .ux-progress i{background:var(--gm-grad)}
+
+/* ---- 9. Redeem center: the main working table, roomier --------------------- */
+.waiz-admin .gp-rq .rcx-review{border-radius:12px}
+.waiz-admin .rc-status{border-radius:99px}
+.waiz-admin .rcx-acct code{background:rgba(169,139,255,.12);box-shadow:inset 0 0 0 1px rgba(206,188,255,.14)}
+
+/* ---- 10. Motion and comfort -------------------------------------------------- */
+@media (hover:hover){.waiz-admin .panel,.waiz-admin .metric,.waiz-admin .chart-panel{transition:box-shadow .25s var(--gm-ease),transform .25s var(--gm-ease)}
+  .waiz-admin .metric:hover{transform:translateY(-2px);box-shadow:var(--gm-shadow),inset 0 0 0 1px rgba(206,188,255,.20),0 24px 50px -24px rgba(124,64,244,.6)}}
+@media (prefers-reduced-motion:reduce){.waiz-admin *{transition-duration:.01ms!important}.waiz-admin .metric:hover{transform:none}}
+@media (max-width:900px){body.waiz-admin{background-attachment:scroll}.waiz-admin .gm-find{min-width:0}}

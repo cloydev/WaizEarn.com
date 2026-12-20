@@ -1,0 +1,3 @@
+UPDATE pe_quiz_v2 SET question='Which word is the verb in “Birds jump over branches”?',choices_json='["Birds","branches","over","jump"]',answer_index=3,explanation='Jump is the action verb in this sentence.' WHERE id=246 AND question='Which word names an action?';
+UPDATE pe_quiz_v2 SET question='Which word is the adjective in “the bright lamp”?',choices_json='["lamp","the","none","bright"]',answer_index=3,explanation='Bright describes the noun lamp.' WHERE id=254 AND question='Which word is an adjective?';
+UPDATE pe_quiz_v2 SET question='What is the usual plural for the animal mouse?',explanation='The usual plural for the animal mouse is mice.' WHERE id=259 AND question='Which is the plural of mouse?';

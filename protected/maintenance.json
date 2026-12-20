@@ -1,0 +1,26 @@
+{
+    "learnify": {
+        "on": false,
+        "starts_at": 0,
+        "until": 0,
+        "message": ""
+    },
+    "hearnify": {
+        "on": false,
+        "starts_at": 0,
+        "until": 0,
+        "message": ""
+    },
+    "paldearn": {
+        "on": false,
+        "starts_at": 0,
+        "until": 0,
+        "message": ""
+    },
+    "tracearn": {
+        "on": false,
+        "starts_at": 0,
+        "until": 0,
+        "message": ""
+    }
+}

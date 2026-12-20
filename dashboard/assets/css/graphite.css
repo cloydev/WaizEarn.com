@@ -1,0 +1,1296 @@
+/* ==========================================================================
+   Waiz dashboard — Graphite Mint (2026-11-05)
+   Presentation only. Loaded after every other dashboard stylesheet, scoped to
+   body.waiz-admin, so it re-skins the shell and the shared components without
+   touching a page's markup, IDs, handlers, routes or data.
+   ========================================================================== */
+
+/* Inter (OFL, self-hosted next to this file — see ../fonts/OFL-Inter.txt). Latin only; anything else falls back. */
+@font-face{font-family:"Inter";font-style:normal;font-weight:400 700;font-display:swap;src:url("../fonts/inter-latin.v1.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+
+/* ---- 1. Tokens ---------------------------------------------------------- */
+:root{color-scheme:dark}
+html:has(body.waiz-admin){background:#0C1014}
+body.waiz-admin,body.waiz-admin[data-dashboard-group]{
+  --gm-page:#0C1014;--gm-side:#0A0D12;--gm-surface:#141B21;--gm-raised:#182229;--gm-hover:#1D2B32;
+  --gm-border:#2B3741;--gm-border-ctl:#3A4955;--gm-text:#EFF4F8;--gm-text-2:#A4B2BE;--gm-muted:#8E9DAA;
+  --gm-accent:#89D7C1;--gm-accent-strong:#A3E3D1;--gm-on-accent:#0B2019;--gm-selected:#19352F;
+  --gm-learnify:#7EB6FF;--gm-pald:#9B8CF4;--gm-hearnify:#D7A6ED;--gm-ok:#7FD6A8;--gm-warn:#E8BD72;--gm-danger:#F28D9B;
+  --gm-r-card:14px;--gm-r-ctl:10px;--gm-r-seg:9px;--gm-r-dialog:18px;
+  --gm-ease:cubic-bezier(.2,.8,.2,1);
+  --gm-edge:inset 0 1px 0 rgba(255,255,255,.035);
+  --gm-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 10px 28px rgba(0,0,0,.26);
+  --gm-lift:inset 0 1px 0 rgba(255,255,255,.045),0 28px 70px rgba(0,0,0,.55);
+  --gm-ring:0 0 0 2px #0C1014,0 0 0 4px rgba(137,215,193,.85);
+  --gm-side-w:204px;--gm-head-h:56px;--gm-pad:20px;--gm-gap:16px;
+  --gm-font:"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  /* The variables every existing page already reads. */
+  --bg:#0C1014;--sidebar:#0A0D12;--surface:#141B21;--surface-2:#182229;--line:#2B3741;--line-soft:rgba(164,178,190,.13);
+  --text:#EFF4F8;--muted:#A4B2BE;--accent:#89D7C1;--accent-2:#89D7C1;--green:#7FD6A8;--gold:#E8BD72;--red:#F28D9B;
+  --radius:14px;--shadow:0 24px 64px rgba(0,0,0,.45);--group-color:#89D7C1;
+  --ux-ok:#7FD6A8;--ux-ok-soft:rgba(127,214,168,.13);--ux-bad:#F28D9B;--ux-bad-soft:rgba(242,141,155,.13);
+  --ux-warn:#E8BD72;--ux-warn-soft:rgba(232,189,114,.13);--ux-info:#7EB6FF;--ux-info-soft:rgba(126,182,255,.13);
+  --ux-glass:#182229;--ux-ring:rgba(164,178,190,.18);--ux-lift:inset 0 1px 0 rgba(255,255,255,.045),0 28px 70px rgba(0,0,0,.55)}
+
+/* ---- 2. Base ------------------------------------------------------------ */
+body.waiz-admin{margin:0;background:var(--gm-page);color:var(--gm-text);font:14px/1.5 var(--gm-font);font-variant-numeric:normal;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+.waiz-admin button,.waiz-admin input,.waiz-admin select,.waiz-admin textarea{font-family:inherit}
+.waiz-admin ::selection{background:rgba(137,215,193,.28);color:#fff}
+.waiz-admin :focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+.waiz-admin a:focus-visible,.waiz-admin button:focus-visible,.waiz-admin summary:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px;border-radius:var(--gm-r-ctl)}
+.waiz-admin{scrollbar-color:#33424D transparent}
+.waiz-admin ::-webkit-scrollbar{width:10px;height:10px}
+.waiz-admin ::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:10px;background:#33424D padding-box}
+.waiz-admin ::-webkit-scrollbar-thumb:hover{background:#43535F padding-box}
+.waiz-admin ::-webkit-scrollbar-track{background:transparent}
+.waiz-admin table,.waiz-admin .metric strong,.waiz-admin .nav-count,.waiz-admin .gm-num{font-variant-numeric:tabular-nums}
+.waiz-admin .sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.waiz-admin .gm-ic{width:20px;height:20px;flex:none}
+
+/* ---- 3. Shell: sidebar --------------------------------------------------- */
+.waiz-admin .dash-shell{display:grid;grid-template-columns:var(--gm-side-w) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.waiz-admin #dashboardNav{position:sticky;top:0;z-index:40;left:auto;width:auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:14px 12px 12px;border-right:1px solid var(--gm-border);background:var(--gm-side);box-shadow:none;overflow:visible}
+.waiz-admin #dashboardNav .gm-brand{display:flex;align-items:center;gap:10px;height:40px;margin:0 0 14px;padding:0 8px;border-radius:var(--gm-r-ctl);color:var(--gm-text);text-decoration:none}
+.waiz-admin #dashboardNav .gm-brand img{display:block;width:28px;height:28px;border-radius:8px;object-fit:contain}
+.waiz-admin #dashboardNav .gm-brand b{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1}
+.waiz-admin #dashboardNav .gm-primary{display:grid;gap:2px;min-height:0;overflow:visible;padding:0}
+.waiz-admin #dashboardNav .gm-primary a{position:relative;display:flex;align-items:center;gap:11px;min-height:40px;margin:0;padding:6px 10px;border-radius:var(--gm-r-ctl);background:transparent;box-shadow:none;color:var(--gm-text-2);font-size:14px;font-weight:550;line-height:1.2;text-decoration:none;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin #dashboardNav .gm-primary a img{width:24px;height:24px;flex:none;border-radius:7px;object-fit:contain}
+.waiz-admin #dashboardNav .gm-primary a>.gm-ic{width:20px;height:20px;margin:0 2px;color:var(--gm-text-2)}
+.waiz-admin #dashboardNav .gm-primary a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waiz-admin #dashboardNav .gm-primary a:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin[data-dashboard-group="company"] #dashboardNav .gm-primary a[data-group="company"],
+.waiz-admin[data-dashboard-group="waizearn"] #dashboardNav .gm-primary a[data-group="waizearn"],
+.waiz-admin[data-dashboard-group="paldearn"] #dashboardNav .gm-primary a[data-group="paldearn"],
+.waiz-admin[data-dashboard-group="hearnify"] #dashboardNav .gm-primary a[data-group="hearnify"],
+.waiz-admin[data-dashboard-group="promoters"] #dashboardNav .gm-primary a[data-group="promoters"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.16)}
+.waiz-admin[data-dashboard-group="company"] #dashboardNav .gm-primary a[data-group="company"]>.gm-ic{color:var(--gm-accent)}
+/* A dot on an app means one of its sections has something waiting; the launcher shows the number. */
+.waiz-admin #dashboardNav .gm-dot{display:none;width:7px;height:7px;flex:none;margin-left:auto;border-radius:50%;background:var(--gm-warn);box-shadow:0 0 0 3px rgba(232,189,114,.14)}
+.waiz-admin #dashboardNav .gm-primary .nav-count{display:none}
+#dashboardNav:has([data-launcher-group="company"] .nav-count) .gm-primary a[data-group="company"] .gm-dot,
+#dashboardNav:has([data-launcher-group="waizearn"] .nav-count) .gm-primary a[data-group="waizearn"] .gm-dot,
+#dashboardNav:has([data-launcher-group="paldearn"] .nav-count) .gm-primary a[data-group="paldearn"] .gm-dot,
+#dashboardNav:has([data-launcher-group="hearnify"] .nav-count) .gm-primary a[data-group="hearnify"] .gm-dot,
+#dashboardNav:has([data-launcher-group="promoters"] .nav-count) .gm-primary a[data-group="promoters"] .gm-dot,
+#dashboardNav:has([data-launcher-group="tracearn"] .nav-count) .gm-all .gm-dot{display:block}
+.waiz-admin .gm-side-foot{position:relative;display:grid;gap:4px;margin-top:auto;padding-top:10px;border-top:1px solid var(--gm-border)}
+.waiz-admin .gm-all,.waiz-admin .gm-account>summary{display:flex;align-items:center;gap:11px;width:100%;min-height:40px;padding:6px 10px;border:0;border-radius:var(--gm-r-ctl);background:transparent;color:var(--gm-text-2);font:550 14px/1.2 var(--gm-font);text-align:left;cursor:pointer;list-style:none;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin .gm-all>.gm-ic{margin:0 2px}
+.waiz-admin .gm-account>summary::-webkit-details-marker{display:none}
+.waiz-admin .gm-all:hover,.waiz-admin .gm-account>summary:hover,.waiz-admin .gm-account[open]>summary{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin[data-dashboard-group="tracearn"] .gm-all{background:var(--gm-selected);color:var(--gm-text)}
+.waiz-admin .gm-account>summary>.gm-ic:last-child{width:16px;height:16px;margin-left:auto;color:var(--gm-muted);transition:transform .16s var(--gm-ease)}
+.waiz-admin .gm-account[open]>summary>.gm-ic:last-child{transform:rotate(180deg)}
+.waiz-admin .gm-avatar{display:grid;place-items:center;width:28px;height:28px;flex:none;border:1px solid var(--gm-border-ctl);border-radius:50%;background:var(--gm-raised);color:var(--gm-accent)}
+.waiz-admin .gm-avatar .gm-ic{width:16px;height:16px}
+.waiz-admin .gm-account,.waiz-admin .gm-acct{position:relative}
+.waiz-admin .gm-menu{position:absolute;z-index:60;display:grid;gap:2px;min-width:220px;padding:6px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-raised);box-shadow:var(--gm-lift);animation:gm-pop .16s var(--gm-ease)}
+.waiz-admin .gm-account .gm-menu{left:0;right:0;bottom:calc(100% + 6px);min-width:0}
+.waiz-admin .gm-acct .gm-menu{top:calc(100% + 8px);right:0}
+.waiz-admin .gm-menu p{margin:0;padding:8px 10px 6px;color:var(--gm-muted);font-size:12.5px}
+.waiz-admin .gm-menu form{margin:0}
+.waiz-admin .gm-menu a,.waiz-admin .gm-menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--gm-text);font:500 14px/1.2 var(--gm-font);text-align:left;text-decoration:none;cursor:pointer}
+.waiz-admin .gm-menu a:hover,.waiz-admin .gm-menu button:hover{background:var(--gm-hover)}
+.waiz-admin .gm-menu .gm-ic{width:18px;height:18px;color:var(--gm-text-2)}
+
+/* ---- 4. Shell: header ---------------------------------------------------- */
+.waiz-admin main{min-width:0;min-height:0;padding:0 var(--gm-pad) 28px}
+.waiz-admin .dash-top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;height:var(--gm-head-h);margin:0 calc(var(--gm-pad) * -1);padding:0 var(--gm-pad);border-bottom:1px solid var(--gm-border);background:var(--gm-page);backdrop-filter:none;-webkit-backdrop-filter:none}
+.waiz-admin .dash-top span{color:inherit;font-size:inherit}
+.waiz-admin .dash-top>*{flex:none}
+.waiz-admin .gm-crumbs{order:1;display:flex;align-items:center;gap:8px;flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.waiz-admin .gm-crumbs a{min-height:0;padding:4px 6px;margin:0 -6px 0 -6px;border-radius:8px;background:none;box-shadow:none;color:var(--gm-text-2);font-size:14px;font-weight:500;text-decoration:none}
+.waiz-admin .gm-crumbs a:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .gm-crumbs>span{color:#55646F;font-size:14px}
+.waiz-admin .gm-crumbs h1{margin:0;overflow:hidden;color:var(--gm-text);font-size:14px;font-weight:600;line-height:1.2;text-overflow:ellipsis;letter-spacing:0}
+.waiz-admin .gm-tools{order:2;margin-left:4px}
+.waiz-admin .gm-find{order:3;margin-left:auto}
+.waiz-admin .dash-top .notify-bell{order:4}
+.waiz-admin .gm-acct{order:5}
+.waiz-admin .gm-menu-btn{order:0}
+.waiz-admin .gm-tools,.waiz-admin .gm-find,.waiz-admin .gm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 12px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text);font:550 13.5px/1 var(--gm-font);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .14s var(--gm-ease),border-color .14s var(--gm-ease),color .14s var(--gm-ease),transform .1s var(--gm-ease)}
+.waiz-admin .gm-tools .gm-ic,.waiz-admin .gm-find .gm-ic,.waiz-admin .gm-btn .gm-ic{width:18px;height:18px;color:var(--gm-text-2)}
+.waiz-admin .gm-tools:hover,.waiz-admin .gm-find:hover,.waiz-admin .gm-btn:hover{border-color:#4A5A66;background:var(--gm-hover)}
+.waiz-admin .gm-tools:active,.waiz-admin .gm-find:active,.waiz-admin .gm-btn:active{transform:scale(.985)}
+.waiz-admin .gm-find{min-width:230px;justify-content:flex-start;padding:0 8px 0 12px;color:var(--gm-text-2);font-weight:500}
+.waiz-admin .gm-find kbd{margin-left:auto;padding:3px 6px;border:1px solid var(--gm-border-ctl);border-radius:6px;background:var(--gm-raised);color:var(--gm-muted);font:600 11.5px/1 var(--gm-font)}
+.waiz-admin .gm-icon,.waiz-admin .dash-top .notify-bell,.waiz-admin .gm-acct>summary{display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text-2);cursor:pointer;list-style:none;transition:background-color .14s var(--gm-ease),border-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin .gm-icon:hover,.waiz-admin .dash-top .notify-bell:hover,.waiz-admin .gm-acct>summary:hover,.waiz-admin .gm-acct[open]>summary{border-color:#4A5A66;background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .gm-icon .gm-ic,.waiz-admin .dash-top .notify-bell svg{width:18px;height:18px}
+.waiz-admin .dash-top .notify-bell.armed{border-color:rgba(137,215,193,.4);color:var(--gm-accent)}
+.waiz-admin .dash-top .notify-bell em{top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--gm-danger);color:#2B0A10;font:700 11px/18px var(--gm-font);box-shadow:0 0 0 2px var(--gm-page)}
+.waiz-admin .gm-acct>summary{border-radius:50%;color:var(--gm-accent)}
+.waiz-admin .gm-acct>summary::-webkit-details-marker{display:none}
+.waiz-admin .gm-acct>summary .gm-avatar{width:100%;height:100%;border:0;background:none}
+.waiz-admin #menuButton{display:none}
+
+/* ---- 5. Section launcher (one implementation, several entry points) ------ */
+.waiz-admin .gm-launcher{width:min(760px,calc(100vw - 32px));max-width:none;max-height:min(84dvh,calc(100dvh - 32px));margin:max(5vh,16px) auto auto;padding:0;border:1px solid var(--gm-border);border-radius:var(--gm-r-dialog);background:var(--gm-raised);box-shadow:var(--gm-lift);color:var(--gm-text);overflow:hidden}
+.waiz-admin .gm-launcher[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);animation:gm-dialog-in .2s var(--gm-ease)}
+.waiz-admin .gm-launcher::backdrop{background:rgba(4,7,9,.68)}
+.waiz-admin .gm-l-head{display:flex;align-items:center;gap:12px;padding:16px 16px 12px 20px}
+.waiz-admin .gm-l-head h2{margin:0;flex:none;font-size:17px;font-weight:650;letter-spacing:-.005em}
+.waiz-admin .gm-l-search{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;height:40px;margin:0;padding:0 12px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-muted);cursor:text}
+.waiz-admin .gm-l-search:focus-within{border-color:var(--gm-accent);box-shadow:0 0 0 3px rgba(137,215,193,.16)}
+.waiz-admin .gm-l-search .gm-ic{width:18px;height:18px}
+.waiz-admin .gm-l-search input{flex:1 1 auto;min-width:0;height:100%;padding:0;border:0;outline:0;background:transparent;color:var(--gm-text);font:14px var(--gm-font)}
+.waiz-admin .gm-l-search input::placeholder{color:var(--gm-muted)}
+.waiz-admin .gm-l-search input::-webkit-search-cancel-button{filter:invert(.7)}
+.waiz-admin .gm-l-tabs{display:flex;gap:4px;padding:0 16px 12px 16px;overflow-x:auto;border-bottom:1px solid var(--gm-border);scrollbar-width:none}
+.waiz-admin .gm-l-tabs::-webkit-scrollbar{display:none}
+.waiz-admin .gm-l-tabs button{flex:none;height:32px;padding:0 12px;border:1px solid transparent;border-radius:var(--gm-r-seg);background:transparent;color:var(--gm-text-2);font:550 13px/1 var(--gm-font);cursor:pointer;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin .gm-l-tabs button:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .gm-l-tabs button[aria-selected="true"]{border-color:rgba(137,215,193,.24);background:var(--gm-selected);color:var(--gm-text)}
+.waiz-admin .gm-l-body{display:grid;align-content:start;gap:14px;min-height:0;padding:14px 16px 18px;overflow:auto;overscroll-behavior:contain}
+.waiz-admin .gm-l-group{animation:gm-fade .14s var(--gm-ease)}
+.waiz-admin .gm-l-group h3{margin:0 6px 6px;color:var(--gm-muted);font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.waiz-admin .gm-l-group h3 small{color:#6F7E8A;font-size:12px;font-weight:500}
+.waiz-admin .gm-l-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px}
+.waiz-admin .gm-l-list a{display:flex;align-items:center;gap:10px;min-width:0;min-height:38px;padding:6px 10px;border-radius:var(--gm-r-ctl);color:var(--gm-text-2);font-size:13.5px;font-weight:500;text-decoration:none;transition:background-color .12s var(--gm-ease),color .12s var(--gm-ease)}
+.waiz-admin .gm-l-list a span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waiz-admin .gm-l-list a .nav-icon{width:18px;height:18px;flex:0 0 18px;color:var(--gm-muted);opacity:1;transform:none}
+.waiz-admin .gm-l-list a:hover,.waiz-admin .gm-l-list a:focus-visible{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .gm-l-list a:hover .nav-icon{color:var(--gm-text-2)}
+.waiz-admin .gm-l-list a.active{background:var(--gm-selected);color:var(--gm-text)}
+.waiz-admin .gm-l-list a.active .nav-icon{color:var(--gm-accent)}
+.waiz-admin .gm-l-list a[hidden],.waiz-admin .gm-l-group[hidden]{display:none!important}
+.waiz-admin .gm-l-empty{margin:18px 6px;color:var(--gm-muted);font-size:13.5px}
+.waiz-admin .gm-l-empty[hidden]{display:none}
+.waiz-admin .nav-count{flex:none;margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(232,189,114,.15);color:var(--gm-warn);font:650 11.5px/20px var(--gm-font);font-style:normal;text-align:center}
+
+/* ---- 6. Buttons and form controls (existing classes) -------------------- */
+.waiz-admin .button,.waiz-admin .action{gap:7px;min-height:36px;padding:0 14px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text);font:600 13.5px/1 var(--gm-font);letter-spacing:0;text-decoration:none;transition:background-color .14s var(--gm-ease),border-color .14s var(--gm-ease),color .14s var(--gm-ease),transform .1s var(--gm-ease),filter .14s var(--gm-ease)}
+.waiz-admin .button:hover,.waiz-admin .action:hover{border-color:#4A5A66;background:var(--gm-hover)}
+.waiz-admin .button:active,.waiz-admin .action:active,.waiz-admin .cm-btn:active{transform:scale(.985)}
+.waiz-admin .button.primary,.waiz-admin .action,.waiz-admin .cm-btn.primary,.waiz-admin .ux-btn.go{border-color:transparent;background:var(--gm-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);color:var(--gm-on-accent)}
+.waiz-admin .button.primary:hover,.waiz-admin .action:hover,.waiz-admin .cm-btn.primary:hover,.waiz-admin .ux-btn.go:hover{background:var(--gm-accent-strong);filter:none;color:var(--gm-on-accent)}
+.waiz-admin .button.secondary{border-color:var(--gm-border-ctl);background:var(--gm-raised);color:var(--gm-text)}
+.waiz-admin .button.ghost{border-color:var(--gm-border-ctl);background:transparent;color:var(--gm-text-2)}
+.waiz-admin .button.ghost:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .button.danger,.waiz-admin .button.danger-text,.waiz-admin .danger-text{border-color:rgba(242,141,155,.38)!important;color:var(--gm-danger)!important}
+.waiz-admin .button.danger{background:rgba(242,141,155,.1)}
+.waiz-admin .button:disabled,.waiz-admin .cm-btn:disabled{opacity:.55;transform:none}
+.waiz-admin .icon-button{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:transparent;color:var(--gm-text-2);font-size:20px;line-height:1;cursor:pointer;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin .icon-button:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .module input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,
+.waiz-admin .module select:focus,.waiz-admin .module textarea:focus,
+.waiz-admin .dash-modal input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):focus,
+.waiz-admin .dash-modal select:focus,.waiz-admin .dash-modal textarea:focus{border-color:var(--gm-accent);outline:0;box-shadow:0 0 0 3px rgba(137,215,193,.16)}
+.waiz-admin input[type=checkbox],.waiz-admin input[type=radio],.waiz-admin input[type=range]{accent-color:var(--gm-accent)}
+.waiz-admin .modal-dialog label{color:var(--gm-text-2);font-size:13px;font-weight:600}
+.waiz-admin .modal-dialog label span{color:var(--gm-muted);font-weight:400}
+.waiz-admin .modal-dialog input,.waiz-admin .modal-dialog textarea,.waiz-admin .modal-dialog select,.waiz-admin .inline-form select{min-height:38px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-text);font-size:14px}
+.waiz-admin .modal-dialog input[type=checkbox],.waiz-admin .modal-dialog input[type=radio]{min-height:0}
+.waiz-admin .form-message{font-size:13px}
+.waiz-admin .form-message.error{color:var(--gm-danger)}
+.waiz-admin .form-message.success{color:var(--gm-ok)}
+
+/* ---- 7. Pages: shared components ---------------------------------------- */
+.waiz-admin .module{width:100%;max-width:none;padding-top:20px}
+.waiz-admin .module-head{margin-bottom:16px}
+.waiz-admin .module-head h2{font-size:22px;font-weight:650;letter-spacing:-.01em}
+.waiz-admin .module-head p{margin-top:4px;color:var(--gm-text-2);font-size:13.5px}
+.waiz-admin .panel{border-color:var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.waiz-admin .panel h3,.waiz-admin .section-title h3{font-size:16px;font-weight:650}
+.waiz-admin .panel>p,.waiz-admin .section-title p{color:var(--gm-text-2);font-size:13px}
+.waiz-admin .panel.compact .section-title{border-bottom-color:var(--gm-border)}
+.waiz-admin th,.waiz-admin td{border-bottom-color:rgba(164,178,190,.11)}
+.waiz-admin th{color:var(--gm-muted);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:none}
+.waiz-admin td{font-size:13.5px}
+.waiz-admin td small{color:var(--gm-muted);font-size:12px}
+.waiz-admin tbody tr:hover{background:rgba(164,178,190,.035)}
+.waiz-admin .table-wrap{scrollbar-gutter:auto}
+.waiz-admin .badge,.waiz-admin .status{padding:3px 8px;border-color:var(--gm-border-ctl);color:var(--gm-text-2);font-size:11.5px;font-weight:600;letter-spacing:.02em;text-transform:none}
+.waiz-admin .notice{border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-surface);color:var(--gm-text-2);font-size:13.5px}
+.waiz-admin .notice.danger{border-color:rgba(242,141,155,.36);background:rgba(242,141,155,.07);color:#F6B3BD}
+.waiz-admin .metric,.waiz-admin .setting{border-color:var(--gm-border);border-radius:12px;background:var(--gm-surface)}
+.waiz-admin .metric span,.waiz-admin .setting small{color:var(--gm-text-2);font-size:12.5px}
+.waiz-admin .metric strong{font-size:20px;font-weight:650}
+.waiz-admin .metric small{color:var(--gm-muted);font-size:12px}
+.waiz-admin .empty,.waiz-admin .empty-cell{color:var(--gm-text-2)}
+.waiz-admin .app-overview{border-color:var(--gm-border);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.waiz-admin .overview-card,.waiz-admin .economy-card{border-color:var(--gm-border);background:var(--gm-raised)}
+.waiz-admin .waiz-theme{--theme:#7EB6FF;--theme-glow:#7EB6FF}
+.waiz-admin .pald-theme{--theme:#9B8CF4;--theme-glow:#9B8CF4}
+.waiz-admin .hearnify-theme{--theme:#D7A6ED;--theme-glow:#D7A6ED}
+.waiz-admin .hero-kicker,.waiz-admin .chart-kicker,.waiz-admin .modal-dialog>header>div>span{color:var(--gm-muted);letter-spacing:.06em}
+
+/* Charts (existing canvas renderer; colours follow the app series below) */
+.waiz-admin .chart-panel{border-color:var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.waiz-admin .chart-legend span{color:var(--gm-text-2);font-size:12.5px}
+.waiz-admin .chart-legend i{width:10px;height:10px;border-radius:3px}
+.waiz-admin .chart-legend i.waiz,.waiz-admin .chart-legend i.ads-waiz{height:10px;background:var(--gm-learnify)}
+.waiz-admin .chart-legend i.pald,.waiz-admin .chart-legend i.ads-pald{height:10px;background:var(--gm-pald)}
+.waiz-admin .chart-legend i.hearnify,.waiz-admin .chart-legend i.ads-hearnify{height:10px;background:var(--gm-hearnify)}
+.waiz-admin .chart-legend b.legend-total{color:var(--gm-text);font-weight:650;font-variant-numeric:tabular-nums}
+.waiz-admin .chart-legend span.is-flat{opacity:1;color:var(--gm-muted)}
+.waiz-admin .chart-legend span.is-flat b.legend-total{color:var(--gm-muted)}
+.waiz-admin .chart-legend span.is-flat i{background:#4A5863!important}
+.waiz-admin .chart-stage canvas:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px;border-radius:8px}
+.waiz-admin .chart-tooltip{border-color:var(--gm-border-ctl);border-radius:12px;background:rgba(24,34,41,.98);box-shadow:var(--gm-lift)}
+.waiz-admin .chart-tooltip b{color:var(--gm-text);font-size:13px}
+.waiz-admin .chart-tooltip i{color:var(--gm-muted);font-size:12px}
+.waiz-admin .chart-tooltip span{color:var(--gm-text-2);font-size:12.5px}
+.waiz-admin .chart-tooltip strong{color:var(--gm-text)}
+
+/* ---- 8. Dialogs (existing .dash-modal system, untouched behaviour) ------- */
+.waiz-admin .modal-backdrop{background:rgba(4,7,9,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.waiz-admin .modal-dialog{max-height:min(88dvh,calc(100dvh - 32px));border:1px solid var(--gm-border);border-radius:var(--gm-r-dialog);background:var(--gm-raised);box-shadow:var(--gm-lift);overscroll-behavior:contain}
+.waiz-admin .modal-dialog>header{align-items:center;gap:12px;padding:16px 18px 14px 20px;border-bottom:1px solid var(--gm-border);background:var(--gm-raised)}
+.waiz-admin .modal-dialog h3{font-size:17px;font-weight:650;letter-spacing:-.005em}
+.waiz-admin .modal-dialog>header>div>span{font-size:11.5px;font-weight:600}
+.waiz-admin .modal-dialog>form{padding:18px 20px}
+.waiz-admin .modal-dialog>form>footer:last-child{position:sticky;bottom:-18px;z-index:1;margin:4px -20px -18px;padding:12px 20px 16px;border-top:1px solid var(--gm-border);background:var(--gm-raised)}
+.waiz-admin .dash-modal.open .modal-dialog{animation:gm-dialog-in .2s var(--gm-ease) both}
+.waiz-admin .dash-modal.open .modal-backdrop{animation:gm-fade .18s ease both}
+.waiz-admin .ux-dialog{border-color:var(--gm-border);border-radius:var(--gm-r-dialog);background:var(--gm-raised)}
+.waiz-admin .ux-dialog b,.waiz-admin .ux-dialog h3{font-size:16px}
+.waiz-admin .ux-dialog p,.waiz-admin .ux-dialog .ux-note{font-size:13.5px}
+.waiz-admin .ux-dialog .ux-kicker{font-size:11.5px;letter-spacing:.06em}
+.waiz-admin .ux-btn{min-height:36px;border-radius:var(--gm-r-ctl);font-size:13.5px;letter-spacing:0}
+.waiz-admin .ux-toast{border-color:var(--gm-border-ctl);border-radius:12px;background:var(--gm-raised);box-shadow:var(--gm-lift)}
+.waiz-admin .ux-toast b{color:var(--gm-text);font-size:13.5px}
+.waiz-admin .ux-toast small{color:var(--gm-text-2);font-size:12.5px}
+.waiz-admin .ux-progress i{background:var(--gm-accent);box-shadow:none}
+
+/* ---- 9. Company overview (fits one viewport on desktop) ----------------- */
+.waiz-admin main:has(>.module>.gm-ov){height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:0}
+.waiz-admin main:has(>.module>.gm-ov)>.module{flex:1 1 auto;min-height:0;padding:var(--gm-pad) 0 14px}
+.gm-ov{height:100%;min-height:0;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);grid-template-rows:44px 96px minmax(280px,1fr) 88px 16px;grid-template-areas:"title title" "kpis kpis" "act apps" "quick quick" "status status";gap:var(--gm-gap)}
+.gm-ov>*{min-width:0;min-height:0}
+.gm-ov-title{grid-area:title;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gm-ov-title h2{margin:0;font-size:27px;font-weight:680;line-height:1.1;letter-spacing:-.02em}
+.gm-ov-title p{margin:3px 0 0;color:var(--gm-text-2);font-size:13.5px;line-height:1.3}
+.gm-ov-views{display:none}
+.gm-kpis{grid-area:kpis;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gm-gap)}
+.gm-kpi{position:relative;display:grid;grid-template-rows:auto 1fr auto;align-content:space-between;min-width:0;height:100%;margin:0;padding:14px 18px;border:1px solid var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:border-color .15s var(--gm-ease),background-color .15s var(--gm-ease)}
+.gm-kpi:hover{border-color:#41515C;background:#172027}
+.gm-kpi.is-accent{border-color:rgba(137,215,193,.26);background:linear-gradient(180deg,rgba(137,215,193,.075),rgba(137,215,193,.02)) ,var(--gm-surface)}
+.gm-kpi.is-accent:hover{border-color:rgba(137,215,193,.42)}
+.gm-kpi-label{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--gm-text-2);font-size:13px;font-weight:550;line-height:18px}
+.gm-kpi-label .gm-ic{width:18px;height:18px;color:var(--gm-muted);transition:color .15s var(--gm-ease),transform .15s var(--gm-ease)}
+.gm-kpi.is-accent .gm-kpi-label .gm-ic{color:var(--gm-accent)}
+.gm-kpi:hover .gm-kpi-label .gm-ic{color:var(--gm-text)}
+.gm-kpi strong{display:block;align-self:end;overflow:hidden;font-size:30px;font-weight:660;line-height:1.05;letter-spacing:-.02em;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gm-kpi strong.is-na{color:var(--gm-muted);font-weight:500}
+.gm-kpi small{display:block;overflow:hidden;color:var(--gm-muted);font-size:12.5px;line-height:17px;text-overflow:ellipsis;white-space:nowrap}
+.gm-panel{position:relative;display:flex;flex-direction:column;min-height:0;padding:14px 16px 16px;border:1px solid var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.gm-panel-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-height:36px;margin-bottom:10px}
+.gm-panel-head h3{margin:0 auto 0 0;font-size:17px;font-weight:650;letter-spacing:-.005em}
+.gm-activity{grid-area:act}
+.gm-apps{grid-area:apps}
+.gm-seg{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--gm-border);border-radius:11px;background:var(--gm-page)}
+.gm-seg button{height:28px;padding:0 11px;border:0;border-radius:var(--gm-r-seg);background:transparent;color:var(--gm-text-2);font:550 13px/1 var(--gm-font);white-space:nowrap;cursor:pointer;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.gm-seg button:hover{color:var(--gm-text)}
+.gm-seg button[aria-selected="true"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+.gm-select{position:relative;display:inline-flex;align-items:center}
+.gm-select select{height:34px;padding:0 30px 0 11px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-text);font:550 13px/1 var(--gm-font);cursor:pointer;appearance:none;-webkit-appearance:none}
+.gm-select select:hover{border-color:#4A5A66;background:var(--gm-hover)}
+.gm-select .gm-ic{position:absolute;right:9px;width:15px;height:15px;color:var(--gm-muted);pointer-events:none}
+.gm-icon-btn{display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-text-2);cursor:pointer;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease),border-color .14s var(--gm-ease)}
+.gm-icon-btn:hover{border-color:#4A5A66;background:var(--gm-hover);color:var(--gm-text)}
+.gm-icon-btn .gm-ic{width:17px;height:17px}
+.gm-activity .chart-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;animation:gm-fade .14s var(--gm-ease)}
+.gm-activity .chart-panel[hidden]{display:none!important}
+.gm-activity .chart-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;padding:0}
+.gm-activity .chart-legend span{gap:7px}
+.gm-activity .chart-stage{position:relative;flex:1 1 auto;min-height:0;height:auto;margin:0;overflow:hidden}
+.gm-activity .chart-stage canvas{display:block}
+.gm-link{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--gm-accent);font:600 13.5px/1 var(--gm-font);text-decoration:none;cursor:pointer}
+.gm-link:hover{background:rgba(137,215,193,.08);color:var(--gm-accent-strong)}
+.gm-link .gm-ic{width:15px;height:15px}
+.gm-apps-table{width:100%;border-collapse:collapse;table-layout:fixed;white-space:nowrap}
+.gm-apps-table th,.gm-apps-table td{height:44px;padding:0 10px;border-bottom:1px solid rgba(164,178,190,.1);font-size:13.5px;text-align:left;vertical-align:middle}
+.gm-apps-table thead th{height:34px;color:var(--gm-muted);font-size:12.5px;font-weight:550;letter-spacing:0;text-transform:none}
+.gm-apps-table tbody tr:last-child>*{border-bottom:0}
+.gm-apps-table tbody tr{transition:background-color .14s var(--gm-ease)}
+.gm-apps-table tbody tr:hover{background:var(--gm-hover)}
+.gm-apps-table tbody th{font-weight:600;color:var(--gm-text)}
+.gm-apps-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.gm-apps-table .act{width:64px;text-align:right}
+.gm-apps-table col.c-app{width:auto}.gm-apps-table col.c-num{width:24%}.gm-apps-table col.c-on{width:18%}.gm-apps-table col.c-act{width:76px}
+.gm-app-name{display:flex;align-items:center;gap:10px;min-width:0}
+.gm-app-name img{width:28px;height:28px;flex:none;border-radius:8px;object-fit:contain}
+.gm-app-name span{overflow:hidden;text-overflow:ellipsis}
+.gm-online{display:inline-flex;align-items:center;justify-content:flex-end;gap:7px}
+.gm-online i{width:7px;height:7px;flex:none;border-radius:50%;background:#55646F}
+.gm-online.on i{background:var(--gm-ok);box-shadow:0 0 0 3px rgba(127,214,168,.14)}
+.gm-na{color:var(--gm-muted)}
+.gm-row-link{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:8px;color:var(--gm-text-2);font-size:13px;font-weight:600;text-decoration:none;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease),border-color .14s var(--gm-ease)}
+.gm-row-link .gm-ic{width:15px;height:15px}
+.gm-row-link:hover,.gm-apps-table tr:hover .gm-row-link{border-color:var(--gm-border-ctl);color:var(--gm-text)}
+.gm-apps-foot{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;color:var(--gm-muted);font-size:12.5px}
+.gm-apps-foot button{padding:0;border:0;background:none;color:var(--gm-text-2);font:600 12.5px var(--gm-font);text-decoration:underline;text-decoration-color:rgba(164,178,190,.4);text-underline-offset:3px;cursor:pointer}
+.gm-apps-foot button:hover{color:var(--gm-text)}
+.gm-quick{grid-area:quick;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gm-gap)}
+.gm-quick a,.gm-quick button{display:flex;align-items:center;gap:12px;min-width:0;height:100%;margin:0;padding:0 16px;border:1px solid var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:border-color .15s var(--gm-ease),background-color .15s var(--gm-ease)}
+.gm-quick a:hover,.gm-quick button:hover{border-color:#41515C;background:#172027}
+.gm-quick .gm-q-ic{display:grid;place-items:center;width:38px;height:38px;flex:none;border:1px solid var(--gm-border);border-radius:11px;background:var(--gm-raised);color:var(--gm-accent)}
+.gm-quick .gm-q-ic .gm-ic{width:19px;height:19px}
+.gm-quick span:not(.gm-q-ic){display:grid;gap:2px;min-width:0}
+.gm-quick b{overflow:hidden;font-size:14px;font-weight:600;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.gm-quick small{overflow:hidden;color:var(--gm-muted);font-size:12.5px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.gm-quick .gm-chev{width:16px;height:16px;margin-left:auto;color:var(--gm-muted);transition:transform .15s var(--gm-ease),color .15s var(--gm-ease)}
+.gm-quick a:hover .gm-chev,.gm-quick button:hover .gm-chev{color:var(--gm-text);transform:translateX(2px)}
+.gm-status{grid-area:status;display:flex;align-items:center;gap:8px;margin:0;overflow:hidden;color:var(--gm-muted);font-size:12.5px;line-height:16px;white-space:nowrap}
+.gm-status>*{flex:none}
+.gm-status .sep{color:#4A5863}
+.gm-status .bad{color:var(--gm-danger)}
+.gm-status .warn{color:var(--gm-warn)}
+.gm-status button{padding:0;border:0;background:none;color:var(--gm-text-2);font:600 12.5px var(--gm-font);text-decoration:underline;text-decoration-color:rgba(164,178,190,.4);text-underline-offset:3px;cursor:pointer}
+
+/* Overview dialogs */
+.gm-dlg .modal-dialog{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(1080px,calc(100vw - 32px));overflow:hidden}
+.gm-dlg.gm-dlg-sm .modal-dialog{width:min(520px,calc(100vw - 32px))}
+.gm-dlg .modal-dialog>header{position:static}
+.gm-dlg .modal-dialog>header p{margin:3px 0 0;color:var(--gm-text-2);font-size:13px}
+.gm-dlg-body{display:grid;align-content:start;gap:18px;min-height:0;padding:18px 20px 20px;overflow:auto;overscroll-behavior:contain}
+.gm-dlg-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px;border-top:1px solid var(--gm-border)}
+.gm-dlg-foot .gm-dlg-note{margin-right:auto;color:var(--gm-muted);font-size:12.5px}
+.gm-dlg-chart{display:flex;flex-direction:column;height:min(380px,46dvh);min-height:240px}
+.gm-dlg-chart>.gm-activity{flex:1 1 auto;padding:0;border:0;background:none;box-shadow:none}
+.gm-dlg-chart .gm-act-expand{display:none}
+.gm-dlg-section h4{margin:0 0 10px;font-size:14px;font-weight:650}
+/* Analytics: the chart keeps its size and the daily table is the one scrolling region. */
+.gm-dlg-split .gm-dlg-body{display:flex;flex-direction:column;overflow:hidden}
+.gm-dlg-split .gm-dlg-chart{flex:none;height:clamp(240px,40dvh,380px)}
+.gm-dlg-split .gm-dlg-section{display:flex;flex:1 1 auto;flex-direction:column;min-height:150px}
+.gm-dlg-split .gm-bounded{flex:1 1 auto;min-height:0;max-height:none}
+@media (max-height:640px),(max-width:640px){
+  .gm-dlg-split .gm-dlg-body{display:grid;overflow:auto}
+  .gm-dlg-split .gm-dlg-section{display:block;min-height:0}
+  .gm-dlg-split .gm-bounded{max-height:none}
+}
+.gm-bounded{max-height:300px;overflow:auto;border:1px solid var(--gm-border);border-radius:12px}
+.gm-bounded table{white-space:nowrap}
+.gm-bounded thead th{position:sticky;top:0;z-index:1;background:var(--gm-raised)}
+.gm-bounded th,.gm-bounded td{padding:8px 12px;font-size:13px}
+.gm-bounded .num{text-align:right}
+.gm-app-block{display:grid;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--gm-border)}
+.gm-app-block:last-child{padding-bottom:0;border-bottom:0}
+.gm-app-block>header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gm-app-block>header .gm-app-name{font-size:15px;font-weight:650}
+.gm-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.gm-stat{display:grid;gap:3px;min-width:0;padding:12px 14px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-surface)}
+.gm-stat small{color:var(--gm-text-2);font-size:12.5px;font-weight:550}
+.gm-stat b{font-size:19px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+.gm-stat b em{color:var(--gm-muted);font-size:13px;font-style:normal;font-weight:500}
+.gm-stat span{color:var(--gm-muted);font-size:12px;line-height:1.4}
+.gm-stat.is-warn{border-color:rgba(232,189,114,.34)}
+.gm-dlg .notice{margin:0}
+.gm-value-list{display:grid;gap:10px}
+
+/* ---- 10. Motion --------------------------------------------------------- */
+@keyframes gm-dialog-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gm-fade{from{opacity:0}to{opacity:1}}
+@keyframes gm-pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---- 11. Responsive ----------------------------------------------------- */
+/* Shorter desktops (1280×720, 1366×768): the same layout with compact spacing. */
+@media (min-width:1024px) and (max-height:799px){
+  body.waiz-admin,body.waiz-admin[data-dashboard-group]{--gm-head-h:52px;--gm-pad:16px;--gm-gap:12px}
+  .gm-ov{grid-template-rows:40px 88px minmax(250px,1fr) 76px 16px}
+  .waiz-admin main:has(>.module>.gm-ov)>.module{padding-bottom:12px}
+  .gm-ov-title h2{font-size:26px}
+  .gm-kpi{padding:12px 16px}
+  .gm-kpi strong{font-size:30px}
+  .gm-panel{padding:12px 14px 14px}
+  .gm-panel-head{margin-bottom:8px}
+  .gm-apps-table th,.gm-apps-table td{height:42px}
+  .gm-apps-table thead th{height:32px}
+}
+/* Narrower desktops: the chevron is decoration, the tile titles are not. */
+@media (max-width:1399px){.gm-quick .gm-chev{display:none}}
+/* 1024–1199: compact labelled sidebar. */
+@media (max-width:1199px){
+  body.waiz-admin,body.waiz-admin[data-dashboard-group]{--gm-side-w:184px;--gm-pad:16px;--gm-gap:12px}
+  .waiz-admin .gm-find{min-width:0}
+  .waiz-admin .gm-find kbd{display:none}
+  .gm-quick a,.gm-quick button{gap:10px;padding:0 12px}
+  .gm-quick .gm-q-ic{width:34px;height:34px}
+  .gm-kpi{padding:12px 14px}
+  .gm-kpi strong{font-size:28px}
+}
+@media (min-width:1024px) and (max-width:1199px){
+  .gm-quick{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .gm-quick>:last-child{display:none}
+}
+/* Below 1024px: compact header and a navigation drawer; the overview becomes view tabs. */
+@media (max-width:1023px){
+  body.waiz-admin,body.waiz-admin[data-dashboard-group]{--gm-head-h:52px;--gm-pad:16px;--gm-gap:12px}
+  .waiz-admin .dash-shell{grid-template-columns:minmax(0,1fr)}
+  .waiz-admin #dashboardNav{position:fixed;inset:0 auto 0 0;z-index:90;left:-260px;width:240px;height:100vh;height:100dvh;padding-bottom:max(12px,env(safe-area-inset-bottom));box-shadow:none;transition:left .22s var(--gm-ease),box-shadow .22s var(--gm-ease)}
+  .waiz-admin.nav-open #dashboardNav{left:0;box-shadow:24px 0 60px rgba(0,0,0,.5)}
+  body.waiz-admin.nav-open:after{content:"";position:fixed;inset:0;z-index:89;background:rgba(4,7,9,.62);backdrop-filter:none}
+  .waiz-admin #menuButton{display:grid;order:0}
+  .waiz-admin .gm-find{width:36px;min-width:0;padding:0;justify-content:center}
+  .waiz-admin .gm-find span,.waiz-admin .gm-find kbd,.waiz-admin .gm-tools span{display:none}
+  .waiz-admin .gm-tools{width:36px;padding:0;margin-left:auto}
+  .waiz-admin .gm-tools+.gm-find{margin-left:0}
+  .waiz-admin .gm-l-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gm-ov{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"title" "views" "view" "status"}
+  .gm-ov-title h2{font-size:24px}
+  .gm-ov-views{grid-area:views;display:flex;gap:2px;padding:3px;border:1px solid var(--gm-border);border-radius:11px;background:var(--gm-side);overflow-x:auto;scrollbar-width:none}
+  .gm-ov-views button{flex:1 0 auto;height:34px;padding:0 12px;border:0;border-radius:var(--gm-r-seg);background:transparent;color:var(--gm-text-2);font:550 13.5px/1 var(--gm-font);cursor:pointer}
+  .gm-ov-views button[aria-selected="true"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+  .gm-ov [data-ov-view]{grid-area:view;display:none;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .gm-ov[data-view="summary"] [data-ov-view="summary"],.gm-ov[data-view="apps"] [data-ov-view="apps"],.gm-ov[data-view="tools"] [data-ov-view="tools"]{display:grid;align-content:start}
+  .gm-ov[data-view="activity"] [data-ov-view="activity"]{display:flex}
+  .gm-ov[data-view="apps"] [data-ov-view="apps"]{display:flex}
+  .gm-kpis{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto)}
+  .gm-quick{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(76px,auto)}
+  .gm-activity{min-height:300px}
+  .gm-status{white-space:normal;flex-wrap:wrap}
+  .gm-dlg-chart{height:min(340px,50dvh)}
+}
+@media (max-width:640px){
+  .waiz-admin .gm-acct{display:none}
+  .gm-ov-title .gm-btn span{display:none}
+  .gm-ov-title .gm-btn{width:36px;padding:0}
+  .gm-ov-title p{display:none}
+  .gm-kpi strong{font-size:26px}
+  .gm-quick{grid-template-columns:minmax(0,1fr)}
+  .waiz-admin .gm-crumbs>a,.waiz-admin .gm-crumbs>span{display:none}
+  .gm-activity .gm-panel-head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t x" "s p";align-items:center}
+  .gm-activity .gm-panel-head h3{grid-area:t}.gm-activity .gm-act-expand{grid-area:x;justify-self:end}.gm-activity .gm-seg{grid-area:s;justify-self:start}.gm-activity .gm-select{grid-area:p;justify-self:end}
+  .gm-apps-table col.c-num{width:30%}.gm-apps-table col.c-on{width:17%}.gm-apps-table col.c-act{width:54px}
+  .gm-apps-table th,.gm-apps-table td{padding:0 6px;font-size:13px}
+  .gm-app-name img{width:24px;height:24px}
+  .waiz-admin .gm-l-list{grid-template-columns:minmax(0,1fr)}
+  .waiz-admin .gm-launcher{width:100vw;max-height:calc(100dvh - 12px);margin:12px 0 0;border-radius:16px 16px 0 0}
+  .waiz-admin .gm-l-head{padding:14px 14px 10px}
+  .waiz-admin .gm-l-head h2{display:none}
+  .gm-dlg .modal-dialog,.gm-dlg.gm-dlg-sm .modal-dialog{width:100%;border-radius:12px}
+  .gm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:380px){
+  .gm-kpis{gap:8px}
+  .gm-kpi{padding:10px 12px}
+  .gm-kpi strong{font-size:22px}
+  .gm-kpi small{font-size:12px}
+  .gm-seg button{padding:0 8px}
+}
+/* Taller desktops: the four application rows breathe a little instead of leaving one empty block. */
+@media (min-width:1024px) and (min-height:860px){.gm-apps-table tbody th,.gm-apps-table tbody td{height:52px}}
+@media (min-width:1024px) and (min-height:1000px){.gm-apps-table tbody th,.gm-apps-table tbody td{height:60px}}
+/* Very short screens: let the overview flow instead of squeezing it. */
+@media (min-width:1024px) and (max-height:619px){
+  .waiz-admin main:has(>.module>.gm-ov){height:auto;min-height:100dvh}
+  .gm-ov{height:auto;grid-template-rows:auto 88px 320px 76px auto}
+}
+
+/* ---- 12. Reduced motion ------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){
+  .waiz-admin *,.waiz-admin *::before,.waiz-admin *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .waiz-admin .gm-kpi:hover,.waiz-admin .gm-quick a:hover .gm-chev{transform:none}
+}
+.waiz-admin .gm-app-block>header .gm-app-name{color:var(--gm-text);font-size:15px;font-weight:650;letter-spacing:0}
+.waiz-admin .gm-app-block>header .gm-app-name small{font-size:12.5px;font-weight:500}
+/* Narrower Applications panel (≤1279px): the row action keeps its accessible name but shows only the arrow. */
+@media (max-width:1279px){
+  .gm-apps-table col.c-act{width:42px}
+  .gm-row-link{width:30px;padding:0;font-size:0}
+  .gm-row-link .gm-ic{width:17px;height:17px}
+  .gm-app-name{gap:8px}
+  .gm-app-name img{width:24px;height:24px}
+  .gm-apps-table th,.gm-apps-table td{padding:0 7px}
+}
+
+/* ---- 13. Readability floor for older page styles ------------------------ */
+/* An earlier compact pass shrank some captions to 8–10px; captions stay at 11.5–13px here. */
+.waiz-admin .hero-kicker{font-size:11.5px;letter-spacing:.08em}
+.waiz-admin .overview-hero p{font-size:13px}
+.waiz-admin .live-stamp span{font-size:12.5px}
+.waiz-admin .live-stamp small{font-size:12px}
+.waiz-admin .app-mark small{font-size:11px;letter-spacing:.08em}
+.waiz-admin .app-mark b{font-size:15px}
+.waiz-admin .app-overview-head>a{padding:7px 10px;font-size:12.5px;text-decoration:none}
+.waiz-admin .overview-card small,.waiz-admin .economy-card small{font-size:11.5px;letter-spacing:.04em}
+.waiz-admin .overview-card p,.waiz-admin .economy-card p{font-size:12px}
+.waiz-admin .overview-card nav a{font-size:12px}
+.waiz-admin .chart-panel p{font-size:12.5px}
+.waiz-admin .legacy-launch-card{text-decoration:none}
+.waiz-admin .legacy-launch-card b{font-size:14px}
+.waiz-admin .legacy-launch-card small{font-size:12.5px}
+.waiz-admin .legacy-launch-card em{color:var(--gm-accent)}
+.waiz-admin .legacy-group-label{color:var(--gm-muted);font-size:12px;letter-spacing:.08em}
+
+/* ---- 14. Pald Earn console ---------------------------------------------- */
+/* paldearn/assets/css/admin.css draws white cards for this console and is loaded after this file, so these rules
+   carry one more class. Its Telegram message preview (.tg-chat, .tg-bubble, .tg-btn) is left exactly as it is. */
+.waiz-admin .pald-admin{--pa-accent:#89D7C1;--pa-muted:#A4B2BE;--pa-border:#2B3741;--pa-card:#141B21;--viz-1:#7EB6FF;--viz-2:#9B8CF4;--pa-good:#7FD6A8;--pa-bad:#F28D9B;color:var(--gm-text);font-family:var(--gm-font)}
+.waiz-admin .pald-admin .pa-kicker{color:var(--gm-muted);font-size:11.5px;letter-spacing:.08em}
+.waiz-admin .pald-admin .pa-heading h2{color:var(--gm-text);font-weight:650}
+.waiz-admin .pald-admin .pa-heading p{color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-heading>a.button{border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-heading>a.button:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-tabs{border-bottom-color:var(--gm-border)}
+.waiz-admin .pald-admin .pa-tabs a{color:var(--gm-text-2);font-size:13px}
+.waiz-admin .pald-admin .pa-tabs a:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-tabs a.on{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+.waiz-admin .pald-admin .pa-stat,.waiz-admin .pald-admin .pa-card{border-color:var(--gm-border);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.waiz-admin .pald-admin .pa-card h4{color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-table th{background:var(--gm-raised);color:var(--gm-muted)}
+.waiz-admin .pald-admin .pa-table td{border-bottom-color:rgba(164,178,190,.11)}
+.waiz-admin .pald-admin .pa-button{border:1px solid var(--gm-border-ctl);background:var(--gm-raised);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-button:hover{background:var(--gm-hover)}
+.waiz-admin .pald-admin .pa-button.primary{border-color:transparent;background:var(--gm-accent);color:var(--gm-on-accent)}
+.waiz-admin .pald-admin .pa-button.primary:hover{background:var(--gm-accent-strong)}
+.waiz-admin .pald-admin .pa-button.danger,.waiz-admin #pa-dialog .pa-button.danger{border-color:rgba(242,141,155,.36);background:rgba(242,141,155,.1);color:var(--gm-danger)}
+.waiz-admin .pald-admin .pa-button[data-tone="on"]{border-color:rgba(127,214,168,.3);background:rgba(127,214,168,.12);color:var(--gm-ok)}
+.waiz-admin .pald-admin .pa-button[data-tone="off"]{border-color:rgba(242,141,155,.3);background:rgba(242,141,155,.1);color:var(--gm-danger)}
+.waiz-admin .pald-admin .pa-toolbar input,.waiz-admin .pald-admin .pa-toolbar select{border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-tag{background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-note{border-color:var(--gm-border);background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin .pald-admin #pald-admin-status:not(:empty){background:var(--gm-selected);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-json{background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-detail{border-bottom-color:var(--gm-border)}
+.waiz-admin .pald-admin .pa-detail span{color:var(--gm-muted)}
+.waiz-admin .pald-admin .pa-health{color:var(--gm-ok)}
+.waiz-admin .pald-admin .pa-fail{color:var(--gm-danger)}
+.waiz-admin .pald-admin .pa-kpi:hover{border-color:#41515C;box-shadow:none}
+.waiz-admin .pald-admin .pa-grid-line{stroke:rgba(164,178,190,.12)}
+.waiz-admin .pald-admin .pa-tick{fill:var(--gm-muted)}
+.waiz-admin .pald-admin .pa-end,.waiz-admin .pald-admin .pa-hover-dot{stroke:var(--gm-surface)}
+.waiz-admin .pald-admin .pa-end-label{fill:var(--gm-text)}
+.waiz-admin .pald-admin .pa-cross{stroke:rgba(164,178,190,.45)}
+.waiz-admin .pald-admin .pa-tip{border-color:var(--gm-border-ctl);background:var(--gm-raised);box-shadow:var(--gm-lift)}
+.waiz-admin .pald-admin .pa-tip b,.waiz-admin .pald-admin .pa-legend b{color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-legend{color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-rank{background:var(--gm-selected);color:var(--gm-accent)}
+.waiz-admin .pald-admin .pa-top-bar{background:var(--gm-raised)}
+.waiz-admin .pald-admin .pa-queue{border-color:var(--gm-border);background:var(--gm-surface)}
+.waiz-admin .pald-admin .pa-queue:hover{border-color:#41515C;box-shadow:none}
+.waiz-admin .pald-admin .pa-queue.has{border-color:rgba(232,189,114,.36);background:rgba(232,189,114,.06)}
+.waiz-admin .pald-admin .pa-timeline{background:var(--gm-surface)}
+.waiz-admin .pald-admin .pa-timeline li:not(:last-child)::before{background:var(--gm-border)}
+.waiz-admin .pald-admin .pa-timeline li i{border-color:#4A5A66;background:var(--gm-surface)}
+.waiz-admin .pald-admin .pa-timeline li.now i{border-color:var(--gm-accent);box-shadow:inset 0 0 0 3px var(--gm-selected)}
+/* Payout states keep their own words and their own looks; approved (outlined) never reads as paid (filled). */
+.waiz-admin .pald-admin .pa-status{background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-status.s-requested,.waiz-admin .pald-admin .pa-status.s-under_review{background:rgba(232,189,114,.13);color:var(--gm-warn)}
+.waiz-admin .pald-admin .pa-status.s-approved{background:transparent;box-shadow:inset 0 0 0 1px rgba(137,215,193,.55);color:var(--gm-accent)}
+.waiz-admin .pald-admin .pa-status.s-processing{background:rgba(126,182,255,.13);color:var(--gm-learnify)}
+.waiz-admin .pald-admin .pa-status.s-paid{background:rgba(127,214,168,.2);color:#A6E8C4}
+.waiz-admin .pald-admin .pa-status.s-rejected,.waiz-admin .pald-admin .pa-status.s-failed{background:rgba(242,141,155,.12);color:var(--gm-danger)}
+.waiz-admin .pald-admin .pa-status.s-cancelled,.waiz-admin .pald-admin .pa-status.s-refunded{background:var(--gm-raised);color:var(--gm-muted)}
+.waiz-admin .pald-admin .pa-pill{background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-pill.on{background:rgba(127,214,168,.12);color:var(--gm-ok)}
+.waiz-admin .pald-admin .pa-pill.off{background:rgba(232,189,114,.1);color:var(--gm-warn)}
+.waiz-admin .pald-admin .pa-pill.bad{background:rgba(242,141,155,.12);color:var(--gm-danger)}
+.waiz-admin .pald-admin .pab-event{border-color:var(--gm-border);background:var(--gm-surface)}
+.waiz-admin .pald-admin .pab-event:hover{border-color:#41515C;box-shadow:none}
+.waiz-admin .pald-admin .pab-event.off{background:var(--gm-page)}
+.waiz-admin .pald-admin .pab-ev-h b{color:var(--gm-text)}
+.waiz-admin .pald-admin .pab-ev-t,.waiz-admin .pald-admin .pab-left label{color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pab-left textarea,.waiz-admin .pald-admin .pab-left input,.waiz-admin .pald-admin .pab-left select{border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text)}
+.waiz-admin .pald-admin .pab-vars button{border-color:#4A5A66;background:var(--gm-raised);color:var(--gm-accent)}
+.waiz-admin .pald-admin .pab-thumb,.waiz-admin .pald-admin .pab-row{background:var(--gm-raised)}
+.waiz-admin .pald-admin .pab-row-n{color:var(--gm-muted)}
+.waiz-admin .pald-admin .pab-b{background:var(--gm-surface)}
+.waiz-admin .pald-admin .pab-b button,.waiz-admin .pald-admin .pab-row-act button{border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-prize-preview,.waiz-admin #pa-dialog .pa-prize-preview{border-color:var(--gm-border);background:var(--gm-raised);color:var(--gm-text-2)}
+.waiz-admin #pa-dialog .pa-prize-preview small,.waiz-admin #pa-dialog .pa-prize-preview p{color:var(--gm-muted)}
+.waiz-admin .pald-admin .pa-legacy-pools>summary,.waiz-admin .pald-admin .pa-steps{color:var(--gm-text-2)}
+.waiz-admin .pald-admin .pa-url{background:var(--gm-raised)}
+.waiz-admin .pald-admin .pa-url code{color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-dest code{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-table.pa-edit input,.waiz-admin .pald-admin .pa-table.pa-edit select{border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text)}
+.waiz-admin .pald-admin .pa-table.pa-edit input[type=checkbox],.waiz-admin .pald-admin .pa-inline input{accent-color:var(--gm-accent)}
+.waiz-admin .pald-admin .pa-teampic img{box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.waiz-admin #pa-dialog{border:1px solid var(--gm-border);border-radius:var(--gm-r-dialog);background:var(--gm-raised);box-shadow:var(--gm-lift);color:var(--gm-text)}
+.waiz-admin #pa-dialog[open]{animation:gm-dialog-in .2s var(--gm-ease)}
+.waiz-admin #pa-dialog::backdrop{background:rgba(4,7,9,.7)}
+.waiz-admin #pa-dialog .pa-dialog-head button{border:1px solid var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text-2)}
+.waiz-admin #pa-dialog .pa-form label{color:var(--gm-text-2)}
+.waiz-admin #pa-dialog .pa-form input,.waiz-admin #pa-dialog .pa-form textarea,.waiz-admin #pa-dialog .pa-form select{border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text)}
+.waiz-admin #pa-dialog .pa-form-error{background:rgba(242,141,155,.1);color:#F6B3BD}
+.waiz-admin #pa-dialog .pa-json{background:var(--gm-surface);color:var(--gm-text-2)}
+/* The old sidebar rule nav a{font-size:10px} also reached navigation inside pages. :where() keeps this at the same
+   weight as that rule, so any page class that sets its own size still wins. */
+:where(.waiz-admin .module) nav a{font-size:13px}
+.waiz-admin .pald-admin .pa-management-grid a{font-size:14px}
+.waiz-admin .pald-admin .pa-management-grid b{font-size:14px}
+.waiz-admin .pald-admin .pa-management-grid small{font-size:12.5px}
+.waiz-admin .pald-admin .pa-prize-value small{font-size:12px}
+.waiz-admin .legacy-launch-card em{font-size:12px}
+.waiz-admin .kr-card i{color:var(--gm-accent)}
+
+/* ---- 15. App shell: the document never scrolls on desktop (2026-11-05) -------------------------------------
+   The sidebar and header stay put and each page lives in one region (.module). A page that fits shows no
+   scrollbar at all; a longer one scrolls inside that region only. dashboard-nav.js keeps working: a soft
+   refresh reuses the same .module element (so its position is kept) and a navigation starts a fresh one. */
+@media (min-width:1024px) and (min-height:620px){
+  html:has(body.waiz-admin),body.waiz-admin{height:100%;overflow:hidden}
+  .waiz-admin .dash-shell{height:100vh;height:100dvh;min-height:0}
+  .waiz-admin main{display:flex;flex-direction:column;height:100vh;height:100dvh;padding-bottom:0;overflow:hidden}
+  .waiz-admin main>.dash-top{flex:none}
+  .waiz-admin main>.module{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-bottom:18px}
+}
+
+/* ---- 16. Page building blocks shared by the redesigned pages -------------------------------------------- */
+.gp{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:var(--gm-gap);min-height:100%;align-content:start}
+@media (min-width:1024px) and (min-height:620px){.gp{height:100%;min-height:0}}
+.gp>*{min-width:0;min-height:0}
+.gp-head{display:flex;align-items:center;gap:14px;min-height:46px}
+.gp-head>img{width:44px;height:44px;flex:none;border-radius:12px;object-fit:contain}
+.gp-head h2{margin:0;font-size:26px;font-weight:680;line-height:1.12;letter-spacing:-.02em}
+.gp-head p{margin:3px 0 0;color:var(--gm-text-2);font-size:13.5px;line-height:1.35}
+.gp-acts{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-left:auto}
+.gp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gm-gap)}
+.gp-kpis .gm-kpi{height:auto;min-height:94px;padding:13px 16px}
+.gp-kpis .gm-kpi strong{font-size:28px}
+.gm-kpi .gp-go{width:16px;height:16px;color:var(--gm-muted);transition:transform .15s var(--gm-ease),color .15s var(--gm-ease)}
+.gm-kpi:hover .gp-go{color:var(--gm-text);transform:translateX(2px)}
+.gm-kpi .gp-kl{display:flex;align-items:center;gap:8px;min-width:0}
+.gm-kpi.is-warn{border-color:rgba(232,189,114,.42);background:linear-gradient(180deg,rgba(232,189,114,.09),rgba(232,189,114,.02)),var(--gm-surface)}
+.gm-kpi.is-warn .gm-kpi-label,.gm-kpi.is-warn .gm-kpi-label .gm-ic{color:var(--gm-warn)}
+.gm-kpi.is-accent strong.is-money{color:var(--gm-accent)}
+.gp-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--gm-gap);min-height:0}
+.gp-main.is-even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.gp-main.is-wide{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+.gp-main>.gm-panel{min-height:0}
+.gp-ic{display:grid;place-items:center;width:36px;height:36px;flex:none;border:1px solid var(--gm-border);border-radius:10px;background:var(--gm-raised);color:var(--gm-text-2)}
+.gp-ic .gm-ic{width:18px;height:18px}
+.gp-sub{color:var(--gm-muted);font-size:12.5px}
+.gp-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--gm-border-ctl);border-radius:999px;background:var(--gm-raised);color:var(--gm-text-2);font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gp-chip.warn{border-color:rgba(232,189,114,.45);background:rgba(232,189,114,.12);color:var(--gm-warn)}
+.gp-chip.bad{border-color:rgba(242,141,155,.45);background:rgba(242,141,155,.1);color:var(--gm-danger)}
+.gp-chip.ok{border-color:rgba(127,214,168,.38);background:rgba(127,214,168,.1);color:var(--gm-ok)}
+.gp-chip .gm-ic{width:14px;height:14px}
+.gp-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--gm-border-ctl);border-radius:9px;background:transparent;color:var(--gm-text);font:600 13px/1 var(--gm-font);white-space:nowrap;text-decoration:none;cursor:pointer;transition:background-color .14s var(--gm-ease),border-color .14s var(--gm-ease)}
+.gp-btn:hover{border-color:#4A5A66;background:var(--gm-hover)}
+.gp-btn .gm-ic{width:15px;height:15px}
+.gp-btn.mint{border-color:rgba(137,215,193,.45);color:var(--gm-accent)}
+.gp-btn.mint:hover{background:rgba(137,215,193,.08)}
+.gp-link{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:var(--gm-accent);font:600 13.5px/1.2 var(--gm-font);text-decoration:none;cursor:pointer}
+.gp-link:hover{color:var(--gm-accent-strong)}
+.gp-link .gm-ic{width:15px;height:15px}
+/* Attention table: operation, count, action. */
+.gp-tbl{width:100%;border-collapse:collapse}
+.gp-tbl thead th{height:30px;padding:0 10px;border-bottom:1px solid rgba(164,178,190,.12);color:var(--gm-muted);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-align:left;text-transform:uppercase}
+.gp-tbl tbody>tr>*{height:60px;padding:0 10px;border-bottom:1px solid rgba(164,178,190,.1);color:var(--gm-text);font-size:14px;font-weight:500;text-align:left;vertical-align:middle}
+.gp-tbl tbody>tr:last-child>*{border-bottom:0}
+.gp-tbl .gp-op{display:flex;align-items:center;gap:12px;font-weight:600}
+.gp-tbl td.r,.gp-tbl th.r{text-align:right}
+/* Tool lists: icon, title + one line, arrow. */
+.gp-list{display:grid;align-content:start;min-height:0}
+.gp-list>a,.gp-list>button{display:flex;align-items:center;gap:12px;min-height:50px;margin:0;padding:6px 8px;border:0;border-bottom:1px solid rgba(164,178,190,.1);border-radius:0;background:none;color:var(--gm-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .14s var(--gm-ease)}
+.gp-list>a:last-child,.gp-list>button:last-child{border-bottom:0}
+.gp-list>a:hover,.gp-list>button:hover{background:var(--gm-hover);border-radius:10px}
+.gp-list .gp-t{display:grid;gap:1px;min-width:0;flex:1 1 auto}
+.gp-list .gp-t b{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.gp-list .gp-t small{overflow:hidden;color:var(--gm-muted);font-size:12.5px;text-overflow:ellipsis;white-space:nowrap}
+.gp-list .gp-n{color:var(--gm-text);font-weight:650;font-variant-numeric:tabular-nums}
+.gp-list .gm-chev,.gp-tiles .gm-chev{width:16px;height:16px;margin-left:auto;flex:none;color:var(--gm-muted);transition:transform .15s var(--gm-ease),color .15s var(--gm-ease)}
+.gp-list>a:hover .gm-chev,.gp-tiles>*:hover .gm-chev{color:var(--gm-text);transform:translateX(2px)}
+/* Tiles: compact directory cards. */
+.gp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gp-tiles>a,.gp-tiles>button{display:flex;align-items:center;gap:12px;min-width:0;min-height:62px;margin:0;padding:10px 14px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-surface);box-shadow:var(--gm-edge);color:var(--gm-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:border-color .15s var(--gm-ease),background-color .15s var(--gm-ease)}
+.gp-tiles>a:hover,.gp-tiles>button:hover{border-color:#41515C;background:#172027}
+.gp-tiles .gp-t{display:grid;gap:1px;min-width:0}
+.gp-tiles .gp-t b{overflow:hidden;font-size:14px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.gp-tiles .gp-t small{overflow:hidden;color:var(--gm-muted);font-size:12.5px;text-overflow:ellipsis;white-space:nowrap}
+/* A strip across the bottom of a page: a title row, then one row of tiles. */
+.gp-strip{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 16px 10px;border:1px solid var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.gp-strip>h3{margin:0;font-size:17px;font-weight:650;white-space:nowrap}
+.gp-strip-title{display:flex;align-items:center;gap:14px;min-width:0;padding:0 2px 9px;border-bottom:1px solid rgba(164,178,190,.12)}
+.gp-strip-title h3{margin:0;font-size:17px;font-weight:650;white-space:nowrap}
+.gp-strip-title p{min-width:0;margin:0;padding-left:14px;overflow:hidden;border-left:1px solid rgba(164,178,190,.2);color:var(--gm-text-2);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.gp-strip .gp-tiles>a{min-height:56px;border:0;border-left:1px solid rgba(164,178,190,.12);border-radius:0;background:none;box-shadow:none}
+.gp-strip .gp-tiles>a:first-child{border-left:0}
+.gp-strip .gp-tiles>a:hover{background:var(--gm-hover);border-radius:10px}
+/* Warning band (a real state from the data, never decoration). */
+.gp-alert{display:flex;align-items:center;gap:14px;min-height:50px;padding:8px 10px 8px 16px;border:1px solid rgba(242,141,155,.42);border-radius:12px;background:rgba(242,141,155,.08)}
+.gp-alert>.gm-ic{width:22px;height:22px;color:var(--gm-danger)}
+.gp-alert>b{font-size:15px;font-weight:650}
+.gp-alert>.gp-sep{width:1px;height:22px;background:rgba(242,141,155,.35)}
+.gp-alert>span{color:#F6B3BD;font-size:14px;font-variant-numeric:tabular-nums}
+.gp-alert>.gp-chip{margin-left:auto}
+.gp-alert.ok{border-color:rgba(127,214,168,.36);background:rgba(127,214,168,.07)}
+.gp-alert.ok>.gm-ic{color:var(--gm-ok)}
+.gp-alert.ok>.gp-sep{background:rgba(127,214,168,.3)}
+.gp-alert.ok>span{color:var(--gm-text-2)}
+/* Detail list (drawers and dialogs). */
+.gp-dl{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);margin:0;border-top:1px solid rgba(164,178,190,.12)}
+.gp-dl>dt,.gp-dl>dd{min-width:0;margin:0;padding:9px 4px;border-bottom:1px solid rgba(164,178,190,.12);font-size:13.5px}
+.gp-dl>dt{color:var(--gm-text-2)}
+.gp-dl>dd{overflow-wrap:anywhere}
+/* Pane tabs inside a panel or dialog: only one pane shows. */
+.gp-tabs{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--gm-border);border-radius:11px;background:var(--gm-page)}
+.gp-tabs button{height:30px;padding:0 13px;border:0;border-radius:var(--gm-r-seg);background:transparent;color:var(--gm-text-2);font:550 13px/1 var(--gm-font);white-space:nowrap;cursor:pointer}
+.gp-tabs button:hover{color:var(--gm-text)}
+.gp-tabs button[aria-selected="true"]{background:var(--gm-accent);color:var(--gm-on-accent)}
+[data-gp-pane][hidden]{display:none!important}
+/* Right-side drawer: the existing .dash-modal, opened the same way, docked to the right. */
+.waiz-admin .dash-modal.gp-drawer{justify-content:flex-end;align-items:stretch;padding:12px}
+.waiz-admin .dash-modal.gp-drawer>.modal-dialog{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(580px,100%);height:100%;max-height:none;border-radius:16px;overflow:hidden}
+.waiz-admin .dash-modal.gp-drawer.open>.modal-dialog{animation:gp-drawer-in .22s var(--gm-ease) both}
+.gp-drawer-body{min-height:0;padding:16px 20px;overflow:auto;overscroll-behavior:contain}
+.gp-drawer-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--gm-border);background:var(--gm-raised)}
+.gp-drawer-foot .gp-note{margin-right:auto;color:var(--gm-muted);font-size:12.5px;font-style:italic}
+@keyframes gp-drawer-in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (max-width:640px){.waiz-admin .dash-modal.gp-drawer{padding:0}.waiz-admin .dash-modal.gp-drawer>.modal-dialog{width:100%;border-radius:0}}
+
+/* Pages whose title row has its own tools launcher do not repeat it in the header. */
+.waiz-admin main:has(.gp-acts [data-launcher-open]) .dash-top .gm-tools{display:none}
+.gm-kpi strong em{color:var(--gm-text-2);font-size:.64em;font-style:normal;font-weight:600;letter-spacing:0}
+.gp-tabs.is-fill{display:flex;width:100%}
+.gp-tabs.is-fill button{flex:1 1 auto;min-width:0;padding:0 8px}
+.gp-tabs button:focus-visible{outline:2px solid var(--gm-accent);outline-offset:1px}
+.gp-tools>.gp-tabs{flex:none;margin-bottom:6px}
+.gp-tools>.gp-list{flex:0 1 auto;overflow:auto}
+.gp-panel-foot{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:11px;border-top:1px solid rgba(164,178,190,.12)}
+.gp-attn>.gp-tbl{flex:none}
+/* Two small supporting figures under a table (Learnify: bot subscribers, inactive users). */
+.gp-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:auto;padding-top:12px;border-top:1px solid rgba(164,178,190,.12)}
+.gp-pair>div{display:flex;align-items:center;gap:12px;min-width:0;padding-right:12px}
+.gp-pair>div+div{padding-left:16px;border-left:1px solid rgba(164,178,190,.12)}
+.gp-pair span:not(.gp-ic){display:grid;gap:1px;min-width:0}
+.gp-pair small{color:var(--gm-text-2);font-size:12.5px}
+.gp-pair b{font-size:18px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+.gp-pair em{margin-left:auto;color:var(--gm-muted);font-size:12.5px;font-style:normal;white-space:nowrap}
+
+/* Title + one line, used by every row and tile. */
+.gp-t{display:grid;gap:1px;min-width:0;flex:1 1 auto}
+.gp-t b{overflow:hidden;font-size:14px;font-weight:600;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+.gp-t small{overflow:hidden;color:var(--gm-text-2);font-size:12.5px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+/* A "today" band (Hearnify): label, then two figures. */
+.gp-today{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;flex:none;min-height:46px;margin-bottom:12px;border:1px solid rgba(137,215,193,.34);border-radius:12px;background:rgba(137,215,193,.05)}
+.gp-today>*{padding:0 18px;overflow:hidden;color:var(--gm-text-2);font-size:14px;text-align:center;text-overflow:ellipsis;white-space:nowrap}
+.gp-today>b{color:var(--gm-accent);font-weight:650;text-align:left}
+.gp-today>*+*{border-left:1px solid rgba(164,178,190,.18)}
+.gp-today strong{margin-right:5px;color:var(--gm-text);font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+/* Joined rows in one bordered block. */
+.gp-rows{display:grid;align-content:start;flex:none;border:1px solid var(--gm-border);border-radius:12px;overflow:hidden}
+.gp-rows>a,.gp-rows>button{display:flex;align-items:center;gap:14px;min-height:54px;margin:0;padding:6px 14px;border:0;border-bottom:1px solid var(--gm-border);border-radius:0;background:none;color:var(--gm-text);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .14s var(--gm-ease)}
+.gp-rows>:last-child{border-bottom:0}
+.gp-rows>a:hover,.gp-rows>button:hover{background:var(--gm-hover)}
+.gp-rows .gp-ic{width:30px;height:30px;border:0;background:none;color:var(--gm-text-2)}
+.gp-rows .gp-ic .gm-ic{width:20px;height:20px}
+.gp-rows .gm-chev{width:16px;height:16px;margin-left:auto;flex:none;color:var(--gm-muted);transition:transform .15s var(--gm-ease),color .15s var(--gm-ease)}
+.gp-rows>:hover .gm-chev{color:var(--gm-text);transform:translateX(2px)}
+.gp-rows .gp-n{margin-left:auto;font-weight:650;font-variant-numeric:tabular-nums}
+.gp-rows .gp-n+.gm-chev{margin-left:0}
+/* One large figure with its label and context (Hearnify points liability). */
+.gp-figure{display:grid;gap:3px;flex:none;padding:2px 2px 14px}
+.gp-figure small{color:var(--gm-text-2);font-size:13.5px;font-weight:550}
+.gp-figure strong{font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gp-figure strong.is-na{color:var(--gm-muted);font-size:22px;font-weight:500}
+.gp-figure p{margin:0;color:var(--gm-text-2);font-size:13px;line-height:1.4}
+.gp-foot-note{margin:auto 0 0;padding-top:11px;border-top:1px solid rgba(164,178,190,.12);color:var(--gm-text-2);font-size:13px}
+.gp-exposure .gp-rows{margin-bottom:12px}
+/* Core systems: three columns, each an icon, a source label and a read-only Details. */
+.gp-sys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-sys>div{display:flex;align-items:center;gap:14px;min-width:0;padding:4px 18px}
+.gp-sys>div:first-child{padding-left:4px}
+.gp-sys>div+div{border-left:1px solid rgba(164,178,190,.12)}
+.gp-sys>div>.gm-ic{width:24px;height:24px;flex:none;color:var(--gm-text-2)}
+.gp-sys .gp-btn{flex:none;margin-left:auto}
+.gm-panel-head h3>.gm-ic{width:20px;height:20px;margin:-3px 9px 0 0;vertical-align:middle;color:var(--gm-text-2)}
+.gm-stat.is-bad{border-color:rgba(242,141,155,.36)}
+.gp-empty{margin:auto 0;color:var(--gm-text-2);font-size:13.5px}
+.gp-dlg-md .modal-dialog{width:min(760px,calc(100vw - 32px))}
+/* Promoters overview: the title row, then the live region painted by overview.js. */
+.wpr-admin[data-page="overview"]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gm-gap);font-size:14px}
+.wpr-admin[data-page="overview"]>[data-root]{min-height:0}
+.wpr-head .wpr-live{margin-right:6px;color:var(--gm-text-2);font-size:12.5px}
+.gp-pr{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:var(--gm-gap)}
+.gp-pr>*{min-width:0;min-height:0}
+.gp-pr-queue .gp-tbl{flex:none}
+.gp-minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:none;margin-top:12px}
+.gp-minis>*{display:flex;align-items:center;gap:10px;min-width:0;padding:9px 12px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-raised);color:var(--gm-text);text-decoration:none}
+.gp-minis>a:hover{border-color:#41515C;background:var(--gm-hover)}
+.gp-minis .gm-ic{width:19px;height:19px;flex:none;color:var(--gm-text-2)}
+.gp-minis span:not(.gp-chip){display:grid;gap:1px;min-width:0}
+.gp-minis small{overflow:hidden;color:var(--gm-text-2);font-size:12.5px;text-overflow:ellipsis;white-space:nowrap}
+.gp-minis b{font-size:18px;font-weight:650;line-height:1.2;font-variant-numeric:tabular-nums}
+.gp-minis .gp-chip{margin-left:auto;height:22px;padding:0 8px;font-size:12px}
+.gp-counts .gp-n{margin-left:auto;padding-right:4px}
+.gp-counts>a>.gm-chev{width:26px;height:26px;margin-left:8px;padding:5px;border:1px solid var(--gm-border-ctl);border-radius:8px}
+.gp-pr-note{flex:none;margin:6px 0 4px;font-size:12px}
+.gp-pr-links{margin-top:auto;border-top:1px solid rgba(164,178,190,.12)}
+.gp-pr-links>a{min-height:42px}
+.gp-pr-links .gp-ic{width:28px;height:28px;border:0;background:none}
+.gp-rank{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.gp-rank li{display:flex;align-items:center;gap:12px;min-height:34px;padding:0 6px;border-bottom:1px solid rgba(164,178,190,.1);font-size:14px}
+.gp-rank li:last-child{border-bottom:0}
+.gp-rank b{width:18px;color:var(--gm-text-2);font-variant-numeric:tabular-nums}
+.gp-rank span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-rank em{margin-left:auto;font-style:normal;font-weight:650;font-variant-numeric:tabular-nums}
+.gp-rec{display:grid;gap:3px;margin:0}
+.gp-rec b{font-size:15px;font-weight:600}
+.gp-rec small{color:var(--gm-text-2);font-size:13px}
+.gp-pr-low .gm-panel{padding-bottom:12px}
+.gp-foot-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px 0;padding:0 2px}
+.gp-foot-links button{height:24px;padding:0;border:0;background:none;color:var(--gm-text-2);font:550 13px/1 var(--gm-font);cursor:pointer}
+.gp-foot-links button:hover{color:var(--gm-text);text-decoration:underline;text-underline-offset:3px}
+.gp-foot-links button+button::before{content:"·";display:inline-block;margin:0 10px;color:var(--gm-muted)}
+/* System status: the capability list in two columns so it reads without scrolling. */
+#prStatus .modal-dialog{width:min(1000px,calc(100vw - 32px))}
+#prStatus .gm-dlg-body{gap:10px;padding-top:14px}
+#prStatus .gm-dlg-body>p{margin:0}
+#prStatus .wpr-ready{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#prStatus .wpr-ready .it{grid-template-columns:12px minmax(0,1fr);align-items:start;align-content:start;gap:2px 10px;padding:9px 12px;border-color:var(--gm-border);border-radius:10px;background:var(--gm-surface)}
+#prStatus .wpr-ready .it .dot{grid-row:1/span 2;width:9px;height:9px;margin:5px 0 0}
+#prStatus .wpr-ready .it b{font-size:13.5px}
+#prStatus .wpr-ready .it span{grid-column:2;color:var(--gm-text-2);font-size:12.5px;line-height:1.4}
+@media (min-width:1100px){#prStatus .modal-dialog{width:min(1180px,calc(100vw - 48px))}#prStatus .wpr-ready{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){#prStatus .wpr-ready{grid-template-columns:minmax(0,1fr)}}
+.gp-camp{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid rgba(164,178,190,.12)}
+.gp-camp:last-child{border-bottom:0}
+@media (min-width:1024px) and (min-height:620px){.wpr-admin[data-page="overview"],.gp-pr{height:100%}}
+@media (min-width:1024px) and (max-height:899px){.gp-pr-links{display:none}}
+@media (max-width:640px){.gp-minis{grid-template-columns:minmax(0,1fr)}}
+/* Pald Earn console pages (2026-11-05): title row, one row of view groups, then the workspace admin.js paints. */
+.waiz-admin .pald-admin{display:flex;flex-direction:column;gap:14px}
+.waiz-admin .pald-admin #pald-admin-status:empty{display:none}
+.waiz-admin .pald-admin[data-section="overview"] .pa-pager,.waiz-admin .pald-admin[data-section="economy"] .pa-pager,.waiz-admin .pald-admin[data-section="rewards"] .pa-pager{display:none}
+.waiz-admin .pald-admin .pa-pager{margin:4px 0 0}
+.gp-pnav{display:flex;align-items:center;gap:2px;flex:none;min-width:0;padding:0 0 10px;overflow-x:auto;border-bottom:1px solid var(--gm-border);scrollbar-width:none}
+.gp-pnav::-webkit-scrollbar{display:none}
+.gp-pnav a{display:inline-flex;align-items:center;flex:none;height:32px;padding:0 14px;border-radius:9px;color:var(--gm-text-2);font:550 13.5px/1 var(--gm-font);white-space:nowrap;text-decoration:none;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.gp-pnav a:hover{background:var(--gm-hover);color:var(--gm-text)}
+.gp-pnav a:focus-visible{outline:2px solid var(--gm-accent);outline-offset:1px}
+.gp-pnav a.gp-pnav-g.on{background:var(--gm-accent);color:var(--gm-on-accent)}
+.gp-pnav a.gp-pnav-p{height:28px;padding:0 10px;font-size:13px}
+.gp-pnav a.gp-pnav-p.on{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.22)}
+.gp-pnav-sep{width:1px;height:20px;flex:none;margin:0 10px;background:var(--gm-border)}
+.gp-statusline{display:flex;align-items:center;gap:8px;flex:none;margin:0;overflow:hidden;color:var(--gm-text-2);font-size:12.5px;white-space:nowrap}
+.gp-statusline .sep{color:#4A5863}
+.gp-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#55646F;vertical-align:1px}
+.gp-dot.on{background:var(--gm-ok);box-shadow:0 0 0 3px rgba(127,214,168,.14)}
+.gp-po{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:var(--gm-gap)}
+.gp-pe{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:var(--gm-gap)}
+.gp-po>*,.gp-pe>*{min-width:0;min-height:0}
+@media (min-width:1024px) and (min-height:620px){
+  /* Every Pald Earn view keeps its title, view row and pager in place; only the workspace scrolls when it is long. */
+  .waiz-admin .pald-admin{height:100%}
+  .waiz-admin .pald-admin>#pald-admin-content{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .waiz-admin .pald-admin[data-section="overview"]>#pald-admin-content,.waiz-admin .pald-admin[data-section="economy"]>#pald-admin-content,.waiz-admin .pald-admin[data-section="rewards"]>#pald-admin-content{overflow:visible}
+  .waiz-admin .pald-admin>.gp-head,.waiz-admin .pald-admin>.gp-pnav,.waiz-admin .pald-admin>.pa-pager,.waiz-admin .pald-admin>#pald-admin-status,.waiz-admin .pald-admin>.gp-statusline{flex:none}
+  .gp-po,.gp-pe{height:100%}
+}
+.gp-pane{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+.gp-range{flex:none;margin:-6px 0 10px}
+.gp-zero{flex:none;margin:0 0 8px;padding:7px 12px;border:1px dashed var(--gm-border-ctl);border-radius:10px;color:var(--gm-text-2);font-size:13px;text-align:center}
+.waiz-admin .pald-admin .gp-pa-act .pa-charts{flex:1 1 auto;min-height:0;gap:18px;align-items:start}
+.waiz-admin .pald-admin .gp-pa-act .pa-plot svg{display:block;width:100%;height:auto;max-height:100%}
+.waiz-admin .pald-admin .gp-pa-act .pa-tableview{overflow:auto}
+.waiz-admin .pald-admin .gp-pa-act .pa-tableview .pa-table{border:1px solid var(--gm-border)}
+.gp-arows{display:grid;align-content:start}
+.gp-arow{display:flex;align-items:center;gap:12px;min-height:58px;padding:6px 2px;border-bottom:1px solid rgba(164,178,190,.1)}
+.gp-arow:last-child{border-bottom:0}
+.gp-arow-ic{display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--gm-border);border-radius:10px;background:var(--gm-raised);color:var(--gm-text-2)}
+.gp-arow-ic .gm-ic{width:18px;height:18px}
+.gp-arow.is-warn .gp-arow-ic{border-color:rgba(232,189,114,.4);color:var(--gm-warn)}
+.gp-arow.is-bad .gp-arow-ic{border-color:rgba(242,141,155,.42);color:var(--gm-danger)}
+.gp-arow.is-bad .gp-t small{color:#F6B3BD}
+.gp-arow .gp-t small{white-space:normal}
+.gp-arow .gp-btn{flex:none}
+.gp-strip .gp-tiles.is-boxed>*{border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-raised)}
+.gp-strip .gp-tiles.is-boxed>*:hover{border-color:#41515C;background:var(--gm-hover)}
+.gp-tiles>button{width:100%}
+.gm-kpi.is-static{cursor:default}
+.gm-kpi.is-static:hover{border-color:var(--gm-border);background:var(--gm-surface)}
+.gp-kpis .gm-kpi strong.gp-amt{font-size:25px}
+.gp-ledger .gp-pane .pa-table-wrap{flex:1 1 auto;min-height:0;overflow:auto}
+.waiz-admin .pald-admin .gp-ledger .pa-table th{position:sticky;top:0;z-index:1}
+.waiz-admin .pald-admin .gp-ledger .pa-table{table-layout:fixed}
+.waiz-admin .pald-admin .gp-ledger .pa-table th,.waiz-admin .pald-admin .gp-ledger .pa-table td{padding:9px 12px;font-size:13px}
+.waiz-admin .pald-admin .gp-ledger #pePane-buckets .pa-table th:first-child{width:31%}
+.waiz-admin .pald-admin .gp-pa-act .pa-tick{font-size:12px}
+.gp-ledger .pa-toolbar{flex:none;margin-bottom:10px}
+.gp-ledger .pa-toolbar p{margin:0;color:var(--gm-text-2);font-size:13px}
+.gp-ctx{display:grid}
+.gp-ctx-row{display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 2px;border-bottom:1px solid rgba(164,178,190,.1)}
+.gp-ctx-row:last-child{border-bottom:0}
+.gp-ctx-row>.gm-ic{width:22px;height:22px;flex:none;color:var(--gm-text-2)}
+.gp-ctx-row .gp-t small{white-space:normal}
+.gp-ctx-note{margin:auto 0 0;padding-top:11px;border-top:1px solid rgba(164,178,190,.12);color:var(--gm-text-2);font-size:13px}
+.gp-ctx-note.is-bad{color:var(--gm-danger)}
+.gp-pe-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--gm-border);border-radius:var(--gm-r-card);background:var(--gm-surface);box-shadow:var(--gm-edge)}
+.gp-mini{display:flex;align-items:flex-start;gap:10px;min-width:0;padding:9px 14px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-raised)}
+.gp-mini .gp-t small{color:var(--gm-text-2);font-size:12.5px}
+.gp-mini .gp-t b{font-size:20px;font-weight:650;line-height:1.25;font-variant-numeric:tabular-nums}
+.gp-mini>.gm-ic{width:18px;height:18px;flex:none;margin-left:auto;color:var(--gm-text-2)}
+.gp-pe-strip>.gp-link{align-self:stretch;padding:0 6px 0 16px;border-left:1px solid rgba(164,178,190,.14)}
+@media (max-width:1023px){
+  .gp-pe-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-pe-strip>.gp-link{grid-column:1/-1;padding:8px 0 0;border-left:0}
+  .waiz-admin .pald-admin .gp-pa-act .pa-charts{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1024px) and (max-height:799px){
+  .gp-arow,.gp-ctx-row{min-height:50px}
+  .gp-mini{padding:7px 12px}
+  .gp-mini .gp-t b{font-size:18px}
+}
+@media (min-width:1024px) and (min-height:860px){
+  .gp-kpis .gm-kpi{min-height:108px;padding:15px 18px}
+  .gp-kpis .gm-kpi strong{font-size:30px}
+}
+
+/* Responsive for the building blocks. */
+@media (max-width:1199px){.gp-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.gp-kpis .gm-kpi strong{font-size:26px}}
+@media (max-width:1023px){
+  .gp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-main,.gp-main.is-even,.gp-main.is-wide{grid-template-columns:minmax(0,1fr)}
+  .gp-strip{grid-template-columns:minmax(0,1fr)}
+  .gp-strip .gp-tiles>a{border-left:0;border-top:1px solid rgba(164,178,190,.12)}
+  .gp-sys{grid-template-columns:minmax(0,1fr)}
+  .gp-sys>div,.gp-sys>div:first-child{padding:10px 4px}
+  .gp-sys>div+div{border-left:0;border-top:1px solid rgba(164,178,190,.12)}
+}
+@media (max-width:640px){
+  .gp-head{flex-wrap:wrap}
+  .gp-head h2{font-size:22px}
+  .gp-acts{width:100%;justify-content:flex-start;margin-left:0}
+  .gp-tiles{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1024px) and (max-height:799px){
+  .gp-head h2{font-size:24px}
+  .gp-kpis .gm-kpi{min-height:86px;padding:11px 14px}
+  .gp-kpis .gm-kpi strong{font-size:26px}
+  .gp-tbl tbody>tr>*{height:48px}
+  .gp-list>a,.gp-list>button{min-height:46px}
+  .gp-tiles>a,.gp-tiles>button{min-height:56px}
+  .gp-rows>a,.gp-rows>button{min-height:46px}
+  .gp-today{min-height:40px;margin-bottom:10px}
+  .gp-figure strong{font-size:30px}
+  .gp-hide-short{display:none!important}
+}
+
+/* ---- 17. Company › Redeem requests (2026-11-05) ----------------------------------------------------------
+   Three summaries and one queue; the table is the page's single scrolling region with a sticky header. The
+   ids and data hooks are the page script's; these rules only arrange them. */
+.gp-rq{grid-template-rows:auto auto minmax(0,1fr)}
+.gp-rq:has(>#rcHfKey){grid-template-rows:auto auto auto minmax(0,1fr)}
+/* The TON payouts strip (#rcTon) is shown after load: it needs its own row, or it is squeezed to 0px and its text
+   draws over the app chips (seen 2026-12-19). */
+.gp-rq:has(>#rcTon:not([hidden])){grid-template-rows:auto auto auto minmax(0,1fr)}
+.gp-rq:has(>#rcHfKey):has(>#rcTon:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr)}
+.waiz-admin .gp-rq>.rcx-ton{margin:0}
+.waiz-admin .gp-rq>.rcx-keywarn{margin:0;padding:10px 14px}
+.gp-rq-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gp-rq-sum .gm-kpi small span{color:var(--gm-accent)}
+.gp-rq-sum strong#rcOpenValue{color:var(--gm-text)}
+.gp-rq-q{gap:10px;padding:14px 16px 10px}
+.gp-rq-q>*{flex:none}
+/* App chips and status pills: one row each, counts inside. */
+.waiz-admin .gp-rq .rc-filters{margin:0;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.waiz-admin .gp-rq .rc-filters::-webkit-scrollbar{display:none}
+.waiz-admin .gp-rq .rc-chip{display:inline-flex;align-items:center;flex:none;gap:8px;height:34px;padding:0 12px;border:1px solid var(--gm-border-ctl);border-radius:999px;background:var(--gm-surface);color:var(--gm-text);font:600 13.5px/1 var(--gm-font);white-space:nowrap;cursor:pointer;transition:background-color .14s var(--gm-ease),border-color .14s var(--gm-ease)}
+.waiz-admin .gp-rq .rc-chip:hover{transform:none;border-color:#4A5A66;background:var(--gm-hover)}
+.waiz-admin .gp-rq .rc-chip.on{border-color:transparent;background:var(--gm-accent);color:var(--gm-on-accent)}
+.waiz-admin .gp-rq .rc-chip img{width:18px;height:18px}
+.waiz-admin .gp-rq .rcx-chip-n:not(:empty){min-width:22px;margin:0;padding:3px 7px;border-radius:999px;background:rgba(164,178,190,.15);color:inherit;font-size:12px;font-weight:700;text-align:center}
+.waiz-admin .gp-rq .rc-chip.on .rcx-chip-n{background:rgba(11,32,25,.16)}
+.waiz-admin .gp-rq .rcx-pills{margin:0;gap:8px}
+.waiz-admin .gp-rq .rcx-pill{height:30px;gap:8px;padding:0 12px;border:1px solid var(--gm-border-ctl);border-radius:999px;background:var(--gm-surface);color:var(--gm-text-2);font:600 13px/1 var(--gm-font);letter-spacing:0;text-transform:capitalize}
+.waiz-admin .gp-rq .rcx-pill:hover{transform:none;filter:brightness(1.15)}
+.waiz-admin .gp-rq .rcx-pill b{color:inherit;font-size:13px}
+.waiz-admin .gp-rq .rcx-pill.on{outline:2px solid var(--gm-accent);outline-offset:1px}
+.waiz-admin .gp-rq .rcx-pill.pending,.waiz-admin .gp-rq .rcx-pill.reviewing{border-color:rgba(232,189,114,.42);background:rgba(232,189,114,.11);color:var(--gm-warn)}
+.waiz-admin .gp-rq .rcx-pill.approved{border-color:rgba(137,215,193,.5);background:transparent;color:var(--gm-accent)}
+.waiz-admin .gp-rq .rcx-pill.success,.waiz-admin .gp-rq .rcx-pill.paid{border-color:rgba(127,214,168,.36);background:rgba(127,214,168,.1);color:var(--gm-ok)}
+.waiz-admin .gp-rq .rcx-pill.declined,.waiz-admin .gp-rq .rcx-pill.rejected,.waiz-admin .gp-rq .rcx-pill.cancelled{border-color:rgba(242,141,155,.38);background:rgba(242,141,155,.09);color:var(--gm-danger)}
+.waiz-admin .gp-rq .rcx-offline{margin:0}
+/* Toolbar: search, status, Filters, Export. */
+.gp-rq-bar{display:flex;align-items:center;gap:10px}
+.gp-rq-search{position:relative;display:flex;align-items:center;flex:1 1 300px;max-width:480px;margin:0}
+.gp-rq-search .gm-ic{position:absolute;left:11px;width:17px;height:17px;color:var(--gm-muted);pointer-events:none}
+.waiz-admin .gp-rq-search input{width:100%;height:36px;padding:0 12px 0 36px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background:var(--gm-surface);color:var(--gm-text);font:500 13.5px/1 var(--gm-font)}
+.gp-rq-status{position:relative;display:inline-flex;align-items:center;margin:0}
+.gp-rq-status>span{position:absolute;left:12px;color:var(--gm-text-2);font-size:13px;pointer-events:none}
+.waiz-admin .gp-rq-status select{width:auto;max-width:300px;height:36px;padding:0 12px 0 62px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background-color:var(--gm-surface);color:var(--gm-text);font:600 13.5px/1 var(--gm-font);cursor:pointer}
+.gp-rq-bar .gp-btn{height:36px}
+.gp-rq-fn{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--gm-accent);color:var(--gm-on-accent);font-size:11.5px;font-weight:700}
+.gp-rq-fn[hidden]{display:none}
+.gp-rq-export{margin-left:auto}
+/* Bulk bar: only while something is selected (the script sets hidden; the class used to override it). */
+.waiz-admin .gp-rq .rcx-bulk{position:static;margin:0;padding:7px 10px 7px 14px;border:1px solid rgba(137,215,193,.4);border-radius:10px;background:rgba(137,215,193,.07);font-size:13.5px;font-weight:600}
+.waiz-admin .gp-rq #rcBulk[hidden]{display:none}
+.waiz-admin .gp-rq .rcx-bulk .rc-act{height:30px;padding:0 12px;border-radius:8px;font-size:13px}
+/* The queue table. */
+.waiz-admin .gp-rq .rc-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid var(--gm-border);border-radius:12px;overscroll-behavior:contain}
+.waiz-admin .gp-rq .rc-table{min-width:780px;font-size:14px}
+.waiz-admin .gp-rq .rc-table thead th{position:sticky;top:0;z-index:2;height:38px;padding:0 10px;border-bottom:1px solid var(--gm-border);background:var(--gm-raised);color:var(--gm-text-2);font-size:12.5px;font-weight:600;letter-spacing:0;text-align:left;text-transform:none;white-space:nowrap}
+.waiz-admin .gp-rq .rc-table thead th[data-rc-sort]::after{content:" ⇅";color:var(--gm-muted);font-size:11px}
+.waiz-admin .gp-rq .rc-table thead th[data-rc-sort].on::after{content:" ▾";color:var(--gm-accent)}
+.waiz-admin .gp-rq .rc-table thead th[data-rc-sort].on[aria-sort="ascending"]::after{content:" ▴"}
+.waiz-admin .gp-rq .rc-table tbody td{height:52px;padding:6px 10px;border-bottom:1px solid rgba(164,178,190,.09)}
+.waiz-admin .gp-rq .rc-table tbody tr:hover{background:rgba(164,178,190,.04)}
+.waiz-admin .gp-rq .rc-c-app{width:44px}
+.waiz-admin .gp-rq .rc-app-mark{width:26px;height:26px;object-fit:contain;border-radius:7px}
+.waiz-admin .gp-rq .rc-user b,.waiz-admin .gp-rq .rc-c-amt b{font-size:14px;font-weight:600}
+.waiz-admin .gp-rq .rc-user small,.waiz-admin .gp-rq .rc-c-amt small{color:var(--gm-muted);font-size:12px}
+.waiz-admin .gp-rq .rc-c-amt b{font-variant-numeric:tabular-nums}
+.waiz-admin .gp-rq .rc-c-mth{width:auto}
+.waiz-admin .gp-rq .rc-c-when{color:var(--gm-text-2);font-size:13px;font-variant-numeric:tabular-nums}
+.rcx-via{display:flex;align-items:center;gap:9px;min-width:0}
+.waiz-admin .rcx-via img{width:26px;height:26px;flex:none;border-radius:7px;object-fit:contain}
+.rcx-via>span{display:grid;min-width:0}
+.rcx-via b{overflow:hidden;font-size:13.5px;font-weight:600;text-overflow:ellipsis;white-space:nowrap}
+.rcx-via small{max-width:190px;overflow:hidden;color:var(--gm-muted);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+/* Status chips keep each status's own colour; the word is display-only. */
+.waiz-admin .gp-rq .rc-status,.waiz-admin #rcRowModal .rc-status{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none;white-space:nowrap}
+.rc-status>i{width:6px;height:6px;flex:none;border-radius:50%;background:currentColor}
+/* Row actions: Review opens the drawer; ⋯ holds the row's own decisions. */
+.rcx-acts{display:inline-flex;align-items:center;gap:6px}
+/* An app whose database did not answer: a calm note with a retry, and a dimmed chip (2026-11-06). */
+.waiz-admin .rcx-offline{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0;padding:9px 10px 9px 14px;border:1px solid rgba(232,189,114,.38);border-radius:10px;background:rgba(232,189,114,.08);color:var(--gm-text-2);font-size:13px;line-height:1.45}
+.waiz-admin .rcx-offline[hidden]{display:none}
+.waiz-admin .rcx-offline b{color:var(--gm-warn)}
+.waiz-admin .rcx-offline>span{flex:1 1 220px;min-width:0}
+.waiz-admin .rcx-offline .gp-btn{height:32px}
+.waiz-admin .rc-chip.is-offline{opacity:.55}
+.waiz-admin .rc-chip.is-offline::after{content:"queue unavailable";margin-left:6px;color:var(--gm-warn);font-size:11px;font-weight:600}
+.rcx-review{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border:1px solid rgba(137,215,193,.5);border-radius:8px;background:transparent;color:var(--gm-accent);font:600 13px/1 var(--gm-font);white-space:nowrap;cursor:pointer;transition:background-color .14s var(--gm-ease)}
+.rcx-review:hover{background:rgba(137,215,193,.1)}
+.rcx-review:focus-visible,.waiz-admin .gp-rq .rcx-more:focus-visible{outline:2px solid var(--gm-accent);outline-offset:1px}
+.rcx-menu{position:relative;display:inline-flex}
+.waiz-admin .gp-rq .rcx-more{display:grid;place-items:center;width:30px;min-width:0;height:30px;margin:0;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--gm-text-2);font-size:18px;line-height:1;cursor:pointer}
+.waiz-admin .gp-rq .rcx-more:hover,.waiz-admin .gp-rq .rcx-menu.open .rcx-more{border-color:var(--gm-border-ctl);background:var(--gm-hover);color:var(--gm-text)}
+.rcx-pop{position:absolute;top:calc(100% + 4px);right:0;z-index:6;display:grid;gap:2px;min-width:160px;padding:6px;border:1px solid var(--gm-border-ctl);border-radius:12px;background:var(--gm-raised);box-shadow:var(--gm-lift)}
+.rcx-pop[hidden]{display:none}
+.rcx-menu.up .rcx-pop{top:auto;bottom:calc(100% + 4px)}
+.waiz-admin .gp-rq .rcx-pop .rc-act{display:flex;align-items:center;width:100%;min-width:0;height:34px;margin:0;padding:0 12px;border:0;border-radius:8px;background:transparent;color:var(--gm-text);font:600 13.5px/1 var(--gm-font);text-align:left}
+.waiz-admin .gp-rq .rcx-pop .rc-act:hover,.waiz-admin .gp-rq .rcx-pop .rc-act:focus-visible{transform:none;background:var(--gm-hover);outline:0}
+.waiz-admin .gp-rq .rcx-pop .rc-act.ok{color:var(--gm-accent)}
+.waiz-admin .gp-rq .rcx-pop .rc-act.no{color:var(--gm-danger)}
+/* Footer: count, rows per page, pager. */
+.gp-rq-foot{display:flex;align-items:center;gap:16px;padding-top:2px}
+.waiz-admin .gp-rq .rc-result-count{margin:0 auto 0 0;color:var(--gm-text-2);font-size:13px}
+.gp-rq-rows{display:inline-flex;align-items:center;gap:8px;margin:0;color:var(--gm-text-2);font-size:13px}
+.waiz-admin .gp-rq-rows select{height:32px;padding:0 26px 0 10px;border:1px solid var(--gm-border-ctl);border-radius:8px;background-color:var(--gm-surface);color:var(--gm-text);font:600 13px/1 var(--gm-font)}
+.waiz-admin .gp-rq .rc-pages{margin:0;gap:8px}
+.waiz-admin .gp-rq .rc-pages[hidden]{display:none}
+.waiz-admin .gp-rq .rc-pages span{min-width:0;color:var(--gm-text-2);font-size:13px}
+.waiz-admin .gp-rq .rc-pages .gp-btn{height:32px}
+.waiz-admin .gp-rq .rc-pages .gp-btn:disabled{opacity:.45}
+/* By app dialog: one row per app. */
+.waiz-admin .gp-rq-apps-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.waiz-admin .gp-rq-apps-list .redeem-app-card{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-surface);color:var(--gm-text);text-decoration:none;transition:border-color .14s var(--gm-ease),background-color .14s var(--gm-ease)}
+.waiz-admin .gp-rq-apps-list .redeem-app-card:hover{transform:none;border-color:#41515C;background:var(--gm-hover)}
+.waiz-admin .gp-rq-apps-list .redeem-app-card>img{width:32px;height:32px;flex:none;border-radius:9px;object-fit:contain}
+.gp-rq-n,.gp-rq-v{display:grid;justify-items:end;flex:none;min-width:64px}
+.gp-rq-v{min-width:110px}
+.gp-rq-n strong,.gp-rq-v strong{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}
+.gp-rq-n small,.gp-rq-v small{color:var(--gm-muted);font-size:11.5px}
+.waiz-admin .gp-rq-apps-list .redeem-app-card .gm-chev{width:16px;height:16px;flex:none;color:var(--gm-muted)}
+.waiz-admin .gp-rq-apps-list .rcx-offline-card{opacity:.6;filter:none}
+.waiz-admin .gp-rq-apps-list .rcx-offline-card .gp-t small::after{content:" · unreachable";color:var(--gm-danger)}
+/* Filters drawer (narrow). */
+.waiz-admin .dash-modal.gp-drawer.gp-drawer-sm>.modal-dialog{width:min(400px,100%)}
+.gp-rq-filters{display:grid;align-content:start;gap:14px}
+.gp-rq-filters label{display:grid;gap:6px;margin:0;color:var(--gm-text-2);font-size:13px;font-weight:550}
+.waiz-admin .gp-rq-filters input,.waiz-admin .gp-rq-filters select{width:100%;height:38px;padding:0 10px;border:1px solid var(--gm-border-ctl);border-radius:var(--gm-r-ctl);background-color:var(--gm-surface);color:var(--gm-text);font:500 13.5px/1 var(--gm-font);color-scheme:dark}
+.gp-rq-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gp-rq-filters .gp-sub{margin:0}
+/* Review drawer. */
+.waiz-admin #rcRowModal .modal-dialog>header{padding:16px 18px 12px 20px}
+.waiz-admin #rcRowModal .gp-drawer-body{display:flex;flex-direction:column;gap:12px}
+.rcd-ref{display:flex;align-items:center;gap:10px;margin:0;color:var(--gm-text-2);font-size:13.5px}
+.rcd-sum{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--gm-border);border-radius:12px;background:var(--gm-surface)}
+.rcd-sum>img{width:40px;height:40px;flex:none;border-radius:10px;object-fit:contain}
+.rcd-sum>span{display:grid;gap:2px;min-width:0}
+.rcd-sum b{overflow:hidden;font-size:15px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.rcd-sum small{color:var(--gm-text-2);font-size:12.5px}
+.rcd-sum .rcd-amt{margin-left:auto;padding-left:14px;border-left:1px solid var(--gm-border);text-align:right}
+.rcd-sum .rcd-amt b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.rcd-pane{display:grid;align-content:start;gap:10px}
+.gp-dl.gp-dl-2{grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr) minmax(90px,.8fr) minmax(0,1.2fr);column-gap:10px}
+.gp-dl.gp-dl-2>dt,.gp-dl.gp-dl-2>dd{padding:8px 2px;font-size:13px}
+.gp-dl.gp-dl-2>dd{display:flex;align-items:center;gap:6px;font-weight:550}
+.gp-dl.gp-dl-2 dd small{color:var(--gm-muted);font-size:11.5px}
+.gp-dl.gp-dl-2 .rc-wallet-mark{width:20px;height:20px;border-radius:5px;object-fit:contain}
+.waiz-admin #rcRowModal .wz-form label{display:grid;gap:6px;margin:0;color:var(--gm-text-2);font-size:13px}
+.waiz-admin #rcRowModal #rcdAcct{height:38px;border-color:var(--gm-border-ctl);background:var(--gm-surface);color:var(--gm-text);font:500 13.5px/1 var(--gm-font)}
+.waiz-admin #rcRowModal #rcdReveal{justify-self:start}
+.waiz-admin #rcRowModal .rcx-qr{margin:0;padding:10px;background:var(--gm-surface)}
+.waiz-admin #rcRowModal .rcx-qr img{width:min(200px,100%)}
+.rcd-note{margin:0;color:var(--gm-text-2);font-size:13px;font-style:italic}
+.rcd-links{display:flex;flex-wrap:wrap;gap:8px 18px;margin:2px 0 0}
+.waiz-admin #rcRowModal .rcx-hist li{border-color:var(--gm-border);background:var(--gm-surface)}
+.waiz-admin #rcRowModal .rcx-h4{margin:0 0 6px;color:var(--gm-text-2);font-size:12.5px;letter-spacing:.04em}
+.waiz-admin #rcRowModal .gp-drawer-foot .gp-btn{height:38px;padding:0 16px}
+.gp-btn.danger{border-color:rgba(242,141,155,.5);color:var(--gm-danger)}
+.gp-btn.danger:hover{background:rgba(242,141,155,.1)}
+.gp-btn.mint-fill{border-color:transparent;background:var(--gm-accent);color:var(--gm-on-accent)}
+.gp-btn.mint-fill:hover{background:var(--gm-accent-strong)}
+/* Decline dialog: compact. */
+.waiz-admin #rcDeclineModal .modal-dialog{width:min(480px,calc(100vw - 32px))}
+/* Bot receipt: tabs over one form, Save always visible. */
+.waiz-admin .gp-rq-receipt .modal-dialog{grid-template-rows:auto auto minmax(0,1fr) auto;width:min(980px,calc(100vw - 32px))}
+.gp-rq-rtabs{padding:12px 20px 0}
+.waiz-admin .gp-rq-receipt .gm-dlg-body{padding-top:14px}
+.gp-rq-rpane[data-gp-pane="receipts"]{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.gp-rq-rside{display:grid;gap:4px}
+.waiz-admin .gp-rq-receipt .wz-receipt-preview{margin:0}
+.waiz-admin .gp-rq-receipt .rcr-apps{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.gp-rq-more summary{color:var(--gm-text-2);font-size:13px;font-weight:600;cursor:pointer}
+.gp-rq-more p{margin:8px 0 0}
+.waiz-admin .gp-rq-receipt .gm-dlg-foot .form-message{margin:0 auto 0 0}
+@media (max-width:1023px){
+  .gp-rq-sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-rq-sum>:last-child{grid-column:1/-1}
+  .gp-rq-bar{flex-wrap:wrap}
+  .gp-rq-search{flex-basis:100%;max-width:none}
+  .gp-rq-rpane[data-gp-pane="receipts"]{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .gp-rq-sum{grid-template-columns:minmax(0,1fr)}
+  .gp-rq-export{margin-left:0}
+  .gp-rq-foot{flex-wrap:wrap;gap:8px 12px}
+  .gp-dl.gp-dl-2{grid-template-columns:minmax(100px,38%) minmax(0,1fr)}
+  .rcd-sum{flex-wrap:wrap}
+  .rcd-sum .rcd-amt{margin-left:0;padding-left:0;border-left:0;text-align:left}
+}
+@media (min-width:1024px) and (max-height:799px){
+  .waiz-admin .gp-rq .rc-table tbody td{height:46px}
+  .gp-rq-q{gap:8px}
+}
+.gp-rq-show{display:flex;width:100%;margin:0 0 10px}
+.gp-rq-show button{flex:1 1 0}
+.gp-rq-show button[aria-pressed="true"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+#rcrPreview[data-show="approved"] .wz-receipt-row:nth-of-type(2),#rcrPreview[data-show="declined"] .wz-receipt-row:nth-of-type(1){display:none}
+/* Phones: two figures per row; long amounts wrap instead of being cut, warnings wrap instead of overflowing. */
+.waiz-admin .pald-admin .gp-ledger .pa-table{min-width:560px}
+@media (max-width:640px){
+  .gp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-kpis .gm-kpi{min-height:0;padding:12px 14px}
+  .gp-kpis .gm-kpi strong,.gp-kpis .gm-kpi strong.gp-amt{font-size:22px;white-space:normal;overflow-wrap:anywhere}
+  .gp-kpis .gm-kpi small{white-space:normal}
+  .gp-alert{flex-wrap:wrap;row-gap:6px;padding:10px 12px}
+  .gp-alert>.gp-sep{display:none}
+  .gp-alert>.gp-chip{margin-left:0}
+  .gp-rq-sum{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}
+  .gp-rq-sum>:nth-child(2){grid-column:1/-1}
+  .gp-pe-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---- 18. Dialogs on every page (2026-11-05) ---------------------------------------------------------------
+   On large screens the wide dialogs use the room they have, so their grids and tables need fewer rows and less
+   sideways scrolling. Headers stay pinned and form footers stay in view (sections 8 and 15); nothing else moves. */
+@media (min-width:1280px) and (min-height:700px){
+  .waiz-admin .dash-modal .modal-dialog.wide,.waiz-admin .dash-modal .modal-dialog.wide-dialog{width:min(1040px,calc(100vw - 64px))}
+  .waiz-admin .kr-modal .modal-dialog:not(.wide){width:min(860px,calc(100vw - 64px))}
+  .waiz-admin .kr-modal .modal-dialog.wide{width:min(1080px,calc(100vw - 64px))}
+}
+
+/* ---- 19. Directory pages keep their head, search and pager in place (2026-11-05) ---------------------------
+   The user directories (shared ud-kit and the company directory) let only their table scroll, under a sticky
+   column header, so search and paging stay where the operator left them. */
+@media (min-width:1024px) and (min-height:620px){
+  .waiz-admin main>.module:has(>#udHost),.waiz-admin main>.module:has(>.user-directory-panel){display:flex;flex-direction:column}
+  .waiz-admin main>.module:has(>#udHost)>*,.waiz-admin main>.module:has(>.user-directory-panel)>*{flex:none}
+  .waiz-admin main>.module>#udHost{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+  .waiz-admin #udHost>.ud{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+  .waiz-admin #udHost>.ud>*{flex:none}
+  .waiz-admin #udHost>.ud>.ud-table-wrap{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .waiz-admin #udHost .ud-table thead th{position:sticky;top:0;z-index:1;background:var(--gm-raised)}
+  .waiz-admin main>.module>.user-directory-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+  .waiz-admin .user-directory-panel>.table-wrap{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .waiz-admin .user-directory-panel thead th{position:sticky;top:0;z-index:1;background:var(--gm-raised)}
+}
+/* Promoters pages: the title row stays; the page's own content scrolls under it when it is long. */
+@media (min-width:1024px) and (min-height:620px){
+  .waiz-admin main>.module>.wpr-admin:not([data-page="overview"]){display:flex;flex-direction:column;gap:var(--gm-gap);height:100%}
+  .waiz-admin .wpr-admin:not([data-page="overview"])>.gp-head{flex:none}
+  .waiz-admin .wpr-admin:not([data-page="overview"])>[data-root]{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+}
+/* Learnify Support: the conversation list is the one scrolling region under its tools. */
+@media (min-width:1024px) and (min-height:620px){
+  .waiz-admin main>.module:has(>.panel>#supportCommandList){display:flex;flex-direction:column}
+  .waiz-admin main>.module:has(>.panel>#supportCommandList)>*{flex:none}
+  .waiz-admin main>.module>.panel:has(>#supportCommandList){display:flex;flex:1 1 auto;flex-direction:column;min-height:0}
+  .waiz-admin #supportCommandList{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+}
+/* Announcements: the panel under the tiles lists its items in its own region. */
+@media (min-width:1024px) and (min-height:620px){
+  .waiz-admin main>.module:has(>#annPage){display:flex;flex-direction:column}
+  .waiz-admin main>.module:has(>#annPage)>*{flex:none}
+  .waiz-admin main>.module>#annPage{display:flex;flex:1 1 auto;flex-direction:column;gap:14px;min-height:0}
+  .waiz-admin #annPage>*{flex:none}
+  .waiz-admin #annPage>.cm-panel{display:flex;flex:1 1 auto;flex-direction:column;min-height:180px}
+  .waiz-admin #annPage>.cm-panel>.cm-panel-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+}
+/* Applications and Database & Storage: one row of app cards and one row of bot cards on wide screens. */
+@media (min-width:1280px){
+  .waiz-admin .panel-grid.app-directory{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .waiz-admin .wh-panel .wh-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .waiz-admin .cloud-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .waiz-admin .cloud-help{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+}
+.waiz-admin .app-directory .app-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:12px;padding:14px 16px}
+.waiz-admin .app-directory .app-card>img.app-mark{grid-row:span 1;width:40px;height:40px;margin:0}
+.waiz-admin .app-directory .app-card>h3{align-self:center;margin:0}
+.waiz-admin .app-directory .app-card>p{grid-column:1/-1;margin:8px 0 12px}
+.waiz-admin .app-directory .app-card>.app-card-actions{grid-column:1/-1;align-self:end}
+/* Ad Management: one app card at a time, chosen by tabs above it. */
+.waiz-admin .ad-app-grid:has(>.ad-app-tabs){grid-template-columns:minmax(0,1fr)}
+.ad-app-tabs{justify-self:start;max-width:100%;overflow-x:auto}
+.ad-tab-dot{display:inline-block;width:6px;height:6px;margin-left:8px;border-radius:50%;background:#55646F;vertical-align:1px}
+.ad-tab-dot.on{background:var(--gm-ok)}
+.gp-tabs button[aria-selected="true"] .ad-tab-dot{background:var(--gm-on-accent)}
+@media (min-width:1280px){
+  .waiz-admin .ad-app-grid:has(>.ad-app-tabs) .ad-app-card{column-count:2;column-gap:28px}
+  .waiz-admin .ad-app-grid:has(>.ad-app-tabs) .ad-app-card>*{break-inside:avoid}
+  .waiz-admin .ad-app-grid:has(>.ad-app-tabs) .ad-app-card>.section-title{column-span:all}
+}
+/* Learnify Quiz bank (and pages built the same way): the question list scrolls inside its panel. */
+@media (min-width:1024px) and (min-height:620px){
+  .waiz-admin main>.module:has(>.management-head):has(>.management-summary):has(>.panel.compact){display:flex;flex-direction:column}
+  .waiz-admin main>.module:has(>.management-head):has(>.management-summary)>*{flex:none}
+  .waiz-admin main>.module:has(>.management-head):has(>.management-summary)>.panel.compact:last-of-type{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain}
+  .waiz-admin main>.module:has(>.management-head):has(>.management-summary)>.panel.compact:last-of-type>*{flex:none}
+  .waiz-admin main>.module:has(>.management-head):has(>.management-summary)>.panel.compact:last-of-type thead th{position:sticky;top:0;z-index:1;background:var(--gm-raised)}
+}
+
+/* Overview (2026-11-12): five KPI cards with "Online today", and each app's "today" under its online count. */
+.gm-kpis{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:1180px){.gm-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.gm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gm-kpis>:last-child:nth-child(odd){grid-column:1/-1}}
+.gm-on-today{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:#8A97A6;white-space:nowrap}
+
+/* Redeem center — account name and number apart, each ready to copy (owner, 2026-12-08: "seperate the display of account
+   name and account address … add a button copy … in the table … so that no need admin to click the user"). */
+.waiz-admin .gp-rq .rc-c-accn{min-width:120px;max-width:210px}
+.waiz-admin .gp-rq .rc-c-acct{min-width:160px}
+.rcx-name{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--gm-text);overflow-wrap:anywhere}
+.rcx-none{color:var(--gm-muted)}
+.rcx-acct{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.rcx-acct code{padding:3px 8px;border-radius:7px;background:var(--gm-hover);color:var(--gm-text);font:600 12.5px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;overflow-wrap:anywhere;white-space:normal}
+.rcx-copy{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid var(--gm-border-ctl);border-radius:9px;background:var(--gm-surface);color:var(--gm-text-2);cursor:pointer;transition:background .16s var(--gm-ease),color .16s var(--gm-ease),transform .16s var(--gm-ease),border-color .16s var(--gm-ease)}
+.rcx-copy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rcx-copy:hover{background:var(--gm-hover);color:var(--gm-accent);border-color:var(--gm-accent)}
+.rcx-copy:active{transform:scale(.92)}
+.rcx-copy:disabled{opacity:.55;cursor:progress}
+.rcx-copied .rcx-copy,.rcx-copy.rcx-copied{background:color-mix(in srgb,var(--gm-ok) 18%,transparent);border-color:var(--gm-ok);color:var(--gm-ok)}
+.rcx-qr-link{font-size:13px;font-weight:600;color:var(--gm-accent)}
+.rcx-dest{display:grid;gap:10px;margin:2px 0 10px}
+.rcx-dest label{display:grid;gap:4px}
+.rcx-field{display:flex;align-items:center;gap:6px}
+.rcx-field input{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+/* 2026-12-19 (owner: "do not add like reveal full … easy to copy"): every destination arrives in full; the number, the name
+   and a TON memo are each one tap to copy (the text itself is a button, so the whole chip is the target). */
+.rcx-tap{display:inline;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:copy;border-radius:7px}
+.rcx-tap:focus-visible{outline:2px solid var(--gm-accent);outline-offset:2px}
+.rcx-tap:hover code{background:color-mix(in srgb,var(--gm-accent) 14%,var(--gm-hover));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gm-accent) 45%,transparent)}
+.rcx-copied .rcx-tap code{background:color-mix(in srgb,var(--gm-ok) 18%,transparent);box-shadow:inset 0 0 0 1px var(--gm-ok)}
+.rcx-namebox{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.rcx-namebox .rcx-name{display:inline}
+.rcx-namebox .rcx-tap:hover{color:var(--gm-accent)}
+.rcx-copy-sm{width:24px;height:24px;border-radius:7px;opacity:.7}
+.rcx-copy-sm svg{width:13px;height:13px}
+.rcx-namebox:hover .rcx-copy-sm,.rcx-copy-sm:focus-visible{opacity:1}
+.rcx-copied .rcx-copy-sm{opacity:1;background:color-mix(in srgb,var(--gm-ok) 18%,transparent);border-color:var(--gm-ok);color:var(--gm-ok)}
+.rcx-memo{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;color:var(--gm-text-2)}
+.rcx-memo small{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:10.5px;color:var(--gm-muted)}
+.rcx-memo code{padding:2px 7px;border-radius:6px;background:var(--gm-hover);font:600 12px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.rcx-acct.is-masked code{opacity:.72}
+/* Hearnify › Redemptions and Tracearn › Withdrawals payout cells: method, then the name and the number to copy, stacked */
+.hf-pay .rcx-namebox,.hf-pay .rcx-acct{display:flex;width:max-content;max-width:100%;margin-top:5px}
+.rcx-warn{margin:-2px 0 10px;padding:8px 10px;border-radius:9px;border:1px solid color-mix(in srgb,var(--gm-warn,#F59E0B) 45%,transparent);background:color-mix(in srgb,var(--gm-warn,#F59E0B) 10%,transparent);font-size:12.5px;color:var(--gm-text)}

@@ -1,0 +1,14 @@
+# Learnify
+
+> Learnify is a free quiz and learning Mini App on Telegram by Waiz Earn: 20-question quizzes (12 seconds per question), a Weekly Exam with a built-in Reviewer, 1v1 quiz battles, daily missions and a weekly ranking.
+
+Learnify is free and runs inside Telegram (no download). Rewards and their requirements are shown inside the app; there are no guaranteed earnings.
+
+## Links
+
+- [Learnify website](https://learnify.waizearn.com/)
+- [Open Learnify in Telegram](https://t.me/learnifyapp_bot/waizapp)
+- [Waiz Earn — all apps](https://waizearn.com/)
+- [Privacy policy](https://waizearn.com/privacy)
+- [Terms of use](https://waizearn.com/terms)
+- [Contact](mailto:contact@waizearn.com)

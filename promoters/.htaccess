@@ -1,0 +1,43 @@
+# Waiz Earn Promoters — module routing and protection.
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Opened directly as a page (Sec-Fetch-Dest: document), a style, script or font goes to the site's home page instead
+# (2026-11-14, same rule as public_html/.htaccess). Page loads and API calls never send that value.
+RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+RewriteCond $0#%{REQUEST_URI} ^([^#]*)#(.*)promoters/\1$
+RewriteRule ^.*\.(?:css|js|mjs|map|woff2?|ttf|otf|eot)$ %2 [R=302,L,E=waiz_doc_block:1]
+
+# Addresses of the retired programme answer 410 Gone (its OAuth flow, media links and PayPal webhook).
+RewriteRule ^(?:oauth|media|webhooks)(?:/|$) - [G,L]
+
+# Apache/CGI drops the Authorization header before PHP sees it. The member API
+# sends its session in X-Pm-Session, but keep Authorization readable for any
+# client that uses it.
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# Source, configuration, migrations, tests and translations are never served.
+RewriteRule ^(?:config|lib|services|repositories|providers|database|tests|bin|views|lang|storage|src|i18n|next)(?:/|$) - [F,L]
+
+# Member + public JSON API: one front controller.
+RewriteRule ^api/(?!index\.php$)(.*)$ api/index.php?__route=$1 [L,QSA]
+
+# Public programme pages without the trailing slash.
+RewriteRule ^(showcase|rules|privacy|terms)$ $1/ [R=301,L]
+</IfModule>
+
+<FilesMatch "^(?:bootstrap\.php|.*\.(?:sql|md|log|json|lock|dist))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()"
+</IfModule>

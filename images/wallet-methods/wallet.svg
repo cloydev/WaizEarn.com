@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Wallet">
+  <title>Wallet</title>
+  <!-- Fallback for any payout method with no mark of its own. -->
+  <rect x="3" y="3" width="42" height="42" rx="11" fill="#2f2950"/>
+  <path d="M11 16h22a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#fff8dc"/>
+  <path d="M11 16v-1.5A2.5 2.5 0 0 1 13.5 12H29a2 2 0 0 1 2 2v2z" fill="#ffd166"/>
+  <path d="M31 23h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7a4 4 0 0 1 0-8z" fill="#ffd166"/>
+  <circle cx="33.5" cy="27" r="2" fill="#2f2950"/>
+</svg>

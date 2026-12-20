@@ -1,0 +1,5 @@
+# Hearnify — https://hearnify.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://hearnify.waizearn.com/sitemap.xml

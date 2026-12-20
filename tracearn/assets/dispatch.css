@@ -1,0 +1,28 @@
+.dp-track{display:flex;justify-content:space-between;font-size:14px;align-items:center;color:#dac4ff;margin:0 0 12px}
+.dp-track b{color:#fff}
+.dp-crate{padding:10px;border-radius:22px;background:linear-gradient(100deg,#100d1b9c,#32224499),url(market.webp) center/cover;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;border:1px solid #c4a3ff59}
+.dp-crate>*{display:grid;place-items:center;border-radius:15px;border:1px solid #d4b6ff47;background:#0e0b1d96;min-width:0;height:clamp(49px,9dvh,90px)}
+.dp-crate button{box-shadow:0 4px 0 #100c1e,inset 0 1px 1px #e5caff75;background:linear-gradient(150deg,#47365af5,#171428f5);transition:transform .15s ease,border-color .15s}
+.dp-crate button[data-kind="3"],.dp-crate button[data-kind="4"]{background:radial-gradient(#8d5929,#382033);border-color:#f7cd80}
+.dp-crate button[aria-pressed="true"]{border-color:#fff;box-shadow:inset 0 0 16px #b078ff91,0 0 12px #b375ff;transform:translateY(-3px)}
+.dp-crate button:active{transform:scale(.94)}
+.dp-crate .icon,.dp-vault .icon{width:clamp(34px,11vw,54px);height:clamp(34px,11vw,54px);display:block}
+.dp-hint{font-size:14px;line-height:1.35;min-height:2.7em;text-align:center;color:#eadfff;margin:12px 0}
+.dp-vault{display:flex;gap:12px;align-items:center;padding:13px 12px;width:100%;border-radius:17px;background:linear-gradient(120deg,#382646,#231c32);border:1px solid #c896ff45;margin-top:12px;text-align:left}
+.dp-vault span{flex:1;min-width:0;display:grid;gap:6px;font-size:14px}
+.dp-vault small{color:#d6c5ea}
+.dp-vault progress{width:100%;height:7px;accent-color:#d3acff}
+.dp-vault strong{font-size:25px;color:#dec5ff}
+#sponsorTask:not(:empty){padding:10px;border-radius:14px;background:#3d2f51;margin-top:10px}
+@media(max-height:465px){
+ .dp-track{margin-bottom:5px;font-size:12px}.dp-crate{padding:5px;gap:4px}.dp-crate>*{height:44px}.dp-crate .icon{width:34px;height:34px}
+ .dp-vault{padding:6px;margin-top:3px}.dp-vault span{gap:1px}.dp-hint{min-height:0;font-size:12px;margin:6px}
+}
+@media(prefers-reduced-motion:reduce){.dp-crate button{transition:none}}
+.still .dp-crate button{transition:none}
+.dp-lesson{color:#f3dcff;font-weight:700;padding:6px;font-size:13px}
+@media(max-height:620px) and (orientation:portrait){
+ #sheet .tutorial-index{gap:4px}
+ #sheet .tutorial-index .choice{min-height:52px;padding:3px 7px}
+ #sheet .tutorial-index .choice small{font-size:11px}
+}

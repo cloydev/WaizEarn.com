@@ -1,0 +1,5 @@
+Fonts used by Waiz Link Studio public pages (self-hosted, Latin subset, unmodified):
+  Sora              (sora-latin.v1.woff2)     — Copyright 2019 The Sora Project Authors
+  DM Sans           (dmsans-latin.v1.woff2)   — Copyright 2014 The DM Sans Project Authors
+  DM Serif Display  (dmserif-latin.v1.woff2)  — Copyright 2014 The DM Serif Display Project Authors
+All three are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

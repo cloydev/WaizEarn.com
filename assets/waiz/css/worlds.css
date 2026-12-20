@@ -1,0 +1,202 @@
+/* Do not invalidate inherited colours in hundreds of unrelated elements
+   when the active scene changes. The scene and its controls own the accents. */
+:root[data-modules~="chooser"][data-world] {
+  --w-base:#071526; --acc:#8FE3F2; --acc-2:#B8A4FF; --acc-ink:#04212A;
+  --acc-text:#8FE3F2; --acc-rgb:143 227 242; --acc2-rgb:184 164 255;
+}
+:root[data-modules~="chooser"][data-theme="light"][data-world] {--acc-text:#16446a}
+#choose .btn-tg,#choose .btn-tg::before,#choose .btn-tg::after,#choose .btn-tg .tg-ring,
+:root[data-modules~="chooser"] :is(.hdr-edge path,.hdr-sweep)::before,
+:root[data-modules~="chooser"] .hdr-edge path {animation:none!important}
+#choose .btn-tg .tg-ring {display:none}
+/* Game light is confined to the scene and the frame. No canvas, full-screen
+   blur or per-frame paint of the artwork. */
+.wz-atmosphere, .wz-flight {
+  --glow:var(--acc,var(--accent,#bd9aff)); --glint:var(--acc-2,var(--accent-soft,#7fecff));
+  position:absolute; pointer-events:none; user-select:none;
+}
+.wz-atmosphere, .wz-air { position:absolute; inset:0; overflow:hidden; contain:strict }
+.wz-atmosphere[hidden] { display:none }
+.wz-horizon { position:absolute; inset:15% 4%; opacity:0;
+  background:radial-gradient(ellipse closest-side,transparent 58%,color-mix(in srgb,var(--glow) 36%,transparent) 79%,transparent); }
+.wz-dust {
+  position:absolute; width:var(--size); height:var(--size); color:var(--glow);
+  background:currentColor; opacity:0;
+  animation:wz-rise calc(6s + 6s * var(--seed)) ease-in-out var(--wait) infinite;
+}
+.wz-dust:nth-child(3n) { color:var(--glint) }
+.wz-dust:nth-child(4n) { color:#fff9de }
+.wz-air .wz-dust::before { content:""; position:absolute; inset:30%; background:white; border-radius:50% }
+/* Learnify • floating prism facets */
+[data-scene="learnify"] .wz-dust {
+  clip-path:polygon(50% 0,94% 42%,50% 100%,6% 42%);
+  background:conic-gradient(from 30deg,#fff,var(--glow),#645aff 48%,#fff,var(--glint),#fff);
+  animation-name:wz-prism;
+}
+@keyframes wz-prism {
+  0% { opacity:0; transform:translate(0,52px) scale(.3) rotate(22deg) }
+  42% { opacity:.85; transform:translate(12px,0) scale(1) rotate(75deg) }
+  100% { opacity:0; transform:translate(2px,-94px) scale(.35) rotate(180deg) }
+}
+/* Hearnify • bubbles drifting up through the blue light */
+[data-scene="hearnify"] .wz-dust {
+  border-radius:50%; background:radial-gradient(circle at 31% 22%,#fff 3%,#adfff957 16%,transparent 50%,#adfff987 72%);
+  box-shadow:inset 0 0 0 1px #a0ffffa6,0 0 8px #75ffdf42;
+}
+[data-scene="hearnify"] .wz-dust::before { display:none }
+@keyframes wz-rise {
+  0% {opacity:0; transform:translate(-6px,100px) scale(.4)}
+  28% {opacity:.82}
+  52% {opacity:.44; transform:translate(14px,-12px) scale(1)}
+  100% {opacity:0; transform:translate(-8px,-165px) scale(.74)}
+}
+/* Pald Earn • small gold meteors */
+[data-scene="paldearn"] .wz-dust {
+  width:calc(var(--size) * 3);height:2px;border-radius:100%;
+  background:linear-gradient(90deg,#fff,#ffde89,transparent);
+  box-shadow:0 1px 6px #ffd89666; animation-name:wz-meteor;
+}
+[data-scene="paldearn"] .wz-dust::before {inset:-1px auto auto 0;width:4px;height:4px;box-shadow:0 0 6px 1px gold}
+@keyframes wz-meteor {
+  0%,72% {opacity:0;transform:translate(85px,-42px) rotate(-28deg) scaleX(.2)}
+  78% {opacity:.93}
+  92%,100% {opacity:0;transform:translate(-120px,66px) rotate(-28deg) scaleX(1.2)}
+}
+/* Tracearn • rain picked up by tram lights */
+[data-scene="tracearn"] .wz-dust {
+  width:1px;height:calc(var(--size) * 2.9);
+  background:linear-gradient(transparent,#f0e8ff); animation:wz-rain calc(1.1s + var(--seed) * 1.25s) linear var(--wait) infinite;
+}
+[data-scene="tracearn"] .wz-dust:nth-child(4n) {
+  width:5px;height:5px;border-radius:50%;box-shadow:0 0 9px 2px #ffab50;background:#fff7bc;
+  animation:wz-lantern 4.8s ease-in-out var(--wait) infinite;
+}
+@keyframes wz-rain {
+  from {opacity:0;transform:translate(28px,-130px) rotate(11deg)}
+  30%,51% {opacity:.42}
+  to {opacity:0;transform:translate(-26px,150px) rotate(11deg)}
+}
+@keyframes wz-lantern {0%,100% {opacity:0;transform:scale(.3)}55% {opacity:.9;transform:scale(1)}}
+/* SlumberLoot • four-point star stitches */
+[data-scene="slumberloot"] .wz-dust, .wz-spark {
+  clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);
+  background:radial-gradient(circle,#fff 8%,#ffeb9f 34%,var(--glow) 72%);
+}
+[data-scene="slumberloot"] .wz-dust {
+  width:calc(var(--size) * 1.35); height:calc(var(--size) * 1.65);
+  animation:wz-dream calc(3.6s + var(--seed) * 4s) ease-in-out var(--wait) infinite;
+}
+@keyframes wz-dream {
+  from {opacity:0;transform:translate(-4px,19px) scale(.25) rotate(-32deg)}
+  46% {opacity:1;transform:translate(8px,-4px) scale(1) rotate(0deg)}
+  to {opacity:0;transform:translate(0,-30px) scale(.28) rotate(32deg)}
+}
+/* Fusearn • convection currents of bright copper embers */
+[data-scene="fusearn"] .wz-dust {
+  width:3px;height:calc(var(--size) * .55);border-radius:80% 12% 75% 28%;
+  background:#ffcf69; box-shadow:0 0 5px 1px #ff892c,0 0 12px 3px #fb441654;
+  animation:wz-ember calc(2.9s + var(--seed) * 3s) ease-out var(--wait) infinite;
+}
+@keyframes wz-ember {
+  from {opacity:0;transform:translate(-19px,110px) scale(.4) rotate(23deg)}
+  25% {opacity:.94}
+  65% {opacity:.7;transform:translate(15px,-15px) rotate(-22deg)}
+  to {opacity:0;transform:translate(31px,-114px) scale(.24) rotate(45deg)}
+}
+.wz-flight {inset:0; z-index:4; display:none}
+.wz-active > .wz-flight {display:block}
+.stage > .wz-flight {left:50%;right:auto;translate:-50% 0;width:var(--w)}
+@media(min-width:1024px) {
+  .stage > .wz-flight {width:var(--W);height:var(--H);margin-block:auto}
+}
+.wz-sweep,.wz-arc,.wz-spark {position:absolute;opacity:0}
+.wz-sweep {
+  top:48%;left:19%;width:62%;height:2px;
+  background:linear-gradient(90deg,transparent,var(--glow),#fff,var(--glint),transparent);
+  box-shadow:0 0 12px var(--glow); border-radius:100%;
+}
+.wz-sweep::after {content:"";position:absolute;top:-18px;bottom:-18px;inset-inline:0;
+  background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--glow) 62%,transparent),transparent)}
+.wz-arc {
+  inset:-10% -14%;border:1px solid transparent;border-top-color:var(--glow);border-bottom-color:var(--glint);
+  border-radius:50%;box-shadow:0 -3px 13px -6px var(--glow),0 4px 11px -6px var(--glint);
+}
+.wz-arc::after {content:"";position:absolute;inset:3px -1%;border:1px solid transparent;
+  border-radius:50%;border-top-color:#ffffffa8;border-bottom-color:#ffffff80;rotate:2deg}
+.wz-spark {width:18px;height:21px}
+.wz-spark:nth-child(3n){width:10px;height:12px}
+.oc-card .wz-arc {inset:-6% -3%}
+.oc-card .wz-spark {width:13px;height:14px}
+.oc-shell .wz-flight {overflow:clip;inset:-8px}
+.oc-shell .wz-air {opacity:.85}
+/* Only the first card controls the intro. The small rail follows the rest. */
+html.wm-intro-on #wmIntro.wz-start {
+  pointer-events:none; text-align:center; font:500 13px/1.4 Manrope,system-ui,sans-serif;
+  cursor:default; animation:none; background:radial-gradient(ellipse at 50% 42%,#1a2345,#070b19 65%);
+}
+#wmIntro.wz-start img { display:block; margin:0 auto; object-fit:contain }
+#wmIntro.wz-start strong {display:block; margin:0 0 16px; font-size:24px}
+#wmIntro.wz-start span {color:#c1d7fc; padding-inline:3px}
+html.wm-intro-on #wmIntro.wz-start.wm-leave {animation:wz-reveal 125ms ease-out forwards}
+@keyframes wz-reveal {to {opacity:0}}
+#wzProgress { position:fixed; top:0; left:0; width:100%; height:2px; z-index:50;
+  pointer-events:none; background:linear-gradient(90deg,#a881ff,#6bcbff 58%,#99ffe9);
+  transform-origin:left;transform:scaleX(var(--wz-progress,0)); transition:transform 140ms ease-out }
+#choose .fx, #choose .stage-floor, #choose .holo, #choose .scan, #choose .rim,
+#choose .portal, #choose .portal-fx, #choose .sparks {display:none}
+#choose .ch-arrow, #choose .ch-play, #choose .resources {
+  -webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(8,11,24,.92);
+}
+#choose .app-card .logo, .oc-shell .oc-mark {
+  filter:none;will-change:auto;
+}
+#choose .app-card .ring, #choose .pill-community, #choose .pill-community::after {
+  animation:none;
+}
+#choose .app-card[data-pos="active"] .logo {animation:wz-bob 6s ease-in-out infinite alternate}
+@keyframes wz-bob {from {transform:translateY(-2px)} to {transform:translateY(3px)}}
+#choose .app-card[data-pos="far"] .logo {will-change:auto}
+.oc-shell .oc-mark,.oc-shell .oc-tab img,.oc-shell .oc-orbit .ring {filter:none}
+.oc-shell .oc-orbit .spark,.oc-shell .oc-orbit .tail,.oc-shell .oc-edge {display:none}
+.oc-shell .oc-atmo,.oc-shell .oc-stars {mix-blend-mode:normal}
+:root:is(.wm-lite,.wm-weak,[data-motion="reduced"],[data-effects="off"]) #choose .app-card .logo {animation:none}
+:root:is(.wm-lite,.wm-weak,[data-motion="reduced"],[data-effects="off"]) #choose .ch-dot span {transition:none}
+#choose .ch-track {transition:translate 300ms cubic-bezier(.22,.9,.27,1)}
+#choose .app-card img {-webkit-user-drag:none;user-select:none}
+#choose .is-dragging .ch-track {transition:none}
+#choose .app-card[data-pos="far"] .shell *, #choose .app-card:not([data-pos="active"]) .logo {
+  animation-play-state:paused; will-change:auto;
+}
+:root[data-effects="full"] #choose .app-card:not([data-pos="far"]) {
+  transition:transform 585ms cubic-bezier(.21,.82,.21,1),opacity 300ms;
+}
+#choose .ch-dot span {transition:transform 200ms ease}
+:root:is(.wm-lite,.wm-weak,.fx-throttled,[data-effects="reduced"]) #choose .app-card:not([data-pos="far"]),
+:root:is(.wm-lite,.wm-weak,.fx-throttled,[data-effects="reduced"]) #choose .ch-track {transition-duration:.18s}
+#choose .ch-dot[aria-current="true"] span {transform:scaleX(1.65);border-radius:10px}
+/* Keep background and card animations independent. Skip offscreen sections
+   when a world changes the inherited palette. */
+.home-section {content-visibility:auto;contain-intrinsic-size:auto 760px}
+#choose .scene, .oc-scene {contain:paint}
+.oc-scene picture, .oc-card-art picture {display:contents}
+html.js #choose .chooser:not(.is-stacked) .app-card[data-pos="far"] {transition:none;content-visibility:hidden}
+#choose .app-card .card-sub,#choose .app-card .card-actions,#choose .app-card .card-status {transition:none}
+#choose .app-card .art, .oc-card-img {will-change:auto}
+:root:is(.wm-lite,.wm-weak,.fx-throttled,[data-wz-auto-lite]) :is(#choose,.oc-shell) :is(.logo,.shine,.oc-orbit,.oc-glint,.oc-scan,.oc-stars,.oc-mark,.oc-atmo,.oc-divider,.oc-card-art,.oc-card-body) {
+  animation:none!important;filter:none!important;will-change:auto
+}
+:root:is(.wm-lite,.wm-weak,.fx-throttled) #choose .app-card .dim {transition:none}
+:root:is(.wm-lite,.wm-weak,.fx-throttled) #choose .app-card:not([data-pos="far"]) {
+  transition:transform 280ms cubic-bezier(.2,.8,.25,1),opacity 180ms
+}
+.wz-active.wz-compact .wz-sweep {top:10%;height:2px}
+.wz-active.wz-compact .wz-sweep::after {display:none}
+:root[data-modules~="chooser"] .site-footer {content-visibility:auto;contain-intrinsic-size:auto 410px}
+:root:is(.wm-lite,.wm-weak,.fx-throttled) .hdr-fx,
+:root:is(.wm-lite,.wm-weak,.fx-throttled) #choose .shine {display:none}
+:root[data-motion="reduced"] #choose .app-card, :root[data-motion="reduced"] #choose .ch-track {transition:none!important}
+@media(prefers-reduced-motion:reduce){
+  .wz-atmosphere,.wz-flight {display:none!important}
+  #choose .app-card .logo {animation:none!important}
+  #choose .app-card,#choose .ch-track {transition:none!important}
+}

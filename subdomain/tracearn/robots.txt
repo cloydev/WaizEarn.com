@@ -1,0 +1,5 @@
+# Tracearn — https://tracearn.waizearn.com/
+User-agent: *
+Allow: /
+
+Sitemap: https://tracearn.waizearn.com/sitemap.xml

@@ -1,0 +1,1 @@
+<?php $hfApiAction='set-language';require __DIR__.'/_dispatch.php';

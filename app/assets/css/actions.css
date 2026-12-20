@@ -1,0 +1,146 @@
+/* ==========================================================================
+   ROW 4 - ticker, disclaimer, and at most two buttons.
+   ========================================================================== */
+.actions{display:flex;flex-direction:column;gap:8px}
+
+.ticker{
+  display:flex;align-items:center;gap:8px;
+  padding:9px 12px;min-height:38px;
+  border:1px solid var(--glass-edge);background:var(--glass);
+  clip-path:polygon(var(--facet-sm) 0,100% 0,100% calc(100% - var(--facet-sm)),
+    calc(100% - var(--facet-sm)) 100%,0 100%,0 var(--facet-sm));
+  perspective:400px;
+}
+.ticker-glyph{color:var(--beam-cyan);font-size:12px;flex:none}
+.ticker-text{
+  flex:1;min-width:0;
+  font-family:var(--font-data);font-size:var(--fs-micro);font-weight:500;
+  color:var(--paper);letter-spacing:.01em;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  transform-origin:center;
+  transition:transform 220ms var(--ease-facet),opacity 220ms var(--ease-facet);
+}
+.ticker-text.flip-out{transform:rotateX(-90deg);opacity:0}
+.ticker-text.flip-in{transform:rotateX(90deg);opacity:0}
+
+.disclaimer{
+  margin:0;color:var(--paper-ghost);font-size:9px;line-height:1.3;
+}
+
+.btn-row{display:flex;gap:8px}
+
+.btn{
+  flex:1;min-width:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;padding:0 14px;
+  border:1px solid transparent;
+  font-family:var(--font-ui);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:.10em;text-transform:uppercase;text-decoration:none;
+  color:var(--paper);cursor:pointer;
+  clip-path:polygon(var(--facet-md) 0,100% 0,100% calc(100% - var(--facet-md)),
+    calc(100% - var(--facet-md)) 100%,0 100%,0 var(--facet-md));
+  transition:transform var(--dur-fast) var(--ease-snap);
+}
+.btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-ico{width:15px;height:15px;flex:none}
+
+/* primary: accent gradient edge over an ink fill */
+.btn.primary{
+  background:
+    linear-gradient(var(--ink-700),var(--ink-700)) padding-box,
+    linear-gradient(100deg,var(--beam-violet),var(--beam-cyan)) border-box;
+  border:1px solid transparent;
+}
+.btn.ghost{
+  background:transparent;border:1px solid var(--glass-edge);color:var(--paper-dim);
+}
+
+/* Extras beyond two, so the row height never grows. */
+.sheet{
+  position:absolute;inset:0;z-index:9;
+  display:grid;align-items:end;
+  background:rgba(6,5,15,.72);
+}
+.sheet[hidden]{display:none}
+.sheet-panel{
+  display:flex;flex-direction:column;gap:8px;
+  padding:14px;
+  border-top:1px solid var(--glass-edge);
+  background:var(--ink-800);
+  animation:sheet-up var(--dur-mid) var(--ease-facet);
+}
+@keyframes sheet-up{from{transform:translateY(100%)}}
+
+/* --- §83/§84 Balance details ---------------------------------------------
+   Tapping the total opens a compact sheet with the per-app breakdown. It is a
+   sheet, not a page: nothing about seeing your own split should navigate. */
+.balance-sheet{
+  position:fixed;inset:0;z-index:20;
+  background:rgba(6,5,15,0);
+  transition:background var(--dur-mid) var(--ease-facet);
+  pointer-events:none;
+}
+.balance-sheet.is-open{background:rgba(6,5,15,.72);pointer-events:auto}
+.balance-sheet[hidden]{display:none}
+
+.balance-panel{
+  position:fixed;left:50%;bottom:0;
+  width:min(100%,480px);
+  transform:translate(-50%,100%);
+  transition:transform var(--dur-mid) var(--ease-facet);
+  border-radius:26px 26px 0 0;
+  border:1px solid var(--glass-edge);border-bottom:0;
+  background:linear-gradient(180deg,var(--ink-700),var(--ink-800));
+  padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);
+  box-shadow:var(--shadow-deep);
+}
+.balance-sheet.is-open .balance-panel{transform:translate(-50%,0)}
+
+.balance-grip{
+  width:38px;height:4px;margin:0 auto 13px;border-radius:999px;
+  background:var(--paper-ghost);opacity:.6;
+}
+.balance-panel h2{
+  margin:0 0 12px;font-family:var(--font-display);font-weight:600;
+  font-size:var(--fs-app);letter-spacing:-.01em;color:var(--paper);
+}
+.balance-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 0;border-bottom:1px solid rgba(160,140,255,.10);
+}
+.balance-row i{
+  width:13px;height:5px;flex:none;background:var(--pip,var(--beam-violet));
+  clip-path:polygon(22% 0,100% 0,78% 100%,0 100%);
+}
+.balance-row b{flex:1;min-width:0;font-size:var(--fs-body);font-weight:500;color:var(--paper)}
+.balance-row span{
+  flex:none;font-family:var(--font-data);font-size:var(--fs-body);
+  color:var(--gold-300);font-variant-numeric:tabular-nums;
+}
+.balance-row.muted b,.balance-row.muted span{color:var(--paper-ghost)}
+.balance-total{
+  display:flex;align-items:baseline;gap:10px;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--glass-edge);
+}
+.balance-total b{flex:1;font-size:var(--fs-body);font-weight:700;color:var(--paper)}
+.balance-total strong{
+  font-family:var(--font-data);font-weight:700;font-size:clamp(19px,5.4vw,24px);
+  color:var(--gold-500);font-variant-numeric:tabular-nums;
+}
+.balance-total small{display:block;margin-top:2px;color:var(--paper-dim);font-size:var(--fs-micro)}
+.balance-close{
+  width:100%;min-height:44px;margin-top:14px;
+  border:1px solid var(--glass-edge);background:transparent;color:var(--paper-dim);
+  font:700 var(--fs-micro)/1 var(--font-ui);letter-spacing:.10em;text-transform:uppercase;
+  cursor:pointer;
+  clip-path:polygon(var(--facet-md) 0,100% 0,100% calc(100% - var(--facet-md)),
+    calc(100% - var(--facet-md)) 100%,0 100%,0 var(--facet-md));
+}
+.purse.tappable{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.purse.tappable:active{transform:scale(.99)}
+.purse-more{
+  grid-column:2;grid-row:1;align-self:center;
+  color:var(--paper-ghost);font-size:var(--fs-micro);
+}

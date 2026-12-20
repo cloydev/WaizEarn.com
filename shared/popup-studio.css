@@ -1,0 +1,225 @@
+/* Popup Studio — the announcement popup of Learnify, Hearnify and Pald Earn, and the dashboard's preview (2026-11-26).
+   One look everywhere: entrance / exit animations, modal effects, a burst on open, premium buttons (styles + effects
+   + 3D) and the close button. Every class starts with wpf- so no app style can collide with it (Pald Earn owns global
+   classes such as .ready). shared/popup-studio.js builds the markup. */
+
+/* ── the dialog (top layer, so it sits above every app screen) ───────────────── */
+dialog.wpf{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:18px;border:0;
+  background:transparent;color:#fff;overflow:hidden;font-family:inherit;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+dialog.wpf[open]{display:flex;align-items:center;justify-content:center}
+dialog.wpf:not([open]){display:none}
+dialog.wpf.wpf-fallback{z-index:2147483000}
+dialog.wpf.wpf-fallback.wpf-bk-blur{background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog.wpf.wpf-fallback.wpf-bk-dark{background:rgba(0,0,0,.78)}
+dialog.wpf.wpf-fallback.wpf-bk-light{background:rgba(226,232,240,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.wpf *{box-sizing:border-box}
+dialog.wpf::backdrop{background:rgba(2,6,23,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:wpf-bk-in .3s ease both}
+dialog.wpf.wpf-bk-dark::backdrop{background:rgba(0,0,0,.78);-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog.wpf.wpf-bk-light::backdrop{background:rgba(226,232,240,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.wpf.is-closing::backdrop{animation:wpf-bk-out var(--wpf-out,.35s) ease both}
+dialog.wpf.is-closing.wpf-fallback{animation:wpf-bk-out var(--wpf-out,.35s) ease both}
+@keyframes wpf-bk-in{from{opacity:0}to{opacity:1}}
+@keyframes wpf-bk-out{from{opacity:1}to{opacity:0}}
+
+/* ── the popup: shell (in/out) › float (tilt/float) › frame (animated border) › card (look + elements) ────────── */
+.wpf-shell{position:relative;width:min(380px,calc(100vw - 36px),calc((100dvh - 60px)*.5625));perspective:1200px}
+.wpf.is-desktop .wpf-shell{width:min(760px,calc(100vw - 36px),calc((100dvh - 60px)*1.7778))}
+.wpf-float{position:relative;transform-style:preserve-3d;transition:transform .25s ease-out}
+.wpf-frame{position:relative;border-radius:calc(var(--wpf-r,18px) + 2px)}
+.wpf-card{position:relative;width:100%;aspect-ratio:9/16;border-radius:var(--wpf-r,18px);overflow:hidden;isolation:isolate;
+  background:var(--wpf-bg,#0b1322);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+.wpf.is-desktop .wpf-card{aspect-ratio:16/9}
+.wpf-card.has-grad{background:linear-gradient(150deg,var(--wpf-bg,#0b1322),var(--wpf-bg2,#1e1b4b))}
+.wpf-el{position:absolute;overflow:hidden}
+.wpf-el.is-btn{overflow:visible}
+.wpf-el img,.wpf-el video{display:block;width:100%;height:100%}
+.wpf-text{display:flex;align-items:center;width:100%;height:100%;padding:2px 4px;white-space:pre-wrap;word-break:break-word;overflow:hidden;line-height:1.25}
+
+/* card element (tap opens its own page inside the popup) */
+.wpf-cardel{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;height:100%;padding:4px 9px;cursor:pointer;
+  border:1px solid rgba(148,163,184,.35);overflow:hidden;-webkit-tap-highlight-color:transparent;transition:filter .15s,transform .15s}
+.wpf-cardel:active{filter:brightness(1.15);transform:scale(.99)}
+.wpf-cardel>span{flex:1 1 auto;min-width:0;display:grid;gap:1px}
+.wpf-cardel b{font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpf-cardel small{opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wpf-cardel em{flex:0 0 auto;font-style:normal;opacity:.6}
+.wpf-detail{position:absolute;inset:0;z-index:950;display:flex;flex-direction:column;background:rgba(4,10,26,.97);animation:wpf-fade-in .2s ease both}
+.wpf-detail>header{display:flex;align-items:center;gap:8px;padding:10px 12px 6px}
+.wpf-detail>header button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:rgba(148,163,184,.18);color:#fff;font:700 12px/1 system-ui,sans-serif}
+.wpf-detail>header button:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.wpf-detail>div{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:4px 14px 18px}
+.wpf-detail h3{margin:4px 0 10px;font-size:15px;font-weight:900;line-height:1.3;color:#fff}
+.wpf-detail img{display:block;width:100%;border-radius:12px;background:#000}
+.wpf-detail p{margin:10px 0 0;font-size:12.5px;line-height:1.6;color:#c3cede;white-space:pre-line}
+
+/* ── the close button ─────────────────────────────────────────────────────────────── */
+.wpf-x{all:unset;box-sizing:border-box;position:absolute;z-index:20;top:-12px;right:-12px;width:34px;height:34px;display:grid;place-items:center;
+  border-radius:50%;background:#0f172a;color:#fff;font:400 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.5);
+  transition:transform .15s,opacity .2s,background .2s}
+.wpf-x:hover{transform:scale(1.06)}
+.wpf-x:active{transform:scale(.94)}
+.wpf-x:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.wpf-x.is-left{right:auto;left:-12px}
+.wpf-x-soft{top:10px;right:10px;background:rgba(15,23,42,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:none;border:1px solid rgba(255,255,255,.25)}
+.wpf-x-soft.is-left{left:10px}
+.wpf-x-minimal{top:6px;right:8px;width:30px;height:30px;background:none;box-shadow:none;font-size:24px;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.wpf-x-minimal.is-left{left:8px}
+.wpf-x-label{top:auto;bottom:-46px;right:50%;width:auto;height:34px;padding:0 16px;transform:translateX(50%);border-radius:999px;
+  font:800 12.5px/1 system-ui,sans-serif;letter-spacing:.02em;background:rgba(15,23,42,.88);border:1px solid rgba(255,255,255,.22)}
+.wpf-x-label.is-left{left:auto;right:50%}
+.wpf-x-label:hover{transform:translateX(50%) scale(1.04)}
+.wpf.has-label-x .wpf-shell{margin-bottom:46px}
+.wpf-x[disabled]{cursor:default;opacity:.92}
+.wpf-x .wpf-count{position:absolute;inset:0;display:grid;place-items:center;font:800 12px/1 system-ui,sans-serif}
+.wpf-x svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);transform:rotate(-90deg)}
+.wpf-x svg circle{fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:wpf-count linear forwards}
+.wpf-x-label svg{display:none}
+@keyframes wpf-count{to{stroke-dashoffset:100}}
+
+/* ── popup entrance (in) and exit (out) ───────────────────────────────────────────── */
+.wpf-shell[class*="wpf-in-"]{animation-duration:var(--wpf-in,.45s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.9,.25,1.12)}
+.wpf-in-fade{animation-name:wpf-fade-in}
+.wpf-in-zoom{animation-name:wpf-zoom-in}
+.wpf-in-pop{animation-name:wpf-pop-in;animation-timing-function:cubic-bezier(.34,1.56,.64,1)!important}
+.wpf-in-up{animation-name:wpf-up-in}
+.wpf-in-down{animation-name:wpf-down-in}
+.wpf-in-left{animation-name:wpf-left-in}
+.wpf-in-right{animation-name:wpf-right-in}
+.wpf-in-flip{animation-name:wpf-flip-in}
+.wpf-in-rotate{animation-name:wpf-rotate-in}
+.wpf-in-bounce{animation-name:wpf-bounce-in;animation-timing-function:ease-out!important}
+.wpf-in-blur{animation-name:wpf-blur-in}
+.wpf-shell[class*="wpf-out-"]{animation-duration:var(--wpf-out,.35s);animation-fill-mode:both;animation-timing-function:cubic-bezier(.55,0,.75,.2)}
+.wpf-out-fade{animation-name:wpf-fade-out}
+.wpf-out-zoom{animation-name:wpf-zoom-out}
+.wpf-out-down{animation-name:wpf-down-out}
+.wpf-out-up{animation-name:wpf-up-out}
+.wpf-out-left{animation-name:wpf-left-out}
+.wpf-out-right{animation-name:wpf-right-out}
+.wpf-out-flip{animation-name:wpf-flip-out}
+.wpf-out-rotate{animation-name:wpf-rotate-out}
+.wpf-out-blur{animation-name:wpf-blur-out}
+@keyframes wpf-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes wpf-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes wpf-zoom-in{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+@keyframes wpf-zoom-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.78)}}
+@keyframes wpf-pop-in{0%{opacity:0;transform:scale(.4)}70%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes wpf-up-in{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes wpf-down-in{from{opacity:0;transform:translateY(-60px)}to{opacity:1;transform:none}}
+@keyframes wpf-left-in{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+@keyframes wpf-right-in{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes wpf-down-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(70px)}}
+@keyframes wpf-up-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-70px)}}
+@keyframes wpf-left-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-80px)}}
+@keyframes wpf-right-out{from{opacity:1;transform:none}to{opacity:0;transform:translateX(80px)}}
+@keyframes wpf-flip-in{from{opacity:0;transform:rotateX(-75deg) translateY(-20px)}to{opacity:1;transform:none}}
+@keyframes wpf-flip-out{from{opacity:1;transform:none}to{opacity:0;transform:rotateX(70deg) translateY(20px)}}
+@keyframes wpf-rotate-in{from{opacity:0;transform:rotate(-12deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes wpf-rotate-out{from{opacity:1;transform:none}to{opacity:0;transform:rotate(10deg) scale(.75)}}
+@keyframes wpf-bounce-in{0%{opacity:0;transform:scale(.3)}50%{opacity:1;transform:scale(1.06)}72%{transform:scale(.96)}88%{transform:scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes wpf-blur-in{from{opacity:0;filter:blur(14px);transform:scale(1.06)}to{opacity:1;filter:none;transform:none}}
+@keyframes wpf-blur-out{from{opacity:1;filter:none;transform:none}to{opacity:0;filter:blur(14px);transform:scale(.96)}}
+
+/* ── element entrance (each layer can come in on its own, after the popup lands) ─────── */
+.wpf-el[class*="wpf-a-"]{animation-duration:.55s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.2,.85,.25,1.1)}
+.wpf-a-fade{animation-name:wpf-fade-in}
+.wpf-a-up{animation-name:wpf-el-up}
+.wpf-a-down{animation-name:wpf-el-down}
+.wpf-a-left{animation-name:wpf-el-left}
+.wpf-a-right{animation-name:wpf-el-right}
+.wpf-a-zoom{animation-name:wpf-zoom-in}
+.wpf-a-pop{animation-name:wpf-pop-in;animation-timing-function:cubic-bezier(.34,1.56,.64,1)!important}
+.wpf-a-flip{animation-name:wpf-el-flip}
+.wpf-a-blur{animation-name:wpf-blur-in}
+@keyframes wpf-el-up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes wpf-el-down{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@keyframes wpf-el-left{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes wpf-el-right{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes wpf-el-flip{from{opacity:0;transform:perspective(500px) rotateY(-80deg)}to{opacity:1;transform:none}}
+
+/* ── modal effects ─────────────────────────────────────────────────────────────────── */
+/* glow: a soft pulse of the accent colour around the popup */
+.wpf-fx-glow .wpf-card{animation:wpf-glow 2.8s ease-in-out infinite}
+@keyframes wpf-glow{0%,100%{box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06),0 0 22px -4px var(--wpf-acc,#7c8cff)}
+  50%{box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12),0 0 46px 4px var(--wpf-acc,#7c8cff)}}
+/* border: a light that runs around the edge */
+.wpf-fx-border .wpf-frame{padding:2px;overflow:hidden;box-shadow:0 0 28px -8px var(--wpf-acc,#7c8cff)}
+.wpf-fx-border .wpf-frame::before{content:"";position:absolute;inset:-60%;z-index:0;
+  background:conic-gradient(from 0deg,transparent 0 55%,var(--wpf-acc,#7c8cff) 70%,#fff 76%,var(--wpf-acc2,#22d3ee) 82%,transparent 92%);
+  animation:wpf-spin 3.2s linear infinite}
+.wpf-fx-border .wpf-card{z-index:1}
+@keyframes wpf-spin{to{transform:rotate(360deg)}}
+/* shine: a sweep of light across the popup every few seconds */
+.wpf-fx-shine .wpf-card::after{content:"";position:absolute;z-index:900;top:-20%;bottom:-20%;left:-60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:wpf-sweep 4.2s ease-in-out 1s infinite}
+@keyframes wpf-sweep{0%{left:-60%}40%,100%{left:130%}}
+/* float: the popup drifts gently */
+.wpf-fx-float .wpf-float{animation:wpf-drift 4.5s ease-in-out infinite}
+@keyframes wpf-drift{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+/* sparkles: small stars twinkle over the popup */
+.wpf-spark{position:absolute;inset:0;z-index:880;pointer-events:none;overflow:hidden}
+.wpf-spark i{position:absolute;width:var(--s,8px);height:var(--s,8px);opacity:0;animation:wpf-twinkle var(--t,2.4s) ease-in-out var(--d,0s) infinite;
+  background:radial-gradient(circle,#fff 0 18%,transparent 19%),conic-gradient(from 45deg,transparent 0 22%,var(--wpf-acc,#7c8cff) 23% 27%,transparent 28% 47%,var(--wpf-acc,#7c8cff) 48% 52%,transparent 53% 72%,var(--wpf-acc,#7c8cff) 73% 77%,transparent 78% 97%,var(--wpf-acc,#7c8cff) 98%);
+  -webkit-mask:radial-gradient(circle,#000 0 40%,transparent 70%);mask:radial-gradient(circle,#000 0 40%,transparent 70%)}
+@keyframes wpf-twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+/* aurora: slow colour light behind the content */
+.wpf-aurora{position:absolute;inset:-30%;z-index:0;pointer-events:none;opacity:.42;filter:blur(30px);
+  background:radial-gradient(40% 35% at 25% 30%,var(--wpf-acc,#7c8cff),transparent 70%),radial-gradient(38% 32% at 75% 70%,var(--wpf-acc2,#22d3ee),transparent 70%);
+  animation:wpf-aurora 9s ease-in-out infinite alternate}
+@keyframes wpf-aurora{from{transform:translate(-6%,-4%) rotate(0)}to{transform:translate(6%,5%) rotate(25deg)}}
+/* tilt: the popup leans towards the finger (shared/popup-studio.js) */
+.wpf-fx-tilt .wpf-card{box-shadow:0 30px 80px rgba(0,0,0,.6)}
+
+/* ── burst on open ──────────────────────────────────────────────────────────────────── */
+.wpf-burst{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.wpf-burst i{position:absolute;left:50%;top:46%;width:var(--w,8px);height:var(--h,12px);border-radius:2px;background:var(--c,#fff);opacity:0;
+  animation:wpf-burst var(--dur,1.6s) cubic-bezier(.15,.75,.35,1) var(--dl,0s) forwards}
+.wpf-burst.is-stars i{width:var(--w,12px);height:var(--w,12px);border-radius:0;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.wpf-burst.is-hearts i{width:var(--w,12px);height:var(--w,12px);border-radius:0;
+  clip-path:path("M6 11 C6 11 0 7 0 3.5 C0 1.5 1.5 0 3.3 0 C4.6 0 5.5 .8 6 1.7 C6.5 .8 7.4 0 8.7 0 C10.5 0 12 1.5 12 3.5 C12 7 6 11 6 11 Z")}
+@keyframes wpf-burst{0%{opacity:1;transform:translate(-50%,-50%) rotate(0) scale(.6)}
+  70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1)}}
+
+/* ── premium buttons: style › effect wrapper › button ──────────────────────────────────── */
+.wpf-fxw{position:relative;width:100%;height:100%}
+.wpf-btn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:2px 8px;overflow:hidden;
+  text-decoration:none;text-align:center;font-weight:800;line-height:1.15;color:var(--bt,#fff);background:var(--b1,#5d72f5);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;transition:transform .14s ease,box-shadow .14s ease,filter .14s ease;user-select:none;-webkit-user-select:none}
+.wpf-btn:hover{filter:brightness(1.06)}
+.wpf-btn:active{transform:scale(.97)}
+.wpf-btn:focus-visible{outline:2px solid #67e8f9;outline-offset:2px}
+.wpf-btn-t{position:relative;z-index:2;display:block;overflow:hidden;text-overflow:ellipsis}
+.wpf-bs-solid{box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.wpf-bs-gradient{background:linear-gradient(135deg,var(--b1),var(--b2));box-shadow:0 10px 24px var(--b1s,rgba(93,114,245,.38))}
+.wpf-bs-glass{background:var(--b1g,rgba(93,114,245,.22));border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px rgba(0,0,0,.25)}
+.wpf-bs-outline{background:transparent;border:2px solid var(--b1);color:var(--bt);box-shadow:none}
+.wpf-bs-outline:hover{background:var(--b1g,rgba(93,114,245,.16))}
+.wpf-bs-neon{background:var(--b1g,rgba(93,114,245,.14));border:2px solid var(--b1);color:var(--bt);
+  box-shadow:0 0 10px var(--b1),0 0 26px var(--b1s,rgba(93,114,245,.5)),inset 0 0 12px var(--b1s,rgba(93,114,245,.5));text-shadow:0 0 8px var(--b1)}
+.wpf-bs-3d{height:calc(100% - var(--depth,6px));background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%),var(--b1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 var(--depth,6px) 0 var(--bd,#2c3a91),0 calc(var(--depth,6px) + 8px) 18px rgba(0,0,0,.35);
+  text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.wpf-bs-3d:active{transform:translateY(var(--depth,6px));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 var(--bd,#2c3a91),0 4px 10px rgba(0,0,0,.3)}
+/* effects */
+.wpf-be-shine::after{content:"";position:absolute;z-index:1;top:-10%;bottom:-10%;left:-75%;width:50%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:wpf-btn-sweep 2.6s ease-in-out .6s infinite}
+@keyframes wpf-btn-sweep{0%{left:-75%}45%,100%{left:135%}}
+.wpf-be-glow{animation:wpf-btn-glow 1.8s ease-in-out infinite}
+@keyframes wpf-btn-glow{0%,100%{filter:drop-shadow(0 0 0 transparent)}50%{filter:drop-shadow(0 0 12px var(--b1))}}
+.wpf-fxw.wpf-be-pulse{animation:wpf-pulse 1.6s ease-in-out infinite}
+@keyframes wpf-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.wpf-fxw.wpf-be-bounce{animation:wpf-bounce 2.2s cubic-bezier(.28,.84,.42,1) infinite}
+@keyframes wpf-bounce{0%,58%,100%{transform:translateY(0)}20%{transform:translateY(-14%)}36%{transform:translateY(0)}46%{transform:translateY(-5%)}}
+.wpf-fxw.wpf-be-shake{animation:wpf-shake 3s ease-in-out infinite}
+@keyframes wpf-shake{0%,78%,100%{transform:rotate(0)}81%{transform:rotate(-5deg)}84%{transform:rotate(5deg)}87%{transform:rotate(-4deg)}90%{transform:rotate(3deg)}93%{transform:rotate(0)}}
+.wpf-fxw.wpf-be-float{animation:wpf-floaty 3s ease-in-out infinite}
+@keyframes wpf-floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+.wpf-fxw.wpf-be-ring::before{content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;border:2px solid var(--b1);pointer-events:none;animation:wpf-ring 1.8s ease-out infinite}
+@keyframes wpf-ring{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(1.28,1.6)}}
+
+@media (prefers-reduced-motion:reduce){
+  .wpf-shell,.wpf-el,.wpf-card,.wpf-float,.wpf-frame::before,.wpf-fxw,.wpf-btn,.wpf-btn::after,.wpf-spark i,.wpf-aurora{animation:none!important}
+  .wpf-burst{display:none}
+}

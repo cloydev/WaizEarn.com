@@ -1,0 +1,24 @@
+# These scripts REWRITE SOURCE FILES. Fetching one over HTTP executed it, and
+# the directory index listed every one of them by name — a stranger could have
+# enumerated and run the lot. Nothing in here is a web page.
+#
+# The exceptions are the three maintenance tools, which must stay reachable for a
+# host with no shell access. Each carries its own key and answers 404 without it.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+Options -Indexes
+
+<FilesMatch "^(session-cleanup|deep-clean|move-stray-uploads)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Allow from all
+    </IfModule>
+</FilesMatch>

@@ -39,9 +39,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         exit;
     };
-    if (!$known) $reply(['ok' => false, 'message' => 'This share button belongs to a bot that is not set up.'], 404);
     $input = json_decode((string) file_get_contents('php://input'), true);
-    $launch = waizVerifyTelegramInitData((string) ($input['init_data'] ?? ''), waizBotToken($bot));
+    $initData = (string) ($input['init_data'] ?? '');
+    // The hub runs on @waizearn_bot or, after its move (2026-12-19, shared/hub-bot.php), on @ChooseWaizEarn_Bot — and an
+    // older button may still open it on the first. A hub share is prepared by the bot whose app is open: the one whose
+    // token verifies the launch data (Telegram's share window only takes a message that bot prepared).
+    if ($bot === 'company' || $bot === 'hub') {
+        foreach (array_unique([$bot, $bot === 'company' ? 'hub' : 'company']) as $slug) {
+            if (!isset($registry[$slug]) || waizBotToken($slug) === '') continue;
+            if (waizVerifyTelegramInitData($initData, waizBotToken($slug))) { $bot = $slug; $known = true; break; }
+        }
+    }
+    if (!$known) $reply(['ok' => false, 'message' => 'This share button belongs to a bot that is not set up.'], 404);
+    $launch = waizVerifyTelegramInitData($initData, waizBotToken($bot));
     if (!$launch) $reply(['ok' => false, 'message' => 'Open this from the Share button in Telegram.'], 403);
     try {
         $prepared = waizBotSharePrepare($bot, $kind, $ref, $launch['user']);
@@ -57,8 +67,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     }
 }
 
-$logos = ['learnify' => 'learnify/images/learnify-logo-128.png', 'company' => 'images/waiz-logo-128.png', 'hearnify' => 'hearnify/images/hearnify-logo-256.png',
-          'paldearn' => 'learnify/images/icons/paldearn.png?v=20261020', 'tracearn' => 'tracearn/assets/images/tracearn-logo.svg', 'promoters' => 'promoters/promoters_logo_96.png'];
+$logos = ['learnify' => 'learnify/images/learnify-logo-128.png', 'company' => 'images/waiz-logo-128.png', 'hub' => 'images/waiz-logo-128.png', 'hearnify' => 'hearnify/images/hearnify-logo-256.png',
+          'paldearn' => 'learnify/images/icons/paldearn.png?v=20261020', 'tracearn' => 'app/assets/img/apps/tracearn.svg', 'promoters' => 'promoters/promoters_logo_96.png'];
 $root = rtrim(str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/share-launch.php'))), '/');
 $logo = isset($logos[$bot]) ? $root . '/' . $logos[$bot] : '';
 $e = static fn(string $v): string => htmlspecialchars($v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<!--
+  Fusearn mark (2026-12-19, upcoming game) — two energy orbs fusing into one bright core inside an orbit ring.
+  Ember palette (#FF7A2F / #FFC145 on #1C0A04) so it never reads as Hearnify's pink or Tracearn's teal.
+-->
+<defs>
+  <linearGradient id="fuBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A1407"/><stop offset=".55" stop-color="#1C0A04"/><stop offset="1" stop-color="#0B0402"/></linearGradient>
+  <radialGradient id="fuGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FF7A2F" stop-opacity=".7"/><stop offset="1" stop-color="#FF7A2F" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fuA" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#FFB070"/><stop offset="1" stop-color="#F0480F"/></radialGradient>
+  <radialGradient id="fuB" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#FFE59A"/><stop offset="1" stop-color="#FF9B1A"/></radialGradient>
+  <radialGradient id="fuCore" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFE7B0"/></radialGradient>
+  <clipPath id="fuClip"><circle cx="52" cy="64" r="25"/></clipPath>
+</defs>
+<rect width="128" height="128" rx="30" fill="url(#fuBg)"/>
+<rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<circle cx="64" cy="64" r="52" fill="url(#fuGlow)"/>
+<!-- orbit, back half -->
+<ellipse cx="64" cy="64" rx="50" ry="17" fill="none" stroke="#FFD3A1" stroke-opacity=".35" stroke-width="3" transform="rotate(-24 64 64)"/>
+<!-- the two orbs and their fused core -->
+<circle cx="52" cy="64" r="25" fill="url(#fuA)"/>
+<circle cx="76" cy="64" r="25" fill="url(#fuB)"/>
+<circle cx="76" cy="64" r="25" fill="url(#fuCore)" clip-path="url(#fuClip)"/>
+<path d="M64 50l3 11 11 3-11 3-3 11-3-11-11-3 11-3z" fill="#fff"/>
+<!-- orbit, front half, with its spark -->
+<path d="M18.3 84.3A50 17 -24 0 0 109.7 43.7" fill="none" stroke="#FFD3A1" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/>
+<circle cx="107" cy="54.2" r="4.5" fill="#FFF3D6"/>
+</svg>

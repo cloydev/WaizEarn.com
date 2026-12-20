@@ -64,7 +64,8 @@
     # Best setup: point each subdomain at that folder (Hostinger › Subdomains › custom folder) and nothing here runs.
     # If a subdomain points at THIS folder instead, every request for it goes to the site server — never to the
     # main website. (A subdomain left on its app's own folder is handled the same way by that folder's .htaccess.)
-    RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:learnify|hearnify|paldearn)\.waizearn\.com$ [NC]
+    # tracearn., slumberloot. and fusearn.waizearn.com (2026-12-19) are the upcoming games' "coming soon" sites, same rule.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?(?:learnify|hearnify|paldearn|tracearn|slumberloot|fusearn)\.waizearn\.com$ [NC]
     RewriteRule ^ subdomain/serve.php [L]
 
     # apps.waizearn.com — the Waiz Link Studio page (2026-11-15). Best setup: point the subdomain at public_html/apps
@@ -123,18 +124,16 @@
     # stale /app/quiz.php bookmark keeps working.
     RewriteRule ^app/(?!index\.php$|monetag_postback\.php$|config\.php$|bootstrap\.php$|README\.md$|assets/|api/|lib/|sql/|cron/|tests/)(.+)$ learnify/$1 [L,QSA]
 
-    # Secret portal doors (keys defined in functions.php — keep in sync).
-    # dashboard.php / agent.php opened directly return 404 to everyone without
-    # an authenticated session; these hidden URLs are the only way in:
-    #   Admin: https://waizearn.com/admin52193847706314
-    #   Agent: https://waizearn.com/agent91480273655092
-    RewriteRule ^admin52193847706314/?$ dashboard.php?portal_key=admin52193847706314 [L,QSA]
+    # The administrator enters through one path. The agent portal is independent.
+    RewriteRule ^(?:082704|\*{3}|∗∗∗)/?$ dashboard-entry.php [END,QSD]
+    # Only the signed-in masked page embeds the panel. Keep the existing relative
+    # APIs, modules and assets working without exposing a directory login.
+    RewriteRule ^dashboard/panel$ dashboard/index.php [END]
+    RewriteRule ^(?:cloydev|admin(?:\.php)?|dashboard(?:/(?:index|legacy)\.php)?|dashboard-entry\.php)/?$ - [R=404,L,NC]
+    # Older modules still post admin_action to dashboard.php.
+    RewriteCond %{REQUEST_METHOD} !^POST$
+    RewriteRule ^dashboard\.php/?$ - [R=404,L,NC]
     RewriteRule ^agent91480273655092/?$ agent.php?portal_key=agent91480273655092 [L,QSA]
-
-    # Modular dashboard secret door: only /dashboard/102317 opens the shell.
-    # A bare /dashboard/ answers 404 (gate inside dashboard/index.php).
-    RewriteRule ^dashboard/102317/?$ dashboard/index.php?dash_key=102317 [L,QSA]
-    RewriteRule ^dashboard/102317/((?:assets|api|images|uploads)/.+)$ dashboard/$1 [L]
 
     # Agent invite links: waizearn.com/free50pesos=agent<ID> → landing page with
     # the agent ref; the chosen app's Telegram deep link then carries agref<ID>

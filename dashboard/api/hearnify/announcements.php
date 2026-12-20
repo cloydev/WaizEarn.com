@@ -1,0 +1,9 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__,2).'/bootstrap.php';require dirname(__DIR__,2).'/auth.php';
+if(($_SERVER['REQUEST_METHOD']??'GET')!=='POST')dashJson(['success'=>false,'message'=>'POST required.'],405);$input=dashInput();dashRequireCsrf($input);
+try{$db=getHearnifyDB();$action=(string)($input['action']??'');
+ if($action==='create'){$title=mb_substr(trim((string)($input['title']??'')),0,160);$body=mb_substr(trim((string)($input['body']??'')),0,4000);if($title===''||$body==='')dashJson(['success'=>false,'message'=>'Title and message are required.'],422);$startInput=trim((string)($input['starts_at']??''));$endInput=trim((string)($input['ends_at']??''));$startTs=$startInput!==''?strtotime($startInput):false;$endTs=$endInput!==''?strtotime($endInput):false;if(($startInput!==''&&$startTs===false)||($endInput!==''&&$endTs===false))dashJson(['success'=>false,'message'=>'Enter a valid start and end time.'],422);$start=$startTs!==false?date('Y-m-d H:i:s',$startTs):null;$end=$endTs!==false?date('Y-m-d H:i:s',$endTs):null;if($start&&$end&&$end<=$start)dashJson(['success'=>false,'message'=>'End time must be after the start time.'],422);$db->prepare('INSERT INTO hf_announcements(title,body,enabled,starts_at,ends_at,created_at) VALUES(?,?,1,?,?,NOW())')->execute([$title,$body,$start,$end]);dashJson(['success'=>true,'message'=>'Hearnify announcement published.']);}
+ if($action==='toggle'){$id=max(0,(int)($input['id']??0));$enabled=!empty($input['enabled'])?1:0;$db->prepare('UPDATE hf_announcements SET enabled=? WHERE id=?')->execute([$enabled,$id]);dashJson(['success'=>true,'message'=>$enabled?'Announcement enabled.':'Announcement disabled.']);}
+ dashJson(['success'=>false,'message'=>'Unknown action.'],422);
+}catch(Throwable $e){error_log('Hearnify announcements admin: '.$e->getMessage());dashJson(['success'=>false,'message'=>'Hearnify database is unavailable.'],503);}

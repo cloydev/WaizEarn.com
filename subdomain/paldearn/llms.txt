@@ -1,0 +1,14 @@
+# PaldEarn
+
+> PaldEarn is a free games Mini App on Telegram by Waiz Earn: eight quick arcade games, daily goals and check-ins, a lucky spin, the weekly Pald Raffle with a provably fair draw, weekly rankings and Obsidian Mining from level 10.
+
+PaldEarn is free and runs inside Telegram (no download). Rewards and their requirements are shown inside the app; there are no guaranteed earnings.
+
+## Links
+
+- [PaldEarn website](https://paldearn.waizearn.com/)
+- [Open PaldEarn in Telegram](https://t.me/paldearn_bot?startapp=home)
+- [Waiz Earn — all apps](https://waizearn.com/)
+- [Privacy policy](https://waizearn.com/privacy)
+- [Terms of use](https://waizearn.com/terms)
+- [Contact](mailto:contact@waizearn.com)

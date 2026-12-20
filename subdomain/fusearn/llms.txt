@@ -1,0 +1,17 @@
+# Fusearn
+
+> Fusearn is a brand-new Waiz Earn game in development. Get the launch news on Telegram and play Learnify, Hearnify and PaldEarn while you wait.
+
+Fusearn is in development. Waiz Earn's live apps — Learnify, Hearnify and PaldEarn — are free and run inside Telegram (no download). Rewards and their requirements are shown inside each app; there are no guaranteed earnings.
+
+## Links
+
+- [Fusearn website](https://fusearn.waizearn.com/)
+- [Get the launch news](https://t.me/waizearn)
+- [Waiz Earn — all apps](https://waizearn.com/)
+- [Learnify](https://learnify.waizearn.com/)
+- [Hearnify](https://hearnify.waizearn.com/)
+- [PaldEarn](https://paldearn.waizearn.com/)
+- [Privacy policy](https://waizearn.com/privacy)
+- [Terms of use](https://waizearn.com/terms)
+- [Contact](mailto:contact@waizearn.com)

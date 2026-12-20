@@ -1,0 +1,106 @@
+/* ============================================================================
+ * Waiz Cosmos — "Living World 2026" animated background + 3D hero container.
+ * Global background (every page) behind all content; 3D hero is home-only.
+ * Re-theme everything from the :root tokens below.
+ * ========================================================================== */
+:root {
+  /* ---- palette (Waiz cosmic purple) ---- */
+  --cos-bg1:        #060A16;   /* deep base */
+  --cos-bg2:        #0B1430;   /* mid nebula */
+  --cos-bg3:        #122352;   /* accent glow */
+  --cos-particle:   #C4B5FD;   /* falling particles (soft lavender) */
+  --cos-orb:        #7C3AED;   /* purple orb */
+  --cos-orb2:       #A855F7;   /* violet accent */
+  --cos-hero:       #A78BFA;   /* 3D hero glow (purple) */
+  --cos-accent:     #818CF8;   /* highlight (indigo) */
+  /* ---- tuning (overridable from JS too) ---- */
+  --cos-speed:      1;         /* global motion multiplier */
+  --cos-parallax:   1;         /* parallax strength */
+  --cos-glow:       1;         /* glow intensity */
+}
+
+/* Root background stack — fixed, behind everything, never blocks taps */
+.cosmos { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+
+/* ---- Layer 0: deep static gradient (no blobs, no animation) ---- */
+.cosmos-grad { position: absolute; inset: 0; background:
+    radial-gradient(ellipse 80% 60% at 50% 20%, rgba(124,58,237,.08), transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 90%, rgba(88,28,135,.06), transparent 55%),
+    linear-gradient(160deg, var(--cos-bg1) 0%, #04060e 55%, var(--cos-bg1) 100%);
+}
+
+/* ---- Layer 1: particle / star canvas ---- */
+.cosmos-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: .95; }
+
+/* ---- Layer 2: floating glassy orbs (HIDDEN — particles only) ---- */
+.cosmos-orbs { display: none; }
+
+/* ---- Layer 3: atmosphere finish — subtle vignette + grain ---- */
+.cosmos-atmos { position: absolute; inset: 0; background:
+    radial-gradient(120% 90% at 50% 36%, color-mix(in srgb, var(--cos-hero) 5%, transparent) 0%, transparent 42%),
+    radial-gradient(120% 95% at 50% 50%, transparent 52%, rgba(0,0,0,.5) 100%); }
+.cosmos-atmos::after { content: ''; position: absolute; inset: 0; opacity: .03; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ============================================================================
+ * 3D HERO CENTERPIECE (home only) — floats above background, below UI chrome
+ * ========================================================================== */
+.hero3d {
+  position: fixed; left: 50%; top: 41%; transform: translate(-50%, -50%);
+  width: min(56vw, 220px); height: min(56vw, 220px);
+  z-index: 20; pointer-events: none; touch-action: none; -ms-touch-action: none; cursor: grab;
+  user-select: none; -webkit-user-select: none; -webkit-user-drag: none;
+  opacity: 0; transition: opacity 1s ease;
+}
+.hero3d.is-in { opacity: 1; pointer-events: auto; }
+.hero3d:active { cursor: grabbing; }
+.hero3d canvas { display: block; width: 100%; height: 100%; }
+.hero3d::before,
+.hero3d::after {
+  position: absolute; z-index: 3; pointer-events: none;
+  padding: 5px 10px; border-radius: 999px;
+  background: rgba(8, 13, 30, .54); border: 1px solid rgba(168, 85, 247, .24);
+  color: #EAF2FF; font-size: 10px; font-weight: 900; letter-spacing: .08em;
+  text-shadow: 0 2px 10px rgba(0,0,0,.7); backdrop-filter: blur(8px);
+  animation: heroFloatText 4.8s ease-in-out infinite;
+}
+.hero3d::before { content: 'QUIZ'; left: -8px; top: 20%; color: #C4B5FD; }
+.hero3d::after { content: 'EARN'; right: -10px; bottom: 24%; color: #FDE68A; animation-delay: -2.1s; }
+@keyframes heroFloatText { 0%,100% { transform: translateY(0); opacity: .72; } 50% { transform: translateY(-8px); opacity: 1; } }
+
+/* Drag reward progress circle */
+.hero3d-reward {
+  position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 44px; opacity: 0; pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.hero3d-reward.visible { opacity: 1; pointer-events: auto; cursor: pointer; }
+.hero3d-reward.ready { animation: rewardPulse 1s ease-in-out infinite; }
+.hero3d-reward svg { width: 100%; height: 100%; }
+.hero3d-reward .reward-bg { fill: none; stroke: rgba(148,163,184,.15); stroke-width: 3; }
+.hero3d-reward .reward-fill { fill: none; stroke: #A855F7; stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 113; stroke-dashoffset: 113; transition: stroke-dashoffset .2s ease; }
+.hero3d-reward.ready .reward-fill { stroke: #34D399; }
+.hero3d-reward-label {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 8px; font-weight: 900; color: #E2E8F0; white-space: nowrap; text-align: center; line-height: 1.1;
+}
+.hero3d-reward.ready .hero3d-reward-label { color: #34D399; }
+@keyframes rewardPulse { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.12); } }
+
+/* WebGL fallback — pure CSS glowing orb (never a broken screen) */
+.hero3d-fallback { position: absolute; inset: 12%; border-radius: 50%;
+  background:
+    url('../../images/icons/quiz.webp') center / 46% 46% no-repeat,
+    radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--cos-hero) 92%, #fff) 0%, var(--cos-hero) 30%, #581c87 70%, #0b1430 100%);
+  box-shadow: 0 0 40px color-mix(in srgb, var(--cos-hero) 60%, transparent), inset 0 0 40px rgba(255,255,255,.18);
+  animation: heroBreathe 4.5s ease-in-out infinite; }
+.hero3d-fallback::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--cos-accent) 45%, transparent); animation: heroRing 9s linear infinite; }
+@keyframes heroBreathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes heroRing { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ---- Reduced motion: calm, near-static ---- */
+@media (prefers-reduced-motion: reduce) {
+  .cosmos-grad, .cosmos-atmos::after, .hero3d-fallback, .hero3d-fallback::after,
+  .hero3d-reward.ready { animation: none !important; }
+}

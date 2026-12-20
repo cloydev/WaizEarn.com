@@ -1,0 +1,25 @@
+# Override the site's older 30-day caching policy for public design assets.
+# PHP gives CSS, JS modules and artwork content-based ?v= versions. Only these
+# versions are immutable; unversioned dependencies (fonts, old links) revalidate.
+<IfModule mod_expires.c>
+    ExpiresActive Off
+</IfModule>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Opened directly as a page (Sec-Fetch-Dest: document), a style, script or font goes to the home page instead
+    # (2026-11-14, same rule as public_html/.htaccess; this folder's RewriteEngine replaces the parent's rules).
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteCond $0#%{REQUEST_URI} ^([^#]*)#(.*)assets/waiz/\1$
+    RewriteRule ^.*\.(?:css|js|mjs|map|woff2?|ttf|otf|eot)$ %2 [R=302,L,E=waiz_doc_block:1]
+    RewriteCond %{QUERY_STRING} (^|&)v=[a-f0-9]{16}(&|$) [NC]
+    RewriteRule ^ - [E=waiz_content_asset:1]
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|jpe?g|webp|gif|svg|ico|ttf|woff2)$">
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+        Header set Cache-Control "public, max-age=31536000, immutable" env=waiz_content_asset
+    </FilesMatch>
+    <FilesMatch "\.(css|js|ttf|woff2)$">
+        Header merge Vary "Sec-Fetch-Dest"
+    </FilesMatch>
+</IfModule>

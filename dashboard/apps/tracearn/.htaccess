@@ -1,0 +1,2 @@
+# Operator views are included by the authenticated dashboard shell only.
+Require all denied

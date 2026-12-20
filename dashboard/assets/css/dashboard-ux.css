@@ -1,0 +1,369 @@
+/* ==========================================================================
+   Waiz Dashboard — UX kernel styles
+   Everything the admin *feels* while the dashboard works: the route progress
+   bar, toasts, confirmation dialogs, busy buttons, locked cards, result
+   flashes and skeletons. Colour comes from the active app group through
+   --accent / --accent-2, so Learnify green, PaldEarn gold and Hearnify violet
+   all inherit one motion language.
+   ========================================================================== */
+
+:root{
+  --ux-ok:#35cf9a;
+  --ux-ok-soft:rgba(53,207,154,.14);
+  --ux-bad:#f06b7c;
+  --ux-bad-soft:rgba(240,107,124,.14);
+  --ux-warn:#f2bd55;
+  --ux-warn-soft:rgba(242,189,85,.14);
+  --ux-info:#57b0ff;
+  --ux-info-soft:rgba(87,176,255,.14);
+  --ux-glass:linear-gradient(165deg,rgba(31,39,45,.97),rgba(18,23,27,.97));
+  --ux-ring:rgba(155,167,177,.18);
+  --ux-lift:0 24px 60px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.03) inset;
+  --ux-spring:cubic-bezier(.16,1,.3,1);
+}
+
+/* ---------- 1. Route / action progress bar ------------------------------ */
+.ux-progress{position:fixed;z-index:100000;inset:0 0 auto;height:2px;pointer-events:none;opacity:0;transition:opacity .3s ease}
+.ux-progress.on{opacity:1}
+.ux-progress i{position:relative;display:block;width:0;height:100%;border-radius:0 4px 4px 0;background:linear-gradient(90deg,var(--accent,#81dac1),var(--accent-2,#6dc9b2) 62%,#fff);box-shadow:0 0 14px 1px color-mix(in srgb,var(--accent-2,#6dc9b2) 70%,transparent);transition:width .4s var(--ux-spring)}
+.ux-progress.on i:after{content:"";position:absolute;top:0;right:0;width:90px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85));animation:ux-progress-head 1s ease-in-out infinite}
+@keyframes ux-progress-head{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* ---------- 2. Toast stack ---------------------------------------------- */
+.ux-toasts{position:fixed;z-index:100200;right:18px;bottom:18px;display:grid;gap:9px;width:min(348px,calc(100vw - 26px));pointer-events:none}
+.ux-toast{pointer-events:auto;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:start;overflow:hidden;padding:12px 12px 13px;border:1px solid var(--ux-ring);border-radius:13px;background:var(--ux-glass);box-shadow:var(--ux-lift);backdrop-filter:blur(16px);transform-origin:100% 100%;animation:ux-toast-in .46s var(--ux-spring) both}
+.ux-toast.leaving{animation:ux-toast-out .3s ease forwards;pointer-events:none}
+.ux-toast b{display:block;color:#f4f6f8;font-size:10px;line-height:1.35;font-weight:800;letter-spacing:.01em}
+.ux-toast small{display:block;margin-top:3px;color:#9aa7b1;font-size:8.5px;line-height:1.45;word-break:break-word}
+.ux-toast-x{align-self:center;width:20px;height:20px;flex:0 0 20px;border:0;border-radius:6px;background:transparent;color:#67737d;font-size:14px;line-height:1;cursor:pointer;transition:color .15s,background .15s}
+.ux-toast-x:hover{color:#e1e6ea;background:rgba(255,255,255,.06)}
+.ux-toast-life{position:absolute;left:0;bottom:0;height:2px;width:100%;transform-origin:0 50%;background:linear-gradient(90deg,var(--ux-tone,var(--accent-2,#6dc9b2)),transparent)}
+.ux-toast-life.run{animation:ux-life linear forwards}
+.ux-toast:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--ux-tone,var(--accent-2,#6dc9b2))}
+.ux-toast.t-success{--ux-tone:var(--ux-ok)}
+.ux-toast.t-error{--ux-tone:var(--ux-bad)}
+.ux-toast.t-warn{--ux-tone:var(--ux-warn)}
+.ux-toast.t-info{--ux-tone:var(--ux-info)}
+/* A waiting toast is not on a clock (only the far stall ceiling is), so it
+   must not show a countdown that would run out while the job is still going. */
+.ux-toast.t-loading .ux-toast-life{display:none}
+.ux-toast.t-loading{--ux-tone:var(--accent-2,#6dc9b2)}
+@keyframes ux-toast-in{0%{opacity:0;transform:translate3d(0,14px,0) scale(.94)}100%{opacity:1;transform:none}}
+@keyframes ux-toast-out{100%{opacity:0;transform:translate3d(0,8px,0) scale(.96);margin-bottom:-8px}}
+@keyframes ux-life{0%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+
+/* Shared status glyph — spinner, drawn tick, drawn cross. */
+.ux-glyph{position:relative;display:grid;place-items:center;width:26px;height:26px;flex:0 0 26px;border-radius:9px;background:color-mix(in srgb,var(--ux-tone,#6dc9b2) 16%,transparent);color:var(--ux-tone,#6dc9b2)}
+.ux-glyph svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.ux-glyph svg path,.ux-glyph svg polyline{stroke-dasharray:34;stroke-dashoffset:34;animation:ux-draw .5s var(--ux-spring) forwards}
+.ux-glyph.pulse:after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid currentColor;opacity:.55;animation:ux-ring 1.5s ease-out infinite}
+@keyframes ux-draw{to{stroke-dashoffset:0}}
+@keyframes ux-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.7);opacity:0}}
+
+.ux-spin{display:block;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 26%,transparent);border-top-color:currentColor;animation:ux-spin .7s linear infinite}
+.ux-spin.sm{width:11px;height:11px;border-width:1.8px}
+@keyframes ux-spin{to{transform:rotate(360deg)}}
+
+/* ---------- 3. Confirmation / prompt dialog ----------------------------- */
+.ux-dialog-host{position:fixed;z-index:100100;inset:0;display:grid;place-items:center;padding:18px}
+.ux-veil-bg{position:absolute;inset:0;background:rgba(5,8,10,.74);backdrop-filter:blur(7px);animation:ux-fade .24s ease both}
+/* A dialog on its way out must not take another click while it fades. */
+.ux-dialog-host.closing{pointer-events:none}
+.ux-dialog-host.closing .ux-veil-bg{opacity:0;transition:opacity .16s ease;animation:none}
+.ux-dialog-host.closing .ux-dialog{opacity:0;transform:translate3d(0,10px,0) scale(.97);transition:opacity .16s ease,transform .16s ease;animation:none}
+.ux-dialog{position:relative;width:min(432px,100%);max-height:calc(100vh - 36px);overflow:auto;border:1px solid #3f4952;border-radius:16px;background:var(--ux-glass);box-shadow:var(--ux-lift);animation:ux-pop .42s var(--ux-spring) both}
+.ux-dialog:before{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,var(--ux-tone,var(--accent,#81dac1)),transparent);opacity:.75}
+.ux-dialog header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:13px;align-items:start;padding:18px 18px 12px}
+.ux-dialog .ux-glyph{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+.ux-dialog .ux-glyph svg{width:20px;height:20px}
+.ux-dialog h3{margin:1px 0 0;color:#f6f8fa;font-size:13.5px;line-height:1.3;font-weight:800}
+.ux-dialog header p{margin:5px 0 0;color:#9aa7b1;font-size:9.5px;line-height:1.55}
+.ux-dialog .ux-kicker{display:block;margin-bottom:2px;color:var(--ux-tone,var(--accent-2,#6dc9b2));font-size:7px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.ux-facts{display:grid;gap:1px;margin:2px 18px 0;overflow:hidden;border:1px solid var(--ux-ring);border-radius:11px;background:var(--ux-ring)}
+.ux-facts div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 11px;background:#13191e}
+.ux-facts small{color:#85929c;font-size:8px;text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+.ux-facts b{color:#eff2f5;font-size:10.5px;font-weight:800;text-align:right;word-break:break-word}
+.ux-dialog .ux-field{display:grid;gap:6px;margin:13px 18px 0;color:#bbc4cc;font-size:8px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.ux-dialog .ux-field textarea,.ux-dialog .ux-field input,.ux-dialog .ux-field select{width:100%;padding:10px 11px;border:1px solid #353f48;border-radius:9px;outline:0;background:#10161b;color:#f2f5f7;font:400 10.5px/1.5 inherit;letter-spacing:0;text-transform:none;transition:border-color .18s,box-shadow .18s}
+.ux-dialog .ux-field textarea{min-height:84px;resize:vertical}
+.ux-dialog .ux-field textarea:focus,.ux-dialog .ux-field input:focus,.ux-dialog .ux-field select:focus{border-color:var(--ux-tone,var(--accent,#81dac1));box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-tone,var(--accent,#81dac1)) 18%,transparent)}
+.ux-dialog .ux-field em{color:#75818b;font-size:7.5px;font-style:normal;font-weight:600;text-transform:none;letter-spacing:0}
+/* Type-to-confirm reads as one sentence with the phrase called out as a chip. */
+.ux-typegate>span{color:#a6b2bb;font-size:9px;font-weight:600;letter-spacing:0;text-transform:none}
+.ux-typegate code{display:inline-block;margin:0 2px;padding:2px 7px;border:1px solid color-mix(in srgb,var(--ux-tone,#f06b7c) 40%,transparent);border-radius:6px;background:color-mix(in srgb,var(--ux-tone,#f06b7c) 12%,transparent);color:#f6f8fa;font:800 9px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em}
+.ux-typegate input{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em}
+.ux-dialog .ux-note{margin:13px 18px 0;padding:9px 11px;border:1px solid color-mix(in srgb,var(--ux-tone,#f2bd55) 30%,transparent);border-radius:10px;background:color-mix(in srgb,var(--ux-tone,#f2bd55) 9%,transparent);color:#d4dbe1;font-size:8.5px;line-height:1.55}
+.ux-dialog footer{display:flex;justify-content:flex-end;gap:8px;padding:15px 18px 17px;margin-top:14px;border-top:1px solid rgba(155,167,177,.1)}
+.ux-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:33px;padding:8px 15px;border:1px solid transparent;border-radius:9px;font:800 9px/1 inherit;letter-spacing:.03em;cursor:pointer;transition:transform .16s var(--ux-spring),filter .16s,background .16s,border-color .16s,color .16s}
+.ux-btn:active{transform:translateY(1px) scale(.985)}
+.ux-btn:focus{outline:none}
+.ux-btn:focus-visible{outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--ux-tone,var(--accent,#81dac1)) 40%,transparent)}
+.ux-btn.go{background:linear-gradient(160deg,color-mix(in srgb,var(--ux-tone,var(--accent,#81dac1)) 92%,#fff),var(--ux-tone,var(--accent,#81dac1)));color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--ux-tone,var(--accent,#81dac1)) 34%,transparent)}
+.ux-btn.go:hover{filter:brightness(1.1)}
+.ux-btn.off{border-color:#38424a;background:transparent;color:#9aa7b1}
+.ux-btn.off:hover{border-color:#506270;background:rgba(255,255,255,.04);color:#e4e8ec}
+.ux-btn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+.ux-dialog.tone-danger{--ux-tone:var(--ux-bad)}
+.ux-dialog.tone-warn{--ux-tone:var(--ux-warn)}
+.ux-dialog.tone-success{--ux-tone:var(--ux-ok)}
+.ux-dialog.tone-info{--ux-tone:var(--ux-info)}
+@keyframes ux-fade{from{opacity:0}to{opacity:1}}
+@keyframes ux-pop{0%{opacity:0;transform:translate3d(0,18px,0) scale(.955)}100%{opacity:1;transform:none}}
+
+/* Type-to-confirm mismatch shake. */
+.ux-dialog.shake{animation:ux-shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes ux-shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+
+/* ---------- 4. Busy buttons --------------------------------------------- */
+.button.ux-working,.ux-btn.ux-working,button.ux-working,.action.ux-working{position:relative;overflow:hidden;pointer-events:none;opacity:1;cursor:progress}
+.ux-working-label{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.ux-working:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.16) 50%,transparent 80%);background-size:220% 100%;animation:ux-sheen 1.15s linear infinite;pointer-events:none}
+@keyframes ux-sheen{0%{background-position:180% 0}100%{background-position:-80% 0}}
+.ux-done{position:relative;pointer-events:none}
+.ux-done-label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ux-done-label svg{width:12px;height:12px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ux-done-label svg polyline{stroke-dasharray:22;stroke-dashoffset:22;animation:ux-draw .42s var(--ux-spring) forwards}
+
+/* ---------- 5. Locked scope (the card/row being processed) -------------- */
+.ux-scope-busy{position:relative;pointer-events:none}
+.ux-scope-veil{position:absolute;z-index:6;inset:0;display:grid;place-items:center;align-content:center;gap:9px;overflow:hidden;border-radius:inherit;background:color-mix(in srgb,#13191e 90%,transparent);backdrop-filter:blur(3px) saturate(.8);animation:ux-fade .2s ease both}
+.ux-scope-veil b{color:#edf1f4;font-size:9.5px;font-weight:800;letter-spacing:.04em}
+.ux-scope-veil small{color:#939fa9;font-size:8px}
+.ux-scope-veil .ux-spin{width:20px;height:20px;border-width:2.2px;color:var(--accent-2,#6dc9b2)}
+.ux-scope-veil:before{content:"";position:absolute;top:0;bottom:0;left:-40%;width:40%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--accent-2,#6dc9b2) 12%,transparent),transparent);animation:ux-sweep 1.35s ease-in-out infinite}
+@keyframes ux-sweep{0%{left:-40%}100%{left:100%}}
+
+/* Table-row variant: dim the cells and mark the row rail instead of veiling. */
+tr.ux-scope-busy td{opacity:.42;transition:opacity .2s ease}
+tr.ux-scope-busy td:first-child{opacity:.8;box-shadow:inset 3px 0 var(--accent-2,#6dc9b2)}
+.ux-row-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--accent-2,#6dc9b2) 35%,transparent);border-radius:999px;background:color-mix(in srgb,var(--accent-2,#6dc9b2) 12%,transparent);color:var(--accent-2,#6dc9b2);font-size:7.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.ux-row-chip .ux-spin{width:9px;height:9px;border-width:1.6px}
+
+/* ---------- 6. Result flashes ------------------------------------------- */
+.ux-flash-ok{animation:ux-flash-ok 1.25s ease-out both}
+.ux-flash-bad{animation:ux-flash-bad 1.1s ease-out both}
+@keyframes ux-flash-ok{0%{box-shadow:0 0 0 0 rgba(53,207,154,.5);background-color:var(--ux-ok-soft)}55%{box-shadow:0 0 0 9px rgba(53,207,154,0)}100%{box-shadow:0 0 0 0 rgba(53,207,154,0);background-color:transparent}}
+@keyframes ux-flash-bad{0%{box-shadow:0 0 0 0 rgba(240,107,124,.5);background-color:var(--ux-bad-soft)}55%{box-shadow:0 0 0 9px rgba(240,107,124,0)}100%{box-shadow:0 0 0 0 rgba(240,107,124,0);background-color:transparent}}
+.ux-exit{overflow:hidden;animation:ux-exit .5s var(--ux-spring) forwards}
+@keyframes ux-exit{0%{opacity:1}45%{opacity:0;transform:translateX(26px) scale(.97)}100%{opacity:0;transform:translateX(26px) scale(.97);max-height:0;margin-block:0;padding-block:0;border-width:0}}
+.ux-enter{animation:ux-enter .45s var(--ux-spring) both}
+@keyframes ux-enter{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+
+/* A value that just changed on screen lights up briefly, so a live update
+   reads as "this number moved" instead of the whole list blinking. */
+.ux-live{animation:ux-live 1.2s ease-out both}
+@keyframes ux-live{0%{background-color:color-mix(in srgb,var(--accent-2,#6dc9b2) 26%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent-2,#6dc9b2) 16%,transparent);border-radius:5px}100%{background-color:transparent;box-shadow:0 0 0 3px transparent;border-radius:5px}}
+
+/* A status pill that just changed value swaps with a small lift. */
+.ux-status-swap{animation:ux-status-swap .55s var(--ux-spring) both}
+@keyframes ux-status-swap{0%{opacity:0;transform:translateY(-5px) scale(.9)}100%{opacity:1;transform:none}}
+
+/* ---------- 7. Soft refresh skeleton + module veil ---------------------- */
+.ux-refreshing{position:relative}
+.ux-refreshing:after{content:"";position:absolute;z-index:4;inset:-6px;border-radius:12px;background:linear-gradient(100deg,transparent 28%,rgba(255,255,255,.045) 50%,transparent 72%);background-size:220% 100%;animation:ux-sheen 1.05s linear infinite;pointer-events:none}
+.ux-skeleton{border-radius:8px;background:linear-gradient(100deg,#1a2126 28%,#232b32 50%,#1a2126 72%);background-size:220% 100%;animation:ux-sheen 1.15s linear infinite}
+.ux-skeleton-stack{display:grid;gap:9px;padding:4px 0}
+.ux-skeleton-stack i{display:block;height:52px;border-radius:11px;background:linear-gradient(100deg,#192025 28%,#222a30 50%,#192025 72%);background-size:220% 100%;animation:ux-sheen 1.15s linear infinite}
+.ux-skeleton-stack i:nth-child(2){animation-delay:.09s}
+.ux-skeleton-stack i:nth-child(3){animation-delay:.18s}
+.ux-skeleton-stack i:nth-child(4){animation-delay:.27s}
+
+/* ---------- 8. Inline save state pill ----------------------------------- */
+.ux-save{display:inline-flex;align-items:center;gap:6px;min-height:18px;padding:3px 9px;border:1px solid transparent;border-radius:999px;font-size:8px;font-weight:800;letter-spacing:.05em;opacity:0;transform:translateY(3px);transition:opacity .22s ease,transform .22s var(--ux-spring)}
+.ux-save.show{opacity:1;transform:none}
+.ux-save.saving{border-color:var(--ux-ring);background:rgba(155,167,177,.09);color:#afbac3}
+.ux-save.saved{border-color:rgba(53,207,154,.34);background:var(--ux-ok-soft);color:var(--ux-ok)}
+.ux-save.failed{border-color:rgba(240,107,124,.34);background:var(--ux-bad-soft);color:var(--ux-bad)}
+.ux-save svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ux-save svg polyline,.ux-save svg path{stroke-dasharray:24;stroke-dashoffset:24;animation:ux-draw .45s var(--ux-spring) forwards}
+
+/* Unsaved-changes marker on a form the admin has edited. */
+.ux-dirty-dot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--ux-warn);box-shadow:0 0 0 0 rgba(242,189,85,.5);animation:ux-dirty 1.9s ease-out infinite;vertical-align:middle}
+@keyframes ux-dirty{0%{box-shadow:0 0 0 0 rgba(242,189,85,.45)}70%,100%{box-shadow:0 0 0 7px rgba(242,189,85,0)}}
+
+/* ---------- 9. Toast action button (retry / open) ----------------------- */
+.ux-toast .ux-undo{margin-top:7px;padding:5px 10px;border:1px solid var(--ux-ring);border-radius:7px;background:rgba(255,255,255,.05);color:#e1e6ea;font:800 8px/1 inherit;letter-spacing:.05em;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.ux-toast .ux-undo:hover{border-color:var(--accent-2,#6dc9b2);background:rgba(109,201,178,.12);color:#fff}
+
+/* ---------- 10. Responsive ---------------------------------------------- */
+@media(max-width:640px){
+  .ux-toasts{right:10px;left:10px;bottom:10px;width:auto}
+  .ux-toast{border-radius:12px}
+  .ux-dialog-host{padding:12px;place-items:end center}
+  .ux-dialog{width:100%;max-height:calc(100vh - 24px);animation:ux-sheet-in .4s var(--ux-spring) both}
+  .ux-dialog header{padding:16px 15px 11px}
+  .ux-facts,.ux-dialog .ux-field,.ux-dialog .ux-note{margin-left:15px;margin-right:15px}
+  .ux-dialog footer{flex-direction:column-reverse;padding:14px 15px 16px}
+  .ux-dialog footer .ux-btn{width:100%;min-height:38px}
+}
+@keyframes ux-sheet-in{0%{opacity:0;transform:translateY(30px) scale(.98)}100%{opacity:1;transform:none}}
+
+/* ---------- 11. Reduced motion ------------------------------------------ */
+@media(prefers-reduced-motion:reduce){
+  .ux-toast,.ux-dialog,.ux-veil-bg,.ux-scope-veil,.ux-enter,.ux-status-swap{animation-duration:.01ms;animation-iteration-count:1}
+  /* .ux-toast-life is deliberately absent above: it is the countdown the
+     operator reads to know the toast will leave on its own, so flattening it
+     here would make a self-dismissing toast look permanent. */
+  .ux-progress i,.ux-btn,.ux-save{transition-duration:.01ms}
+  .ux-spin{animation-duration:1.4s}
+  .ux-working:after,.ux-scope-veil:before,.ux-refreshing:after,.ux-skeleton,.ux-skeleton-stack i,.ux-dirty-dot,.ux-glyph.pulse:after{animation:none}
+  .ux-flash-ok,.ux-flash-bad,.ux-dialog.shake{animation:none}
+  .ux-exit{animation:none;opacity:0;display:none}
+}
+
+/* ---- User workspace panels: tabs instead of stacking ---- */
+.wz-panel-body{padding-top:2px}
+.wz-tabs{display:flex;gap:4px;margin-bottom:12px;padding:4px;border-radius:11px;
+  background:rgba(155,167,177,.1);overflow-x:auto;scrollbar-width:none}
+.wz-tabs::-webkit-scrollbar{display:none}
+.wz-tabs button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  white-space:nowrap;padding:7px 11px;border:0;border-radius:8px;background:transparent;cursor:pointer;
+  font:600 11.5px/1 inherit;color:var(--text-muted,#9ba8b3);transition:background .16s,color .16s}
+.wz-tabs button img{width:14px;height:14px;object-fit:contain}
+.wz-tabs button:hover{color:var(--text,#eef2f6)}
+.wz-tabs button.on{background:var(--surface-raised,#222a30);color:var(--text,#eef2f6);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* The balance you are about to change, stated before the field that changes it. */
+.wz-balance-now{display:flex;align-items:center;gap:11px;padding:12px 14px;margin-bottom:12px;
+  border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.03)}
+.wz-balance-now img{width:30px;height:30px;object-fit:contain;flex:none}
+.wz-balance-now small{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#9ba8b3)}
+.wz-balance-now b{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums}
+.form-grid.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.form-grid.two label,.wz-panel-body>form>label{display:block;font-size:11px;font-weight:600;color:var(--text-muted,#9ba8b3)}
+.form-grid.two input,.wz-panel-body>form>label input{width:100%;margin-top:5px}
+i.req{font-style:normal;margin-left:5px;padding:1px 6px;border-radius:999px;
+  background:rgba(248,113,113,.16);color:#fca5a5;font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.wz-reveal{position:relative;display:block}
+.wz-reveal input{padding-right:58px}
+.wz-reveal button{position:absolute;right:6px;top:calc(50% + 2px);transform:translateY(-50%);
+  padding:4px 9px;border:1px solid var(--line-soft);border-radius:7px;background:rgba(155,167,177,.14);
+  color:var(--text,#eef2f6);font:700 10px/1 inherit;cursor:pointer}
+
+/* Auto Bot: one row per reward, so amount and cadence line up down the column. */
+.wz-switch{position:relative;display:flex;align-items:center;gap:10px;padding:11px 13px;margin-bottom:12px;cursor:pointer;
+  border:1px solid var(--line-soft);border-radius:12px;background:rgba(255,255,255,.03)}
+.wz-switch input{position:absolute;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.wz-switch i{flex:none;width:38px;height:21px;border-radius:999px;background:rgba(155,167,177,.3);
+  position:relative;transition:background .18s}
+.wz-switch i::after{content:'';position:absolute;top:3px;left:3px;width:15px;height:15px;border-radius:50%;
+  background:#fff;transition:transform .18s}
+.wz-switch input:checked+i{background:#34d399}
+.wz-switch input:checked+i::after{transform:translateX(17px)}
+.wz-switch b{display:block;font-size:12.5px}
+.wz-switch small{display:block;font-size:10px;color:var(--text-muted,#9ba8b3)}
+.wz-bot-table{width:100%;table-layout:fixed;border-collapse:collapse}
+.wz-bot-table col.reward{width:38%}
+.wz-bot-table th{text-align:left;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text-muted,#9ba8b3);font-weight:700;padding:6px 8px 6px 0}
+.wz-bot-table tbody th{font-size:12px;text-transform:none;letter-spacing:0;color:var(--text,#eef2f6);display:flex;align-items:center;gap:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wz-bot-table td{padding:4px 8px 4px 0}
+.wz-bot-table td:last-child,.wz-bot-table th:last-child{padding-right:0}
+.wz-bot-table input{width:100%;min-width:0;box-sizing:border-box}
+@media(max-width:640px){
+ .wz-bot-table,.wz-bot-table tbody{display:block}.wz-bot-table thead{display:none}
+ .wz-bot-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px;padding:10px;border:1px solid rgba(151,174,193,.14);border-radius:12px;background:rgba(14,20,25,.38)}
+ .wz-bot-table tbody th{grid-column:1/-1;padding:0 0 3px;font-size:12px;white-space:normal}
+ .wz-bot-table td{position:relative;padding:17px 0 0!important}
+ .wz-bot-table td::before{position:absolute;left:1px;top:0;color:var(--text-muted,#9ba8b3);font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+ .wz-bot-table td:nth-child(2)::before{content:'Amount'}.wz-bot-table td:nth-child(3)::before{content:'Every (hours)'}
+ .wz-bot-table input{height:40px}
+}
+.wz-bot-log{margin:10px 0 12px;font-size:11px;color:var(--text-muted,#9ba8b3)}
+
+/* Ledgers and summary tiles, both capped so the modal itself never scrolls. */
+.wz-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:9px}
+.wz-stat-grid div{padding:11px 12px;border:1px solid var(--line-soft);border-radius:11px;background:rgba(255,255,255,.02)}
+.wz-stat-grid img{width:17px;height:17px;object-fit:contain;margin-bottom:5px;display:block}
+.wz-stat-grid small{display:block;font-size:10px;color:var(--text-muted,#9ba8b3);margin-bottom:2px}
+.wz-stat-grid b{font-size:17px;font-variant-numeric:tabular-nums}
+.wz-ledger{max-height:296px;overflow-y:auto;padding-right:3px}
+.wz-ledger article{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line-soft)}
+.wz-ledger article:last-child{border-bottom:0}
+.wz-ledger i{flex:none;width:7px;height:7px;border-radius:50%;background:rgba(155,167,177,.5)}
+.wz-ledger i.credit{background:#34d399}
+.wz-ledger i.debit{background:#f87171}
+.wz-ledger span{flex:1;min-width:0}
+.wz-ledger b{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wz-ledger small{display:block;font-size:10px;color:var(--text-muted,#9ba8b3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wz-ledger strong{flex:none;text-align:right;font-size:12.5px;font-variant-numeric:tabular-nums}
+.wz-ledger strong.credit{color:#6ee7b7}
+.wz-ledger strong.debit{color:#fca5a5}
+.wz-ledger strong em{display:block;font-style:normal;margin-top:3px}
+
+/* ---- The same person, across the three apps ---- */
+.wz-linked{margin:12px 0 2px}
+.wz-linked-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
+.wz-linked-head b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted,#9ba8b3)}
+.wz-linked-head small{font-size:10px;color:var(--text-muted,#9ba8b3)}
+.wz-linked-row{display:flex;gap:9px;flex-wrap:wrap}
+.wz-linked-card{flex:1 1 190px;min-width:0;padding:10px 12px;border:1px solid var(--line-soft);
+  border-radius:12px;background:rgba(255,255,255,.03)}
+.wz-linked-card em{display:inline-block;font-style:normal;margin-bottom:5px;padding:2px 8px;border-radius:999px;
+  font-size:8.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.wz-linked-card em.learnify{background:rgba(96,165,250,.18);color:#93c5fd}
+.wz-linked-card em.hearnify{background:rgba(164,225,208,.18);color:#c5ede2}
+.wz-linked-card em.paldearn{background:rgba(52,211,153,.18);color:#6ee7b7}
+.wz-linked-card b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wz-linked-card small{display:block;font-size:10px;color:var(--text-muted,#9ba8b3);margin-top:2px}
+.wz-linked-bal{display:flex;flex-wrap:wrap;gap:4px 9px;margin-top:7px}
+.wz-linked-bal span{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-variant-numeric:tabular-nums}
+.wz-linked-bal img{width:13px;height:13px;object-fit:contain}
+.wz-linked-none{font-size:11px;color:var(--text-muted,#9ba8b3);margin:0}
+.wz-app-tag{display:inline-block;margin-right:7px;padding:2px 7px;border-radius:999px;
+  font-size:8.5px;font-weight:800;letter-spacing:.06em;vertical-align:1px}
+.wz-app-tag.learnify{background:rgba(96,165,250,.18);color:#93c5fd}
+.wz-app-tag.hearnify{background:rgba(164,225,208,.18);color:#c5ede2}
+.wz-app-tag.paldearn{background:rgba(52,211,153,.18);color:#6ee7b7}
+
+/* ---- Telegram message preview (bot DM and redeem receipt) ---- */
+.wz-dm-preview,.wz-receipt-preview{margin:12px 0}
+.wz-dm-label{display:block;margin-bottom:6px;font-size:10px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-muted,#9ba8b3)}
+/* Telegram's own chat colours, so the preview reads as the real thing. */
+.wz-dm-bubble{position:relative;max-width:430px;padding:11px 13px;border-radius:14px 14px 14px 4px;
+  background:#1f262c;border:1px solid #2c3740;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.wz-dm-bubble b{display:block;margin-bottom:5px;font-size:13.5px;color:#fff}
+.wz-dm-bubble p{margin:0;font-size:12.5px;line-height:1.55;color:#ebeef1;white-space:pre-wrap;word-break:break-word}
+.wz-dm-ghost{color:#647380;font-weight:400;font-style:italic}
+.wz-dm-btn{display:block;margin-top:9px;padding:8px 10px;border-radius:8px;background:#3e5365;
+  color:#8fc7ff;font-size:12px;font-weight:700;text-align:center}
+.wz-dm-btn i{font-style:normal;color:#ff9ead;font-weight:400}
+.wz-dm-to{display:block;margin-top:7px;font-size:11px;color:var(--text-muted,#9ba8b3)}
+.wz-dm-media{display:block;width:100%;max-width:430px;margin-bottom:8px;border-radius:10px}
+.wz-dm-upload{display:flex;align-items:center;gap:10px;margin-top:6px;padding:11px 12px;border:1px dashed #415464;border-radius:11px;background:#141b21;cursor:pointer}.wz-dm-upload>input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.wz-dm-upload>i{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:rgba(122,216,193,.1);color:#92dfcc;font-style:normal;font-size:18px}.wz-dm-upload b,.wz-dm-upload small{display:block}.wz-dm-upload b{font-size:12px;color:var(--text,#f2f5f7)}.wz-dm-upload small{font-size:10px;color:var(--text-muted,#9ba8b3)}
+.wz-dm-media-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:-2px 0 10px}.wz-dm-media-list>span{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 7px;align-items:center;padding:8px 9px;border:1px solid var(--line,#2e373f);border-radius:9px;background:#182027;color:#92dfcc}.wz-dm-media-list b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text,#f2f5f7);font-size:10.5px}.wz-dm-media-list small{grid-column:2;color:var(--text-muted,#9ba8b3);font-size:9px}
+.wz-hint{font-weight:400;color:var(--text-muted,#9ba8b3);text-transform:none;letter-spacing:0}
+.wz-panel-body textarea{width:100%;margin-top:5px;padding:9px 10px;border:1px solid var(--line,#2e373f);
+  border-radius:9px;background:#11171b;color:var(--text,#f2f5f7);font:13px/1.5 inherit;resize:vertical}
+.wz-panel-body>form>label{margin-bottom:10px}
+.wz-receipt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.wz-receipt-side{min-width:0}
+.wz-receipt-side .wz-dm-bubble{max-width:none}
+.wz-off{font-style:normal;margin-left:5px;padding:1px 6px;border-radius:999px;
+  background:rgba(155,167,177,.18);color:#bdc8d1;font-size:9px}
+
+/* Reward kind: the icon carries the meaning, the select stays for editing. */
+.wz-kind{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.wz-kind-ico{width:19px;height:19px;flex:none;object-fit:contain}
+.wz-kind-ico[hidden]{display:none}
+.wz-kind select{min-width:0}
+
+/* Auto Bot: one group per ranking (Learnify and Hearnify user panels) */
+.wz-bot-group{margin:12px 0 0;padding:11px 12px 10px;border:1px solid rgba(96,165,250,.16);border-radius:12px;background:rgba(59,130,246,.05)}
+.wz-bot-group>header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-bottom:8px}
+.wz-bot-group>header b{font-size:13px;color:var(--text,#eef2f6)}
+.wz-bot-group>header small{color:var(--muted,#9ba7b1);font-size:11px}
+.wz-bot-state{margin-left:auto;padding:3px 8px;border:1px solid rgba(155,167,177,.25);border-radius:999px;color:#9ba7b1;font-size:10px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.wz-bot-state.on{border-color:rgba(52,211,153,.35);background:rgba(52,211,153,.1);color:#6ee7b7}
+.wz-bot-note{margin:6px 0 0;color:var(--muted,#9ba7b1);font-size:11.5px;line-height:1.5}
+.wz-bot-note b{color:var(--text,#eef2f6)}
+.wz-bot-ended{margin:10px 0 0;padding:8px 10px;border-left:2px solid rgba(242,189,85,.55);border-radius:0 8px 8px 0;background:rgba(242,189,85,.07);color:#f5d9a0;font-size:12px;line-height:1.5}
+.wz-bot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.wz-bot-grid label{display:grid;gap:4px;font-size:11.5px;color:var(--muted,#9ba7b1)}
+.wz-bot-pill{display:inline-flex;margin-left:6px;padding:2px 6px;border:1px solid rgba(96,165,250,.24);border-radius:999px;background:rgba(59,130,246,.12);color:#93c5fd;font-size:9px;font-weight:850;vertical-align:middle}
+/* A switch is a row, even inside panels whose labels are blocks: both
+   .wz-panel-body>form>label above and the Hearnify user form set display:block,
+   which dropped the toggle onto its own text. */
+.wz-panel-body>form>label.wz-switch,.wz-form label.wz-switch{display:flex;align-items:center;gap:10px}
+.wz-switch>span{min-width:0}

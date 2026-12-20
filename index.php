@@ -35,6 +35,11 @@ global $waizApps, $waizLang, $waizLangs;
 $chooserApps = array_values($waizApps);
 $activeIdx = 0;
 foreach ($chooserApps as $i => $a) { if (!empty($a['openable'])) { $activeIdx = $i; break; } }
+// Preview a specific world without changing its launch status.
+if (is_string($_GET['app'] ?? null)) {
+    $requestedIndex = array_search(strtolower(trim($_GET['app'])), array_column($chooserApps, 'slug'), true);
+    if ($requestedIndex !== false) $activeIdx = $requestedIndex;
+}
 $activeApp = $chooserApps[$activeIdx] ?? null;
 $world = $activeApp && waizWorld((string) $activeApp['slug']) ? (string) $activeApp['slug'] : 'waiz';
 
@@ -78,7 +83,21 @@ waizPageOpen([
     'world' => $world,
     'nav' => 'choose',
     'overlay' => true,
-    'css' => ['home'],
+    'css' => ['home', 'worlds'],
+    'preload' => [
+        '<link rel="preload" as="font" type="font/woff2" crossorigin href="' . e(waizPublicBase()) . 'assets/waiz/fonts/inter-latin.v1.woff2">',
+        ...($world !== 'waiz' ? [
+            '<link rel="preload" as="image" media="(orientation: portrait) and (max-width: 480px)" href="' . e(waizImg("scenes/$world-m600.webp")) . '" fetchpriority="high">',
+            '<link rel="preload" as="image" media="(orientation: portrait) and (min-width: 480.01px)" imagesrcset="' . e(waizImg("scenes/$world-m600.webp")) . ' 600w, ' . e(waizImg("scenes/$world-m900.webp")) . ' 900w" imagesizes="100vw" fetchpriority="high">',
+            '<link rel="preload" as="image" media="(orientation: landscape)" imagesrcset="' . e(waizImg("scenes/$world-1280.webp")) . ' 1280w, ' . e(waizImg("scenes/$world-1920.webp")) . ' 1920w" imagesizes="(min-width: 1500px) 100vw, 88vw" fetchpriority="high">',
+            '<link rel="preload" as="image" media="(max-width: 480px)" href="' . e(waizImg("cards/$world-tall-448.webp")) . '" fetchpriority="high">',
+            '<link rel="preload" as="image" media="(min-width: 480.01px) and (max-width: 1023.98px)" imagesrcset="' . e(waizImg("cards/$world-tall-448.webp")) . ' 448w, ' . e(waizImg("cards/$world-tall-672.webp")) . ' 672w" imagesizes="min(78vw, 340px)" fetchpriority="high">',
+            '<link rel="preload" as="image" media="(min-width: 1024px)" imagesrcset="' . e(waizImg("cards/$world-wide-768.webp")) . ' 768w, ' . e(waizImg("cards/$world-wide-1280.webp")) . ' 1280w" imagesizes="(min-width: 1024px) min(50vw, 760px), 1px" fetchpriority="high">',
+        ] : []),
+        '<link rel="modulepreload" href="' . e(waizPublicBase()) . 'assets/waiz/js/site.js?v=' . e(waizJsVersion()) . '">',
+        '<link rel="modulepreload" href="' . e(waizPublicBase()) . 'assets/waiz/js/chooser.js?v=' . e(waizJsVersion()) . '">',
+        '<script defer src="' . waizAsset('assets/waiz/js/worlds.js') . '"></script>',
+    ],
     'modules' => ['chooser', 'effects', 'sound', 'rvslides'],
     'alternates' => $alternates,
     /* Telegram Mini App users must never land on the marketing site: launch params
@@ -96,26 +115,15 @@ waizPageOpen([
 ]);
 ?>
 <section class="hero scope-dark" id="choose" aria-labelledby="heroTitle" tabindex="-1">
-  <div class="scene" aria-hidden="true" data-scene>
+  <div class="scene" aria-hidden="true" data-scene data-world="<?= e($world) ?>">
     <div class="scene-base"></div>
     <div class="scene-layers" data-scene-layers><?= $activeApp ? waizChooserScene($activeApp) : '' ?></div>
-    <div class="fx fx-aurora a1 parallax"></div>
-    <div class="fx fx-aurora a2 parallax"></div>
-    <div class="fx fx-rays parallax"></div>
-    <div class="fx fx-stars s1"></div>
-    <div class="fx fx-stars s2"></div>
-    <div class="fx fx-caustics c1"></div>
-    <div class="fx fx-caustics c2"></div>
-    <canvas class="fx fx-motes" data-motes></canvas>
     <div class="scene-shade"></div>
-    <div class="fx fx-grid"><i></i></div>
-    <div class="fx fx-comets"><i></i><i></i><i></i></div>
-    <div class="fx fx-shards parallax-deep"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
 
   <div class="hero-inner">
     <div class="hero-copy">
-      <h1 id="heroTitle"><span class="h-l1"><?= te('hero.title_1') ?></span> <span class="h-l2"><?= te('hero.title_2') ?></span></h1>
+      <h1 id="heroTitle"><span class="h-l1"><?= te('hero.title_1') ?></span> <span class="h-l2" data-world="<?= e($world) ?>"><?= te('hero.title_2') ?></span></h1>
       <p class="hero-sub"><?= te('hero.sub') ?></p>
     </div>
 
@@ -124,7 +132,7 @@ waizPageOpen([
     <?php endif; ?>
 
     <div class="hero-actions">
-      <a class="pill-community" href="<?= e(waizOfficialLinks()['channel']) ?>" target="_blank" rel="noopener">
+      <a class="pill-community" data-world="<?= e($world) ?>" href="<?= e(waizOfficialLinks()['channel']) ?>" target="_blank" rel="noopener">
         <?= waizIcon('users') ?><span><?= te('nav.community') ?></span><?= waizIcon('chevron', 'go') ?><span class="sr-only"> <?= te('a11y.opens_telegram') ?></span>
       </a>
       <p class="hero-note"><?= te('hero.note') ?> <a href="payments#s3"><?= te('hero.note_link') ?></a></p>

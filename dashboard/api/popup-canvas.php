@@ -1,0 +1,4 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/bootstrap.php';require dirname(__DIR__).'/auth.php';require dirname(__DIR__).'/services/PopupCanvasService.php';
+try{$method=strtoupper((string)($_SERVER['REQUEST_METHOD']??'GET'));if($method==='GET')dashJson(['success'=>true,'apps'=>PopupCanvasService::all()]);$input=$_POST?:dashInput();dashRequireCsrf($input);$action=(string)($input['action']??'');if($action==='save')dashJson(PopupCanvasService::save((string)($input['app']??''),$input));if($action==='upload'){if(empty($_FILES['file']))throw new DomainException('Choose an image or video.');dashJson(saveAnnouncementMediaUpload($_FILES['file']));}throw new DomainException('Unknown popup canvas action.');}catch(DomainException $e){dashJson(['success'=>false,'message'=>$e->getMessage()],422);}catch(Throwable $e){error_log('Popup canvas API: '.$e->getMessage());dashJson(['success'=>false,'message'=>'The popup action failed safely.'],500);}

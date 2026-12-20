@@ -1,0 +1,23 @@
+PaldEarn reward callback URLs — prepared hosting configuration — 2026-10-30
+
+These URLs use the production configuration available in this workspace and the default block IDs.
+For an already hosted installation, Dashboard > Pald Earn > Ads > Show / Copy URL is authoritative:
+a hosting environment secret or saved block setting can override the prepared configuration.
+Paste each URL into the matching ad-provider block. Preserve [userId] and all {...} placeholders.
+
+Task 1: Watch Lounge / Goals / Spin Wheel (task-56534)
+https://waizearn.com/paldearn/api/partner-task.php?userid=[userId]&block_id=task-56534&secret=cbd69d7df8ea5f8512ba68734f1ba87fc3ce434d039339433069703bf940d9f5
+
+Task 2: Rankings / Room Ranking (task-56795)
+https://waizearn.com/paldearn/api/partner-task.php?userid=[userId]&block_id=task-56795&secret=083a6c2ad637eec78771459c2e5b22381ab876007f17bb710bae86edd2bdf0c3
+
+Task 3: Pald Raffle / Piggy Boink (task-56796)
+https://waizearn.com/paldearn/api/partner-task.php?userid=[userId]&block_id=task-56796&secret=029f487daef45923933b1161cd299a24b780eb8d74fda30c206a0ebf58fb5974
+
+AdsGram rewarded video (block 55203)
+https://waizearn.com/paldearn/api/reward-video.php?userid=[userId]&block_id=55203&secret=5dbd69240969c1773d4eb4d18f7792043ca0b3ada76dd31af932aa4ab3df92be
+
+Monetag server postback (zone 11249225)
+https://waizearn.com/paldearn/api/monetag-postback.php?secret=C-tM84xdXZ_VLavM46TFQx2N6kMFhO-LxSI3gKpeQkscD9W1&ymid={ymid}&zone_id={zone_id}&event_type={event_type}&reward_event_type={reward_event_type}&estimated_price={estimated_price}&telegram_id={telegram_id}
+
+AdsGram interstitial int-55766 and RichAds do not have a separate server Reward URL in this application.

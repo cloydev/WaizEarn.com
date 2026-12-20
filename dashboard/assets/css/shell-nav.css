@@ -1,0 +1,136 @@
+/* ==========================================================================
+   Waiz Dashboard — two-level navigation (2026-11-27)
+   Owner: "make it perfectly organized and easy to understand like more on icon less texts … both desktop and mobile";
+   "our submodules are not working in web browser in mobile".
+   Every section of the app you are in is always on screen, as an icon with a short name:
+     desktop  the app rail (icons) + that app's sections beside it
+     phones   the app bar at the bottom + the sections strip under the header (swipe sideways)
+   No dialog is needed to reach a section — the launcher (search) is extra, with a fallback for browsers without
+   <dialog>. Presentation only: index.php renders the links, dashboard-nav.js still performs every navigation and keeps
+   the active states and counts of #dashboardNav in sync. Loaded after graphite.css and mobile.css.
+   ========================================================================== */
+.waiz-admin .gm-secs-wrap,.waiz-admin .gm-strip,.waiz-admin .gm-tabbar{display:none}
+.waiz-admin .gm-secs{display:none}
+.waiz-admin[data-dashboard-group="company"] .gm-secs[data-sec-group="company"],
+.waiz-admin[data-dashboard-group="waizearn"] .gm-secs[data-sec-group="waizearn"],
+.waiz-admin[data-dashboard-group="paldearn"] .gm-secs[data-sec-group="paldearn"],
+.waiz-admin[data-dashboard-group="hearnify"] .gm-secs[data-sec-group="hearnify"],
+.waiz-admin[data-dashboard-group="promoters"] .gm-secs[data-sec-group="promoters"],
+.waiz-admin[data-dashboard-group="tracearn"] .gm-secs[data-sec-group="tracearn"]{display:flex}
+
+/* ---- the sections of the app you are in ---- */
+.waiz-admin .gm-secs{flex-direction:column;gap:2px;height:100%;min-height:0;overflow-y:auto;padding:12px 10px 16px;scrollbar-width:thin;scrollbar-color:var(--gm-border) transparent}
+.waiz-admin .gm-secs-head{display:flex;align-items:center;gap:10px;flex:none;height:40px;margin:2px 0 10px;padding:0 8px;color:var(--gm-text);font-size:15px;font-weight:700;letter-spacing:-.01em}
+.waiz-admin .gm-secs-head img,.waiz-admin .gm-secs-head .gm-ic{width:26px;height:26px;flex:none;border-radius:8px;object-fit:contain}
+.waiz-admin .gm-secs-head .gm-ic{color:var(--gm-accent)}
+.waiz-admin .gm-secs-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waiz-admin .gm-secs a{position:relative;display:flex;align-items:center;gap:11px;flex:none;min-height:38px;padding:6px 10px;border-radius:var(--gm-r-ctl);
+  color:var(--gm-text-2);font-size:13.5px;font-weight:550;line-height:1.2;text-decoration:none;transition:background-color .14s var(--gm-ease),color .14s var(--gm-ease)}
+.waiz-admin .gm-secs a .nav-icon{width:18px;height:18px;flex:none;color:var(--gm-muted);transition:color .14s var(--gm-ease)}
+.waiz-admin .gm-secs a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.waiz-admin .gm-secs a:hover{background:var(--gm-hover);color:var(--gm-text)}
+.waiz-admin .gm-secs a:hover .nav-icon{color:var(--gm-text-2)}
+.waiz-admin .gm-secs a.active{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.16)}
+.waiz-admin .gm-secs a.active .nav-icon{color:var(--gm-accent)}
+.waiz-admin .gm-secs a:focus-visible,.waiz-admin .gm-strip a:focus-visible,.waiz-admin .gm-tabbar a:focus-visible{outline:none;box-shadow:var(--gm-ring)}
+.waiz-admin .gm-secs .nav-count,.waiz-admin .gm-strip .nav-count{flex:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;
+  background:rgba(232,189,114,.16);color:var(--gm-warn);font:700 11px/1 var(--gm-font);font-style:normal;box-shadow:inset 0 0 0 1px rgba(232,189,114,.28)}
+
+/* ---- desktop: the app rail + the sections ---- */
+@media (min-width:1024px){
+  body.waiz-admin,body.waiz-admin[data-dashboard-group]{--gm-side-w:292px}
+  .waiz-admin #dashboardNav{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0}
+  .waiz-admin #dashboardNav>.gm-brand{grid-column:1;grid-row:1;justify-content:center;height:56px;margin:0;padding:0}
+  .waiz-admin #dashboardNav>.gm-brand b{display:none}
+  .waiz-admin #dashboardNav>.gm-brand img{width:32px;height:32px}
+  .waiz-admin #dashboardNav>.gm-primary{grid-column:1;grid-row:2;align-content:start;gap:4px;padding:6px 8px;overflow-y:auto;scrollbar-width:none}
+  .waiz-admin #dashboardNav>.gm-primary::-webkit-scrollbar{display:none}
+  .waiz-admin #dashboardNav .gm-primary a{flex-direction:column;justify-content:center;gap:5px;min-height:60px;padding:8px 2px 7px;border-radius:14px;font-size:10.5px;font-weight:650;text-align:center}
+  .waiz-admin #dashboardNav .gm-primary a img{width:28px;height:28px;border-radius:8px}
+  .waiz-admin #dashboardNav .gm-primary a>.gm-ic{width:24px;height:24px;margin:2px 0 0}
+  .waiz-admin #dashboardNav .gm-primary a span{max-width:100%}
+  .waiz-admin #dashboardNav .gm-primary .gm-dot{position:absolute;top:7px;right:12px;margin:0}
+  .waiz-admin #dashboardNav>.gm-side-foot{grid-column:1;grid-row:3;margin:0;padding:8px 8px 10px;border-top:1px solid var(--gm-border)}
+  .waiz-admin #dashboardNav .gm-all,.waiz-admin #dashboardNav .gm-account>summary{flex-direction:column;justify-content:center;gap:4px;min-height:54px;padding:7px 2px;border-radius:14px;font-size:10.5px;font-weight:650;text-align:center}
+  .waiz-admin #dashboardNav .gm-all>.gm-ic{margin:0}
+  .waiz-admin #dashboardNav .gm-all .gm-dot{position:absolute;top:8px;right:14px;margin:0}
+  .waiz-admin #dashboardNav .gm-account>summary>.gm-ic:last-child{display:none}
+  .waiz-admin #dashboardNav .gm-account .gm-menu{left:6px;right:auto;min-width:210px}
+  .waiz-admin #dashboardNav>.gm-secs-wrap{display:block;grid-column:2;grid-row:1/4;min-height:0;border-left:1px solid var(--gm-border);background:linear-gradient(180deg,rgba(20,27,33,.55),rgba(12,16,20,.2))}
+  /* the sections are on screen: the "<app> tools" button is not needed */
+  .waiz-admin .dash-top .gm-tools{display:none}
+}
+@media (min-width:1024px) and (max-width:1279px){body.waiz-admin,body.waiz-admin[data-dashboard-group]{--gm-side-w:268px}.waiz-admin .gm-secs a{font-size:13px;gap:9px}}
+
+/* ---- phones and tablets: the app bar at the bottom + the sections strip ---- */
+@media (max-width:1023px){
+  .waiz-admin .gm-strip{display:flex;gap:6px;overflow-x:auto;margin:0 calc(var(--gm-pad) * -1);padding:10px var(--gm-pad) 10px;border-bottom:1px solid var(--gm-border);
+    background:var(--gm-page);scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-padding:0 var(--gm-pad)}
+  .waiz-admin .gm-strip::-webkit-scrollbar{display:none}
+  .waiz-admin .gm-strip a{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:68px;max-width:92px;height:62px;padding:7px 8px 6px;
+    border:1px solid var(--gm-border);border-radius:14px;background:var(--gm-surface);color:var(--gm-text-2);font-size:11px;font-weight:650;line-height:1.1;text-align:center;text-decoration:none}
+  .waiz-admin .gm-strip a .nav-icon{width:21px;height:21px;color:var(--gm-muted)}
+  .waiz-admin .gm-strip a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .waiz-admin .gm-strip a.active{border-color:rgba(137,215,193,.4);background:var(--gm-selected);color:var(--gm-text)}
+  .waiz-admin .gm-strip a.active .nav-icon{color:var(--gm-accent)}
+  .waiz-admin .gm-strip a:active{transform:scale(.96)}
+  .waiz-admin .gm-strip .nav-count{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;padding:0 5px;font-size:10px;background:#3A2E14;box-shadow:0 0 0 2px var(--gm-page)}
+  .waiz-admin .gm-tabbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;position:fixed;left:0;right:0;bottom:0;z-index:80;
+    padding:6px 6px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--gm-border);background:rgba(10,13,18,.97);box-shadow:0 -12px 30px -16px rgba(0,0,0,.7)}
+  .waiz-admin .gm-tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;height:54px;margin:0;padding:5px 1px;border-radius:14px;
+    color:var(--gm-text-2);font-size:10.5px;font-weight:650;text-decoration:none;-webkit-tap-highlight-color:transparent}
+  .waiz-admin .gm-tabbar a img{width:26px;height:26px;border-radius:8px;object-fit:contain}
+  .waiz-admin .gm-tabbar a .gm-ic{width:24px;height:24px}
+  .waiz-admin .gm-tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0}
+  .waiz-admin .gm-tabbar a:active{transform:scale(.95)}
+  .waiz-admin .gm-tabbar .gm-dot{position:absolute;top:6px;right:calc(50% - 20px);width:8px;height:8px;border-radius:50%;background:var(--gm-warn);box-shadow:0 0 0 2px #0A0D12;display:none}
+  .waiz-admin[data-dashboard-group="company"] .gm-tabbar a[data-group="company"],
+  .waiz-admin[data-dashboard-group="waizearn"] .gm-tabbar a[data-group="waizearn"],
+  .waiz-admin[data-dashboard-group="paldearn"] .gm-tabbar a[data-group="paldearn"],
+  .waiz-admin[data-dashboard-group="hearnify"] .gm-tabbar a[data-group="hearnify"],
+  .waiz-admin[data-dashboard-group="promoters"] .gm-tabbar a[data-group="promoters"],
+  .waiz-admin[data-dashboard-group="tracearn"] .gm-tabbar a[data-group="tracearn"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+  .waiz-admin .module{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* the drawer (menu button) shows the rail and the sections too */
+  .waiz-admin #dashboardNav{width:min(320px,88vw);left:-340px;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0;padding:0}
+  .waiz-admin #dashboardNav>.gm-brand{grid-column:1;grid-row:1;justify-content:center;height:56px;margin:0;padding:0}
+  .waiz-admin #dashboardNav>.gm-brand b{display:none}
+  .waiz-admin #dashboardNav>.gm-primary{grid-column:1;grid-row:2;align-content:start;gap:4px;padding:6px;overflow-y:auto}
+  .waiz-admin #dashboardNav .gm-primary a{flex-direction:column;justify-content:center;gap:4px;min-height:58px;padding:7px 2px;border-radius:14px;font-size:10px;font-weight:650;text-align:center}
+  .waiz-admin #dashboardNav .gm-primary a img{width:26px;height:26px}
+  .waiz-admin #dashboardNav .gm-primary a span{max-width:100%}
+  .waiz-admin #dashboardNav>.gm-side-foot{grid-column:1;grid-row:3;margin:0;padding:6px 6px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--gm-border)}
+  .waiz-admin #dashboardNav .gm-all,.waiz-admin #dashboardNav .gm-account>summary{flex-direction:column;justify-content:center;gap:3px;min-height:52px;padding:6px 2px;font-size:10px;text-align:center}
+  .waiz-admin #dashboardNav .gm-account>summary>.gm-ic:last-child{display:none}
+  .waiz-admin #dashboardNav .gm-account .gm-menu{left:6px;right:auto;min-width:200px}
+  .waiz-admin #dashboardNav>.gm-secs-wrap{display:block;grid-column:2;grid-row:1/4;min-height:0;border-left:1px solid var(--gm-border)}
+}
+@media (max-width:380px){.waiz-admin .gm-tabbar a{font-size:9.5px}.waiz-admin .gm-tabbar a img{width:24px;height:24px}.waiz-admin .gm-strip a{min-width:62px;height:58px}}
+
+/* ---- browsers without <dialog> (older iPhone Safari, some Android browsers): the launcher opens as a page ---- */
+.waiz-admin dialog.gm-launcher.gm-nodialog{display:none}
+.waiz-admin dialog.gm-launcher.gm-nodialog[open]{display:flex;position:fixed;inset:0;z-index:2000;width:auto;height:auto;max-width:none;max-height:none;margin:0;border-radius:0}
+@media (prefers-reduced-motion:reduce){.waiz-admin .gm-strip a,.waiz-admin .gm-tabbar a,.waiz-admin .gm-secs a{transition:none}}
+
+/* ---- Tracearn is on the rail now (it used to light "All tools") ---- */
+.waiz-admin[data-dashboard-group="tracearn"] #dashboardNav .gm-all{background:transparent;color:var(--gm-text-2)}
+.waiz-admin[data-dashboard-group="tracearn"] #dashboardNav .gm-primary a[data-group="tracearn"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.16)}
+#dashboardNav:has([data-sec-group="tracearn"] .nav-count) .gm-primary a[data-group="tracearn"] .gm-dot{display:block}
+/* ---- a dot on an app of the phones' app bar when one of its sections is waiting ---- */
+.waiz-admin:has(#dashboardNav [data-sec-group="company"] .nav-count) .gm-tabbar a[data-group="company"] .gm-dot,
+.waiz-admin:has(#dashboardNav [data-sec-group="waizearn"] .nav-count) .gm-tabbar a[data-group="waizearn"] .gm-dot,
+.waiz-admin:has(#dashboardNav [data-sec-group="paldearn"] .nav-count) .gm-tabbar a[data-group="paldearn"] .gm-dot,
+.waiz-admin:has(#dashboardNav [data-sec-group="hearnify"] .nav-count) .gm-tabbar a[data-group="hearnify"] .gm-dot,
+.waiz-admin:has(#dashboardNav [data-sec-group="promoters"] .nav-count) .gm-tabbar a[data-group="promoters"] .gm-dot,
+.waiz-admin:has(#dashboardNav [data-sec-group="tracearn"] .nav-count) .gm-tabbar a[data-group="tracearn"] .gm-dot{display:block}
+
+/* lorcove:nav:start */
+.waiz-admin[data-dashboard-group="lorcove"] .gm-secs[data-sec-group="lorcove"]{display:flex}
+.waiz-admin[data-dashboard-group="lorcove"] #dashboardNav .gm-primary a[data-group="lorcove"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.16)}
+.waiz-admin[data-dashboard-group="lorcove"] .gm-tabbar a[data-group="lorcove"]{background:var(--gm-selected);color:var(--gm-text);box-shadow:inset 0 0 0 1px rgba(137,215,193,.2)}
+/* Seven apps share one row on a phone (the bar was laid out for six). */
+.waiz-admin .gm-tabbar{grid-template-columns:repeat(7,minmax(0,1fr))}
+@media (max-width:430px){.waiz-admin .gm-tabbar a{font-size:9.5px}}
+#dashboardNav:has([data-sec-group="lorcove"] .nav-count) .gm-primary a[data-group="lorcove"] .gm-dot{display:block}
+.waiz-admin:has(#dashboardNav [data-sec-group="lorcove"] .nav-count) .gm-tabbar a[data-group="lorcove"] .gm-dot{display:block}
+/* lorcove:nav:end */

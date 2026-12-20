@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS pe_board_winners_v2 (period_id VARCHAR(24) NOT NULL, board VARCHAR(20) NOT NULL, user_id INT NOT NULL, eligible_count INT NOT NULL, frozen_at DATETIME NOT NULL, PRIMARY KEY(period_id,board), KEY(user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS pe_cache_v2 (k VARCHAR(64) PRIMARY KEY, payload LONGTEXT NOT NULL, expires_at DATETIME NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci

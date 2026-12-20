@@ -1,0 +1,17 @@
+# Tracearn
+
+> Tracearn is the next Waiz Earn game: trace the route from start to goal. Coming soon — get the launch news on Telegram and play our live apps meanwhile.
+
+Tracearn is in development. Waiz Earn's live apps — Learnify, Hearnify and PaldEarn — are free and run inside Telegram (no download). Rewards and their requirements are shown inside each app; there are no guaranteed earnings.
+
+## Links
+
+- [Tracearn website](https://tracearn.waizearn.com/)
+- [Get the launch news](https://t.me/waizearn)
+- [Waiz Earn — all apps](https://waizearn.com/)
+- [Learnify](https://learnify.waizearn.com/)
+- [Hearnify](https://hearnify.waizearn.com/)
+- [PaldEarn](https://paldearn.waizearn.com/)
+- [Privacy policy](https://waizearn.com/privacy)
+- [Terms of use](https://waizearn.com/terms)
+- [Contact](mailto:contact@waizearn.com)

@@ -1,0 +1,68 @@
+.wtu-th-tr{--w-bg:#100921;--w-g1:rgba(177,94,220,.34);--w-g2:rgba(237,138,108,.22);--a-bg1:#1c122b;--a-bg2:#311d45;--a-card:#151b3f;--a-card2:#1c2452;--a-line:rgba(129,140,248,.24);--a-acc:#9c61d9;--a-acc2:#b3a8ff;--a-txt:#f4f5ff;--a-mut:#a7aed3;--a-gold:#ffcf4a;--a-ok:#3ee0a1;--a-cash:#5fd0ff;--a-btn:linear-gradient(180deg,#8b7cff,#5a49e0);--a-btn-ink:#fff;--a-r:16px;--a-font:'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+.ts-demo{display:grid;gap:14px;color:#fff;text-align:center;font-weight:700}
+.ts-top,.ts-line,.ts-goals,.ts-rails,.ts-btn{display:flex;align-items:center}
+.ts-top,.ts-line,.ts-goals{justify-content:space-between}
+.ts-top{font-size:20px}.ts-top b{font-size:13px;letter-spacing:.12em;color:#e8c0ff}
+.ts-art{background-size:cover;background-position:center 45%;border-radius:24px;display:grid;align-items:end;height:218px}
+.ts-art strong{font:700 30px/1.1 Georgia,serif;padding:18px 4px}
+.ts-table{border:1px solid #ebcfff44;border-radius:19px;padding:11px 18px;background:#332148}
+.ts-line{font-size:19px;gap:8px;height:43px}
+.ts-line b{margin-left:auto;color:#ffe4a3}
+.ts-item{display:inline-block;width:46px;height:46px;background-size:300% 300%}
+.ts-goals>div{display:grid;justify-items:center;gap:4px;color:#ffdd8d;font-size:20px}
+.ts-btn{font-size:21px;background:linear-gradient(#ffedb9,#ffba64);color:#371531;border-radius:18px;justify-content:center;min-height:62px}
+.ts-tip{font-size:16px;color:#efd5ff}
+.ts-rails{justify-content:center;height:84px;font-size:32px;color:#fff5b6}
+.ts-rails i,.ex0 i{width:58px;height:58px;border:2px solid #51385c;background:linear-gradient(transparent 36%,#e3cfa6 36% 43%,#1c1224 43% 57%,#e3cfa6 57% 64%,transparent 64%),repeating-linear-gradient(90deg,#392b49 0 6px,#684135 6px 12px)}
+.lesson-foot{display:flex;justify-content:space-between;margin-top:6px}
+.lesson-foot button,.learn-link{color:#ebceff;min-height:44px;font-size:14px;font-weight:700;padding:0 6px}
+#lesson-caption{min-height:3em;font-size:15px;line-height:1.43;margin-top:15px;color:#f6eaff}
+#lesson-frame{min-width:0;width:min(100%,46dvh);margin:auto}
+#lesson-frame .wtu-bar button{background:#382647}
+#lesson-frame .wtu-caps{display:none}
+.film-steps{display:grid;list-style:none;gap:12px;margin:16px 0 0;padding:0;counter-reset:step}
+.film-steps li{display:flex;gap:10px;align-items:center;font-size:15px;color:#f7edff;line-height:1.35}
+.film-steps li:before{counter-increment:step;content:counter(step);background:#493259;color:#ffdc93;font-weight:750;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;flex:none}
+.help-demo{height:clamp(80px,17dvh,138px);display:grid;place-items:center;overflow:hidden;border:1px solid #edcaff40;border-radius:20px;background:radial-gradient(ellipse,#392553,#140e21)}
+.demo-action{display:flex;align-items:center;justify-content:center;color:#ffde8d;gap:5px;font:700 28px/1 system-ui}
+.demo-action i{font-style:normal}
+.ex0 .demo-action:before,.ex0 .demo-action:after{content:'●';text-shadow:0 0 10px #ffc660;font-size:20px}
+.ex0 .demo-action:after{content:'✦'}
+.ex0 i{width:49px;height:49px;border-radius:9px}
+.ex0 i:nth-child(2){animation:tr-turn 2.7s ease-in-out 2}
+@keyframes tr-turn{0%,25%{transform:rotate(90deg)}50%,100%{transform:rotate(0deg);box-shadow:0 0 12px #ffd78688}}
+.ex1 i,.ex1 b,.ex2 i,.ex5 i{display:grid;place-items:center;width:48px;height:48px;border:2px solid #d08c56;border-radius:12px}
+.ex1 b{border-style:dashed}
+.ex1 i{margin-right:70px;background:#a25336;animation:tr-drag 2.7s ease-in-out 2}
+@keyframes tr-drag{0%,16%{transform:none}60%,92%{transform:translateX(123px)}}
+.ex2 i,.ex5 i{border-radius:50%;background:#953653;margin:0 5px;animation:tr-glow 2.7s linear 2}
+.ex2 i:nth-child(2),.ex5 i:nth-child(2){animation-delay:.55s}
+.ex2 i:nth-child(3),.ex5 i:nth-child(3){animation-delay:1.1s}
+@keyframes tr-glow{0%,20%,42%,100%{filter:none}28%,36%{filter:drop-shadow(0 0 10px #fc8) brightness(1.9)}}
+.ex3 .demo-action{flex-direction:column;gap:8px}
+.ex3 i{animation:tr-claw 2.7s ease-in-out 2}
+@keyframes tr-claw{0%,15%{transform:translateX(-65px)}45%,100%{transform:none}60%,75%{transform:translateY(13px)}}
+.ex4 .demo-action{width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,#26163a 0 53%,transparent 54%),conic-gradient(#ffdc79 23deg,#805692 23deg 337deg,#ffdc79 337deg)}
+.ex4 i{height:32px;width:4px;background:white;margin-top:-32px;transform-origin:bottom;animation:tr-lock 2.7s ease-in-out 2}
+@keyframes tr-lock{0%,10%{transform:rotate(-165deg)}63%,100%{transform:none}}
+.ex5 i{background:#7785a680;border-color:#aab7d580}
+.ex6 i{margin-right:90px;color:#abefff;animation:tr-drag 2.7s ease-in-out 2}
+.still .demo-action i{animation:none}
+@media(prefers-reduced-motion:reduce){.demo-action i{animation:none}}
+@media(max-height:660px){
+ .lesson-foot{margin-top:0}#lesson-caption{margin-top:6px;font-size:14px}
+ .film-steps{gap:7px;margin-top:9px}.film-steps li{font-size:14px}
+ .tutorial-index .choice{padding:5px 9px;gap:9px}.tutorial-index .choice b{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .lesson-grid{display:grid;grid-template-columns:min(49%,66dvh) 1fr;align-items:center;gap:14px}
+ #lesson-frame{width:100%}
+ .lesson-grid:has(.film-steps){grid-template-columns:57% 1fr}
+ .lesson-grid .film-steps{margin:0}
+ .tutorial-index .choice{height:50px;padding:3px 7px;gap:6px}
+ .tutorial-index .choice .icon{width:29px}
+ .tutorial-index .choice small{font-size:11px}
+ .tutorial-index .choice b{font-size:14px}
+ .help-demo{width:42%;float:left;margin:0 14px 8px 0;height:92px}
+ #page:has(.help-demo) .primary{clear:both}
+}

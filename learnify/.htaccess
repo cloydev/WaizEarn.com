@@ -1,0 +1,82 @@
+# ---------- learnify.waizearn.com, and this app in a browser (2026-11-14) ----------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # If the learnify.waizearn.com subdomain points at this folder (Hostinger's default for a new subdomain), the
+    # subdomain shows the Learnify WEBSITE, never this app: every request for that host goes to public-site.php, which
+    # serves public_html/subdomain/learnify/. waizearn.com/learnify/ keeps opening the Mini App inside Telegram.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?learnify\.waizearn\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !public-site\.php$
+    RewriteRule ^ public-site.php [L]
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?learnify\.waizearn\.com$ [NC]
+    RewriteRule ^ - [L]
+    # On the main domain this folder is the Telegram app, never a search result (the website is the subdomain).
+    # public_html/.htaccess turns the flag into the noindex header.
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?waizearn\.com$ [NC]
+    RewriteRule ^ - [E=waiz_private_noindex:1]
+    # Opened directly as a page (Sec-Fetch-Dest: document), a style, script or font — or PHP that is only ever
+    # included — goes to the home page instead (same rule as public_html/.htaccess, whose rewrite rules this folder's
+    # RewriteEngine replaces). Page loads, API calls, postbacks and crawlers never send that value.
+    RewriteCond %{HTTP:Sec-Fetch-Dest} ^document$ [NC]
+    RewriteCond $0#%{REQUEST_URI} ^([^#]*)#(.*)learnify/\1$
+    RewriteRule ^(?:.*\.(?:css|js|mjs|map|woff2?|ttf|otf|eot)|(?:functions|bootstrap|lang|bot_functions|battle_functions|audio_functions)\.php|(?:includes|lib|partials|data|cron)/.*\.php)$ %2 [R=302,L,E=waiz_doc_block:1]
+</IfModule>
+
+# Waiz Earn — speed: compress responses + long browser cache for static assets.
+# Dynamic PHP/AJAX responses are never cached (login, balances, codes always live).
+
+# ---------- Compression (the homepage HTML is ~600KB; gzip cuts it ~80%) ----------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json application/manifest+json
+    AddOutputFilterByType DEFLATE image/svg+xml font/ttf application/font-ttf
+</IfModule>
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/javascript
+    AddOutputFilterByType BROTLI_COMPRESS application/javascript application/json
+    AddOutputFilterByType BROTLI_COMPRESS application/manifest+json image/svg+xml
+</IfModule>
+
+# ---------- Browser cache for static assets ----------
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Mini-app avatars are stored in the shared main-site uploads folder.
+    RewriteRule ^uploads/(.*)$ ../uploads/$1 [L]
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/gif "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType font/ttf "access plus 365 days"
+    ExpiresByType text/css "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType application/manifest+json "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|ttf)$">
+        Header set Cache-Control "public, max-age=2592000, immutable"
+    </FilesMatch>
+    # CSS/JS links carry ?v=filemtime, so long cache + version-busting is safe.
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+    # The service worker must always revalidate so updates roll out instantly.
+    <FilesMatch "^sw\.js$">
+        Header set Cache-Control "no-cache, max-age=0, must-revalidate"
+    </FilesMatch>
+    # Anti-adblock detector + ad-runtime must NEVER be cached, so the gate logic
+    # is always fresh and users never have to clear browser data (requirement #5).
+    <FilesMatch "^(waiz-adguard|monetag-sw-loader)\.(js|php)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>

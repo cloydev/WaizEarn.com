@@ -1,0 +1,109 @@
+/* ==========================================================================
+   ROW 3 — the earnings rail. Money is gold and monospaced, always.
+   ========================================================================== */
+.rail{display:flex;flex-direction:column;gap:6px;min-height:0}
+.rail-label{
+  color:var(--paper-dim);font-size:var(--fs-micro);font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;
+}
+.rail-body{
+  border:1px solid var(--glass-edge);background:var(--glass);
+  clip-path:polygon(var(--facet-md) 0,100% 0,100% calc(100% - var(--facet-md)),
+    calc(100% - var(--facet-md)) 100%,0 100%,0 var(--facet-md));
+  overflow:hidden;
+}
+
+.rail-lead{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;
+  border-bottom:1px solid rgba(160,140,255,.10);
+}
+.crest{
+  width:26px;height:26px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(145deg,var(--gold-500),#B8791F);
+  color:#1A1206;font-family:var(--font-display);font-weight:700;font-size:13px;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.rail-who{flex:1;min-width:0}
+.rail-who b{
+  display:block;font-size:var(--fs-body);font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+/* Each app's share of the lead's total, already in the viewer's money: the
+   app's accent pip, then its amount. Dim and small — the gold figure is the
+   value, this is the working, and its parts add up to it. */
+.rail-sub{
+  display:block;margin-top:2px;color:var(--paper-dim);
+  font-family:var(--font-data);font-size:var(--fs-micro);
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.rail-parts{display:flex;gap:10px;margin-top:3px}
+.rail-part{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.rail-part i{
+  width:12px;height:5px;flex:none;background:var(--pip,var(--beam-violet));
+  clip-path:polygon(22% 0,100% 0,78% 100%,0 100%);
+  box-shadow:0 0 6px color-mix(in srgb,var(--pip,#7B4DFF) 60%,transparent);
+}
+.rail-money{flex:none;text-align:right}
+.rail-money b{
+  display:block;font-family:var(--font-data);font-weight:700;
+  font-size:clamp(15px,4.4vw,19px);color:var(--gold-500);
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+}
+.rail-money small{
+  display:block;margin-top:1px;color:var(--paper-dim);
+  font-family:var(--font-data);font-size:calc(var(--fs-micro) * 1.05);
+  font-variant-numeric:tabular-nums;
+}
+
+.rail-row{
+  display:flex;align-items:center;gap:9px;height:34px;padding:0 12px;
+  border-bottom:1px solid rgba(160,140,255,.07);
+}
+.rail-row:last-child{border-bottom:0}
+.rail-rank{
+  width:16px;flex:none;color:var(--paper-ghost);
+  font-family:var(--font-data);font-size:var(--fs-micro);text-align:center;
+}
+.rail-row b{
+  flex:1;min-width:0;font-size:var(--fs-micro);font-weight:500;color:var(--paper-dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.rail-row span{
+  flex:none;font-family:var(--font-data);font-size:var(--fs-micro);
+  color:var(--gold-300);font-variant-numeric:tabular-nums;
+}
+.rail-empty{padding:18px 12px;color:var(--paper-ghost);font-size:var(--fs-micro);text-align:center}
+
+/* First paint shows a shimmer, never a spinner (§11). */
+.rail-body.loading{position:relative}
+.rail-body.loading::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.06) 50%,transparent 80%);
+  animation:shimmer 1.3s linear infinite;
+}
+@keyframes shimmer{to{transform:translateX(100%)}}
+
+/* Rows cycle so more people show without the rail getting taller. */
+.rail-row.cycling{transition:transform 520ms var(--ease-facet),opacity 520ms var(--ease-facet)}
+.rail-row.cycle-out{transform:translateY(-10px);opacity:0}
+
+/* --- Earner faces --------------------------------------------------------
+   A Telegram photo when one legitimately exists, otherwise a generated
+   initial. Never a broken image. */
+.rail-face{
+  width:30px;height:30px;flex:none;overflow:hidden;
+  display:grid;place-items:center;
+  border:1px solid var(--glass-edge);
+  background:linear-gradient(150deg,var(--ink-700),var(--ink-800));
+  clip-path:polygon(50% 0%,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);
+}
+.rail-face.sm{width:22px;height:22px}
+.rail-face{position:relative}
+.rail-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.rail-face span{
+  font-family:var(--font-display);font-weight:700;font-size:12px;
+  color:var(--paper-dim);
+}
+.rail-face.sm span{font-size:9.5px}
+.rail-row{gap:8px}

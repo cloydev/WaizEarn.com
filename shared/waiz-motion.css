@@ -1,0 +1,105 @@
+/* Waiz Motion: the shared intro, light and motion layer of the Waiz Earn apps (Learnify, Hearnify, Pald Earn) and of
+   waizearn.com. Loaded after each app's own styles; html[data-wm-app] names the app.
+
+   Smoothness rules this file keeps:
+   - only transform, translate, scale and opacity move, and only on real elements (Chrome animates a ::before/::after with the
+     page's help, every frame);
+   - no backdrop blur over moving content: the glass is painted light (gradients and rims), blur stays on fixed bars only;
+   - html.wm-lite (weak phone, Save-Data, reduced motion) keeps every look and drops the moving parts. */
+
+:root { --wm-ease: cubic-bezier(.22, 1, .36, 1); --wm-spring: cubic-bezier(.34, 1.56, .64, 1); --wm-accent: #8b8cf8; --wm-accent-2: #5ee6c8; --wm-bg: #0a0f21; --wm-ink: #f4f6ff; --wm-col: 440px; }
+html[data-wm-app="learnify"] { --wm-accent: #2f7bff; --wm-accent-2: #51d8ff; --wm-bg: #050f22; --wm-ink: #f3f7ff; --wm-scene: url("../assets/waiz/img/scenes/learnify-1280.webp"); }
+html[data-wm-app="hearnify"] { --wm-accent: #b98cff; --wm-accent-2: #ffb691; --wm-bg: #100b1c; --wm-ink: #fbf5ff; --wm-scene: url("../assets/waiz/img/scenes/hearnify-1280.webp"); }
+html[data-wm-app="paldearn"] { --wm-accent: #7d7ff7; --wm-accent-2: #5ee6c8; --wm-bg: #0a0f21; --wm-ink: #f4f6ff; --wm-scene: url("../assets/waiz/img/scenes/paldearn-1280.webp"); }
+html[data-wm-app="waiz"] { --wm-accent: #9b6bff; --wm-accent-2: #6fe3f2; --wm-bg: #050914; --wm-ink: #f6f3ff; }
+
+/* ───────────────────────────── the intro ───────────────────────────── */
+/* Shown once per app session (Telegram opens every launch as a new session). The page underneath keeps loading; the intro
+   leaves by itself after 1.7 s even if no script runs, and a tap ends it at once. */
+.wm-intro { display: none; }
+html.wm-intro-on .wm-intro {
+  position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; overflow: hidden; color: var(--wm-ink);
+  background: radial-gradient(120% 70% at 50% 42%, color-mix(in srgb, var(--wm-accent) 26%, var(--wm-bg)) 0%, var(--wm-bg) 62%);
+  animation: wm-out .5s var(--wm-ease) 1.7s forwards; -webkit-tap-highlight-color: transparent; cursor: pointer; contain: strict;
+}
+html.wm-intro-on .wm-intro.wm-leave { animation: wm-leave .4s var(--wm-ease) forwards; pointer-events: none; } /* its own name: reusing wm-out would only retime the running animation, which is then already past its end */
+/* Held by the inline controller (waiz-motion.php) until the app is ready; still leaves by itself at 5.4 s if scripts stop. */
+html.wm-intro-on .wm-intro.wm-hold:not(.wm-leave) { animation: wm-out .5s var(--wm-ease) 5.4s forwards; }
+.wm-intro-bar b { position: absolute; top: 0; bottom: 0; left: 0; width: 40%; border-radius: inherit; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent); opacity: 0; transform: translateX(-120%); }
+.wm-intro.wm-hold .wm-intro-bar b { animation: wm-sheen 1.1s ease-in-out 1.75s infinite; }
+@keyframes wm-sheen { 0% { opacity: 1; transform: translateX(-120%); } 100% { opacity: 1; transform: translateX(300%); } }
+.wm-intro > * { grid-area: 1 / 1; }
+.wm-intro-stage { position: relative; display: grid; place-items: center; width: 100%; height: 100%; }
+.wm-intro-halo, .wm-intro-ring, .wm-intro-mark, .wm-intro-sparks { position: absolute; left: 50%; top: 44%; }
+.wm-intro-halo { width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--wm-accent) 55%, transparent), color-mix(in srgb, var(--wm-accent-2) 14%, transparent) 55%, transparent); opacity: 0; animation: wm-halo 1.6s var(--wm-ease) .05s forwards; }
+.wm-intro-ring { width: 180px; height: 180px; margin: -90px 0 0 -90px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--wm-accent-2) 70%, transparent); opacity: 0; animation: wm-ring 1.15s var(--wm-ease) .32s forwards; }
+.wm-intro-ring.r2 { border-color: color-mix(in srgb, var(--wm-accent) 70%, transparent); animation-delay: .5s; }
+.wm-intro-mark { width: 132px; height: 132px; margin: -66px 0 0 -66px; opacity: 0; animation: wm-mark .82s var(--wm-spring) .08s forwards; }
+.wm-intro-mark img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 14px 30px color-mix(in srgb, var(--wm-accent) 45%, transparent)); }
+/* A band of light crosses the logo, cut to the logo's own shape. */
+.wm-intro-shine { position: absolute; inset: 0; overflow: hidden; -webkit-mask: var(--wm-logo) center / contain no-repeat; mask: var(--wm-logo) center / contain no-repeat; }
+.wm-intro-shine i { position: absolute; top: -20%; bottom: -20%; left: 0; width: 55%; background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .0) 20%, rgba(255, 255, 255, .85) 50%, rgba(255, 255, 255, 0) 80%, transparent 100%); transform: translateX(-160%) skewX(-16deg); animation: wm-shine .7s cubic-bezier(.45, .05, .25, 1) .62s forwards; }
+.wm-intro-sparks { width: 0; height: 0; }
+.wm-intro-sparks i { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px color-mix(in srgb, var(--wm-accent-2) 80%, transparent); opacity: 0; transform: rotate(var(--a)) translateX(30px) scale(.3); animation: wm-spark .9s var(--wm-ease) var(--d, .66s) forwards; }
+.wm-intro-word { position: absolute; left: 0; right: 0; top: calc(44% + 92px); display: flex; justify-content: center; font-weight: 800; font-size: clamp(26px, 8.2vw, 34px); line-height: 1.05; letter-spacing: -.02em; }
+.wm-intro-word span { display: inline-block; white-space: pre; opacity: 0; transform: translateY(18px); animation: wm-letter .62s var(--wm-ease) calc(.42s + var(--i) * 34ms) forwards; }
+.wm-intro-word span:nth-child(odd) { background: linear-gradient(180deg, #fff 30%, color-mix(in srgb, var(--wm-accent-2) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.wm-intro-by { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 12px; line-height: 1; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--wm-ink) 62%, transparent); opacity: 0; animation: wm-fade .6s var(--wm-ease) .9s forwards; }
+.wm-intro-by img { width: 22px; height: auto; }
+.wm-intro-bar { position: absolute; left: 50%; top: calc(44% + 146px); width: 120px; height: 3px; margin-left: -60px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--wm-ink) 12%, transparent); opacity: 0; animation: wm-fade .4s var(--wm-ease) .7s forwards; }
+.wm-intro-bar i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--wm-accent), var(--wm-accent-2)); transform-origin: 0 50%; transform: scaleX(0); animation: wm-fill 1s cubic-bezier(.65, 0, .35, 1) .7s forwards; }
+
+@keyframes wm-out { to { opacity: 0; visibility: hidden; transform: scale(1.04); } }
+@keyframes wm-leave { to { opacity: 0; visibility: hidden; transform: scale(1.04); } }
+@keyframes wm-halo { 0% { opacity: 0; transform: scale(.4); } 55% { opacity: 1; } 100% { opacity: .85; transform: scale(1); } }
+@keyframes wm-ring { 0% { opacity: 0; transform: scale(.55); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes wm-mark { 0% { opacity: 0; transform: translateY(14px) scale(.62) rotate(-8deg); } 60% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes wm-shine { to { transform: translateX(260%) skewX(-16deg); } }
+@keyframes wm-spark { 0% { opacity: 0; transform: rotate(var(--a)) translateX(30px) scale(.3); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--r, 120px)) scale(1); } }
+@keyframes wm-letter { to { opacity: 1; transform: none; } }
+@keyframes wm-fade { to { opacity: 1; } }
+@keyframes wm-fill { to { transform: scaleX(1); } }
+
+/* ───────────────────────────── phone only ───────────────────────────── */
+/* On a wide screen the app stays a phone: one 440 px column on the app's own scenery. The body contains every fixed bar,
+   sheet and button, so nothing spreads over the desktop. (Telegram's own windows are phone-sized and never get here.) */
+@media (min-width: 600px) {
+  html[data-wm-app]:not([data-wm-app="waiz"]) { min-height: 100%; background: var(--wm-bg) var(--wm-scene, none) center / cover no-repeat fixed; }
+  html[data-wm-app]:not([data-wm-app="waiz"])::before { content: ""; position: fixed; inset: 0; background: radial-gradient(60% 80% at 50% 50%, transparent, color-mix(in srgb, var(--wm-bg) 88%, transparent) 70%), color-mix(in srgb, var(--wm-bg) 55%, transparent); pointer-events: none; }
+  html[data-wm-app]:not([data-wm-app="waiz"]) body {
+    position: relative; width: var(--wm-col) !important; max-width: var(--wm-col) !important; min-height: 100vh; min-height: 100dvh; margin: 0 auto !important;
+    contain: layout paint; overflow-x: hidden; background-color: var(--wm-bg);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--wm-ink) 10%, transparent), 0 30px 120px rgba(0, 0, 0, .6), 0 0 160px color-mix(in srgb, var(--wm-accent) 18%, transparent);
+  }
+  html[data-wm-app]:not([data-wm-app="waiz"]) body > #app, html[data-wm-app]:not([data-wm-app="waiz"]) body > .app-shell { max-width: 100% !important; }
+}
+
+/* ───────────────────────────── press and numbers ───────────────────────────── */
+/* waiz-motion.js springs what is pressed (scale, on the compositor) and counts grown numbers up. */
+.wm-gain { display: inline-block; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.wm-intro-on .wm-intro { display: none; }
+}
+
+/* ───────────────────────────── each app's glass ───────────────────────────── */
+/* Liquid glass on the app's own panels, painted, not blurred: a soft sheen over the top, a lit rim along the top edge, a
+   shade along the bottom and a little of the app's light in one corner. The panel's own gradient stays underneath (repeated
+   from the app's stylesheet, so if a panel changes there, change it here too). Static: nothing here costs a frame. */
+html[data-wm-app="learnify"] { --wm-sheen: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, 0) 46%), radial-gradient(70% 110% at 0% 0%, rgba(81, 216, 255, .14), transparent 62%); --wm-rim: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 -1px 0 rgba(0, 0, 0, .38); }
+html.wm-on[data-wm-app="learnify"] .sl-ledger { background-image: var(--wm-sheen), linear-gradient(rgba(25, 45, 87, .94), rgba(16, 31, 63, .96)); box-shadow: var(--wm-rim), 0 12px 26px -18px rgba(0, 0, 0, .9), 0 0 26px -14px rgba(81, 216, 255, .45); }
+html.wm-on[data-wm-app="learnify"] .sl-rail { background-image: var(--wm-sheen), linear-gradient(rgba(25, 45, 87, .82), rgba(14, 28, 59, .88)); box-shadow: var(--wm-rim); }
+html.wm-on[data-wm-app="learnify"] .sl-row { background-image: var(--wm-sheen), linear-gradient(rgba(21, 39, 78, .92), rgba(14, 28, 59, .94)); box-shadow: var(--wm-rim), 0 10px 22px -18px rgba(0, 0, 0, .85); }
+html.wm-on[data-wm-app="learnify"] .sl-dock { background-image: var(--wm-sheen), linear-gradient(rgba(25, 45, 87, .95), rgba(14, 28, 59, .96)); box-shadow: var(--wm-rim), 0 -10px 26px -20px rgba(81, 216, 255, .7); }
+html.wm-on[data-wm-app="learnify"] .sl-tool { background-image: var(--wm-sheen), linear-gradient(rgba(25, 45, 87, .85), rgba(16, 31, 63, .9)); box-shadow: var(--wm-rim); }
+html.wm-on[data-wm-app="learnify"] .sl-seg, html.wm-on[data-wm-app="learnify"] .ticker { background-image: var(--wm-sheen); box-shadow: var(--wm-rim); }
+
+html[data-wm-app="hearnify"] { --wm-sheen: linear-gradient(180deg, rgba(255, 255, 255, .095), rgba(255, 255, 255, 0) 46%), radial-gradient(70% 110% at 0% 0%, rgba(232, 212, 255, .13), transparent 62%); --wm-rim: inset 0 1px 0 rgba(232, 212, 255, .24), inset 0 -1px 0 rgba(0, 0, 0, .34); }
+html.wm-on[data-wm-app="hearnify"] .rh-ledger { background-image: var(--wm-sheen), linear-gradient(rgba(53, 37, 68, .9), rgba(37, 26, 53, .92)); box-shadow: var(--wm-rim), 0 12px 26px -18px rgba(0, 0, 0, .9), 0 0 28px -16px rgba(196, 154, 255, .5); }
+html.wm-on[data-wm-app="hearnify"] .rh-mission { background-image: var(--wm-sheen), linear-gradient(rgba(53, 37, 68, .9), rgba(37, 26, 53, .92)); box-shadow: var(--wm-rim); }
+html.wm-on[data-wm-app="hearnify"] .rh-row, html.wm-on[data-wm-app="hearnify"] .rh-seg, html.wm-on[data-wm-app="hearnify"] .rh-chat, html.wm-on[data-wm-app="hearnify"] .rh-home > .cash-ticker { background-image: var(--wm-sheen); box-shadow: var(--wm-rim); }
+html.wm-on[data-wm-app="hearnify"] .rh-stage { background-image: var(--wm-sheen), radial-gradient(80% 60% at 82% 52%, rgba(196, 154, 255, .2), transparent 70%), linear-gradient(rgba(32, 22, 46, .55), rgba(18, 12, 30, .8)); box-shadow: inset 0 0 0 1px rgba(196, 154, 255, .12), var(--wm-rim); }
+
+/* A band of light crosses the main button now and then (waiz-motion.js starts it; one pass, then still). */
+.wm-cta { position: relative; overflow: hidden; isolation: isolate; }
+wm-sweep { display: block; position: absolute; top: -10%; bottom: -10%; left: 0; width: 42%; z-index: 1; pointer-events: none; background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, .0) 18%, rgba(255, 255, 255, .42) 50%, rgba(255, 255, 255, 0) 82%, transparent 100%); transform: translateX(-140%) skewX(-18deg); }

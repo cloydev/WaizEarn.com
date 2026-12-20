@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS pe_rate_limits_v2 (bucket CHAR(64) PRIMARY KEY,window_no BIGINT NOT NULL,hits INT NOT NULL,updated_at DATETIME NOT NULL,KEY(updated_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

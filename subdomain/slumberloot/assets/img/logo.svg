@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+<!--
+  SlumberLoot mark (2026-12-19) — the brand of shared/bot-art.php ("a crescent moon and two stars", #26145A → #090519,
+  moon #FCD34D, glow #7C3AED / #F59E0B), drawn as a vector so it stays sharp from a 28px menu row to a 512px site icon.
+  The amber gem tucked into the crescent is the "loot".
+-->
+<defs>
+  <linearGradient id="slBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2E1870"/><stop offset=".55" stop-color="#1A0E40"/><stop offset="1" stop-color="#090519"/></linearGradient>
+  <radialGradient id="slGlow" cx=".44" cy=".5" r=".5"><stop offset="0" stop-color="#7C3AED" stop-opacity=".75"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></radialGradient>
+  <linearGradient id="slMoon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset=".6" stop-color="#FCD34D"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+  <linearGradient id="slGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A8"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+  <mask id="slCut"><rect width="128" height="128" fill="#fff"/><circle cx="76" cy="52" r="29" fill="#000"/></mask>
+</defs>
+<rect width="128" height="128" rx="30" fill="url(#slBg)"/>
+<rect x="1" y="1" width="126" height="126" rx="29" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"/>
+<circle cx="58" cy="66" r="50" fill="url(#slGlow)"/>
+<!-- the crescent -->
+<circle cx="58" cy="66" r="34" fill="url(#slMoon)" mask="url(#slCut)"/>
+<!-- the loot: a cut gem resting in the crescent's bowl -->
+<path d="M70 82l7-8h10l7 8-12 13z" fill="url(#slGem)"/>
+<path d="M70 82h24M77 74l5 8 5-8M82 82v13" fill="none" stroke="#B45309" stroke-opacity=".55" stroke-width="1.4" stroke-linejoin="round"/>
+<!-- stars -->
+<path d="M95 26l2.6 6.4L104 35l-6.4 2.6L95 44l-2.6-6.4L86 35l6.4-2.6z" fill="#FDE68A"/>
+<path d="M104 56l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#FDE68A" fill-opacity=".8"/>
+<circle cx="30" cy="30" r="2.2" fill="#E9D5FF" fill-opacity=".7"/>
+</svg>

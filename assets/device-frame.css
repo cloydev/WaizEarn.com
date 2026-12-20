@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Waiz — desktop device frame (shared by Learnify, Hearnify and PaldEarn)
+
+   These are phone apps. Opened on a desktop browser they used to stretch to
+   the full window, so you had to press F12 and switch to device emulation to
+   see what a user actually sees. This file renders them at phone width,
+   centred on a backdrop — the same thing Waiz Prism does in app/assets/css/
+   shell.css, now shared by the other three.
+
+   SAFETY — read before editing:
+   Everything is inside `@media (min-width: 481px)`, which NEVER matches on a
+   real phone or inside the Telegram WebView. Production mobile rendering is
+   byte-for-byte unchanged; this only affects a desktop browser window.
+
+   THE ONE TRICK WORTH KNOWING:
+   `transform` on <body> makes <body> the containing block for every
+   `position: fixed` descendant. Without it the bottom nav, modals, overlays,
+   splash screens and starfield canvases would anchor to the viewport and
+   spill across the whole desktop window while the content sat in a narrow
+   column. One property fixes all of them at once, so this file does not have
+   to enumerate every fixed element in three different apps.
+   ========================================================================== */
+
+@media (min-width: 481px) {
+
+  html {
+    /* The backdrop the phone sits on. */
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 0%, #141033 0%, transparent 70%),
+      linear-gradient(180deg, #0A0713 0%, #06050F 100%) fixed;
+    background-color: #06050F;
+    min-height: 100%;
+  }
+
+  body {
+    /* A phone-shaped column. 430px is the iPhone 15 Pro Max logical width and
+       the same figure Prism uses, so all four apps preview at one size. */
+    width: 430px !important;
+    max-width: 430px !important;
+    margin-inline: auto !important;
+    min-height: 100dvh;
+    position: relative;
+
+    /* Establishes the fixed-positioning containing block. See header note. */
+    transform: translateZ(0);
+
+    /* A stray wide child must not stretch the frame or scroll the page
+       sideways; clip is preferred over hidden because it does not create a
+       scroll container that would trap the apps' own sticky headers. */
+    overflow-x: clip;
+
+    /* The bezel. */
+    box-shadow:
+      0 0 0 1px rgba(160, 140, 255, 0.16),
+      0 40px 90px -24px rgba(0, 0, 0, 0.9);
+  }
+
+  /* Fixed elements sized as "full viewport width" would now overflow the
+     430px column, because 100vw still measures the WINDOW even though their
+     containing block is the body. Re-point the common cases at the frame. */
+  body [style*="100vw"],
+  .modal-overlay, .overlay, .sheet-backdrop, .backdrop {
+    max-width: 100% !important;
+  }
+
+  /* Full-bleed canvases (starfield, cosmos) fill the frame, not the window. */
+  #starCanvas, #cosmosCanvas, .cosmos-layer {
+    width: 100% !important;
+    max-width: 430px !important;
+  }
+}
+
+/* A desktop pointer gets a real scrollbar inside the frame; keep it slim so it
+   does not change the layout width the way a classic scrollbar would. */
+@media (min-width: 481px) and (pointer: fine) {
+  body { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.35) transparent; }
+  body::-webkit-scrollbar { width: 6px; }
+  body::-webkit-scrollbar-thumb { background: rgba(148,163,184,.35); border-radius: 3px; }
+  body::-webkit-scrollbar-track { background: transparent; }
+}

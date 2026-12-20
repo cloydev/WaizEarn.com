@@ -1,0 +1,3 @@
+-- Server failures a player only sees as "This action could not finish" (and degraded start-up sections), kept 14 days.
+-- Read in the dashboard: Pald Earn > Audit > Server health. Written by services/ErrorLog.php, which never throws.
+CREATE TABLE IF NOT EXISTS pe_errors_v2 (id BIGINT AUTO_INCREMENT PRIMARY KEY, request_id CHAR(32) NOT NULL, route VARCHAR(48) NOT NULL DEFAULT '', user_id INT NULL, severity VARCHAR(8) NOT NULL DEFAULT 'error', kind VARCHAR(60) NOT NULL DEFAULT '', code VARCHAR(24) NOT NULL DEFAULT '', message VARCHAR(500) NOT NULL DEFAULT '', place VARCHAR(120) NOT NULL DEFAULT '', created_at DATETIME NOT NULL, KEY created_idx (created_at)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

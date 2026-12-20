@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Bank transfer">
+  <title>Bank transfer</title>
+  <!-- Deliberately a neutral bank glyph rather than an invented brand mark:
+       a made-up logo for a real bank would be worse than an honest symbol. -->
+  <rect x="3" y="3" width="42" height="42" rx="11" fill="#2f2950"/>
+  <path d="M24 11 39 19v3H9v-3z" fill="#ffd166"/>
+  <rect x="13" y="24" width="4.5" height="12" rx="1.4" fill="#fff8dc"/>
+  <rect x="21.75" y="24" width="4.5" height="12" rx="1.4" fill="#fff8dc"/>
+  <rect x="30.5" y="24" width="4.5" height="12" rx="1.4" fill="#fff8dc"/>
+  <rect x="9" y="37.5" width="30" height="4" rx="1.6" fill="#ffd166"/>
+</svg>

@@ -1,0 +1,2 @@
+-- Version 056 is retired. Keep this slot reserved for installations that already applied it.
+-- No schema changes are needed. Preserve existing transaction records.
